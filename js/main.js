@@ -2,6 +2,7 @@ import { route, startRouter, replaceRoute } from './router.js';
 import { getSession, resumeLastSlot } from './state.js';
 import { requestPersistentStorage } from './save.js';
 import { setupOffline } from './offline.js';
+import { setupFlags } from './flags.js';
 import { renderMenu } from './ui/menu.js';
 import { renderNewCareer } from './ui/newCareer.js';
 import { renderShell } from './ui/shell.js';
@@ -66,6 +67,7 @@ route('/nation', (param) => gameScreen('club', () => renderNation(param)));
 route('/compare', (a, b) => gameScreen('squad', () => renderCompare(a, b)));
 
 window.__appStarted = true;
+setupFlags();
 requestPersistentStorage();
 setupOffline();
 startRouter('/menu');

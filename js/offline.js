@@ -19,7 +19,7 @@ function loadedFiles() {
   const own = performance.getEntriesByType('resource').map((entry) => entry.name)
     .filter((url) => new URL(url).origin === window.location.origin && !url.endsWith('sw.js'));
   const base = new URL('./', window.location.href).href;
-  return [...new Set([base, `${base}manifest.webmanifest`, `${base}icons/apple-touch-icon.png`, ...own])];
+  return [...new Set([base, `${base}manifest.webmanifest`, `${base}icons/apple-touch-icon.png`, `${base}fonts/TwemojiCountryFlags.woff2`, ...own])];
 }
 
 function showUpdateBanner() {

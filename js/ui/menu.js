@@ -14,7 +14,7 @@ export async function renderMenu() {
     h('h1', {}, 'FM Mobile'),
     h('p', { class: 'muted' }, 'Обери слот кар\'єри'),
     slots.map((meta, index) => (meta ? filledSlot(index + 1, meta) : emptySlot(index + 1))),
-    h('p', { class: 'footer-note' }, `Версія ${APP_VERSION}`),
+    h('p', { class: 'footer-note' }, `Версія ${APP_VERSION} · прапори: Twemoji (CC BY 4.0)`),
   );
 }
 
