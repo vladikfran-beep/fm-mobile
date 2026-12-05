@@ -8,6 +8,7 @@ import { staffStars, starEffect } from '../staff.js';
 import { weeklyFinances } from '../economy.js';
 import { weeklyTransfers } from '../transfers.js';
 import { boardCheck } from '../board.js';
+import { progressCompetitions } from '../cups/index.js';
 
 const DAILY_RECOVERY = 7;
 
@@ -58,6 +59,7 @@ export function playOtherMatches(game, date) {
   for (const fixture of fixturesOn(game, date)) {
     if (!fixture.result) simulateMatch(game, fixture, matchSeed(game, fixture));
   }
+  progressCompetitions(game, date);
   game.lastDay = date;
   game.season.finished = game.season.fixtures.every((fixture) => fixture.result);
 }

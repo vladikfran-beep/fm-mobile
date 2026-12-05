@@ -10,9 +10,11 @@ import { formatSeason } from '../format.js';
 import { navigate } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
 import { formatDateWithDay } from '../season/dates.js';
-import { compName, formPills } from './common.js';
+import { compName, formPills, roundLabel } from './common.js';
 import { formatMoney } from '../economy.js';
 import { unreadCount } from '../inbox.js';
+import { clubCompetitions, competitionStatus } from '../cups/index.js';
+import { competitionsCard } from './competitions.js';
 
 export function renderClub() {
   const { slot, game } = getSession();
@@ -23,6 +25,7 @@ export function renderClub() {
   const average = Math.round(firstTeam.reduce((sum, player) => sum + overall(player), 0) / firstTeam.length);
   return [
     nextMatchCard(game),
+    competitionsCard(game, clubCompetitions(game, club.id).map((comp) => ({ comp, status: competitionStatus(game, comp, club.id) }))),
     h('section', { class: 'card club-hero' },
       clubBadge(club, 88),
       h('h1', {}, club.name),
@@ -70,7 +73,7 @@ function nextMatchCard(game) {
     h('div', { class: 'next-line' },
       h('div', { class: 'list-text' },
         h('strong', {}, opponent ? `${fixture.home === club.id ? 'Вдома' : 'Виїзд'}: ${opponent.name}` : 'Твій клуб відпочиває'),
-        h('span', { class: 'muted small' }, fixture ? `${compName(game, fixture.comp)} · ${formatDateWithDay(fixture.date)}` : (date ? formatDateWithDay(date) : '')),
+        h('span', { class: 'muted small' }, fixture ? `${compName(game, fixture.comp)} · ${roundLabel(fixture)} · ${formatDateWithDay(fixture.date)}` : (date ? formatDateWithDay(date) : '')),
       ),
       formPills(club.recent),
     ),

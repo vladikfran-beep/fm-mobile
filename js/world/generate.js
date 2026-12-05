@@ -1,6 +1,6 @@
 // Player generator: realistic squads around a club's level, with names
 // from the player's nationality.
-import { NATIONS } from '../../data/nations.js';
+import { NATIONS, NAME_POOL_FALLBACK } from '../../data/nations.js';
 import { weightedRating } from '../players.js';
 
 // Attribute shape per position relative to the overall rating.
@@ -25,6 +25,12 @@ const FIRST_TEAM = [
   ['RW', 2], ['RW', -5], ['LW', 1], ['LW', -5], ['ST', 4], ['ST', -4],
 ];
 
+// Smaller squads for clubs that only play European matches.
+const COMPACT_TEAM = [
+  ['GK', 0], ['GK', -8], ['RB', 0], ['CB', 2], ['CB', 0], ['CB', -5], ['LB', 0], ['DM', 1], ['CM', 3], ['CM', 0],
+  ['CM', -5], ['AM', 2], ['RW', 1], ['LW', 1], ['ST', 4], ['ST', -3],
+];
+
 const YOUTH_POSITIONS = ['GK', 'RB', 'CB', 'CB', 'LB', 'DM', 'CM', 'CM', 'AM', 'RW', 'LW', 'ST', 'ST'];
 const YOUTH_COUNT = 5;
 const ACADEMY_DOMESTIC_SHARE = 0.85;
@@ -33,7 +39,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // ctx: { country, foreign: [[nat, weight]], tier, level, startYear }
 export function generateFirstTeam(rng, ctx) {
-  return FIRST_TEAM.map(([pos, offset]) => {
+  return (ctx.compact ? COMPACT_TEAM : FIRST_TEAM).map(([pos, offset]) => {
     const age = offset >= 0 ? rng.int(22, 31) : rng.int(18, 34);
     const ovr = clamp(Math.round(ctx.level + offset + rng.spread(3)), 35, 92);
     return generatePlayer(rng, ctx, { pos, ovr, age, youth: false });
@@ -41,7 +47,7 @@ export function generateFirstTeam(rng, ctx) {
 }
 
 export function generateYouth(rng, ctx) {
-  return Array.from({ length: YOUTH_COUNT }, () => {
+  return Array.from({ length: ctx.compact ? 2 : YOUTH_COUNT }, () => {
     const age = rng.int(16, 19);
     const ovr = clamp(ctx.level - rng.int(14, 24) + (age - 16) * 2, 32, 75);
     return generatePlayer(rng, ctx, { pos: rng.pick(YOUTH_POSITIONS), ovr, age, youth: true });
@@ -85,7 +91,7 @@ function pickNationality(rng, ctx, youth) {
 }
 
 export function randomName(rng, nat) {
-  const pool = NATIONS[nat];
+  const pool = NATIONS[nat]?.first.length ? NATIONS[nat] : NATIONS[NAME_POOL_FALLBACK[nat] || 'ENG'];
   return `${rng.pick(pool.first)} ${rng.pick(pool.last)}`;
 }
 

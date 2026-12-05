@@ -6,9 +6,13 @@ import { navigate } from '../router.js';
 import { standings, topScorers } from '../season/season.js';
 import { COUNTRIES } from '../../data/index.js';
 import { zonesFor } from '../season/zones.js';
+import { competitionView } from './competitions.js';
 
 export function renderTable(leagueParam) {
   const { game } = getSession();
+  if (leagueParam === 'uefa' || game.competitions?.[leagueParam]) {
+    return [leagueSelect(game, leagueParam), competitionView(game, leagueParam)];
+  }
   const leagueId = game.leagues[leagueParam] ? leagueParam : game.clubs[game.userClubId].leagueId;
   const rows = standings(game, leagueId);
   const zones = zonesFor(game, leagueId);
@@ -28,10 +32,17 @@ export function renderTable(leagueParam) {
   ];
 }
 
+// Leagues and cups by country, then the UEFA competitions and ranking.
 function leagueSelect(game, selected) {
-  return h('select', { class: 'select', 'aria-label': 'Ліга', onChange: (event) => navigate(`/table/${event.target.value}`) },
+  const option = (id, name) => h('option', { value: id, selected: id === selected }, name);
+  const comps = Object.values(game.competitions || {});
+  return h('select', { class: 'select', 'aria-label': 'Турнір', onChange: (event) => navigate(`/table/${event.target.value}`) },
+    comps.some((comp) => comp.kind === 'europe') ? h('optgroup', { label: '🇪🇺 УЄФА' },
+      comps.filter((comp) => comp.kind === 'europe').map((comp) => option(comp.id, comp.name)),
+      option('uefa', 'Коефіцієнти УЄФА')) : null,
     COUNTRIES.map((country) => h('optgroup', { label: `${country.flag} ${country.name}` },
-      country.leagueIds.filter((id) => game.leagues[id]).map((id) => h('option', { value: id, selected: id === selected }, game.leagues[id].name)))));
+      country.leagueIds.filter((id) => game.leagues[id]).map((id) => option(id, game.leagues[id].name)),
+      comps.filter((comp) => comp.kind === 'cup' && comp.country === country.id).map((comp) => option(comp.id, comp.name)))));
 }
 
 function tableRow(game, row, position, zone) {

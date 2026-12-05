@@ -48,8 +48,13 @@ function renderLineup() {
 function lineupView(game, club, players, ui, paint) {
   const slots = slotCoordinates(club.tactics.formation);
   const select = (kind, index) => { ui.selected = ui.selected && ui.selected.kind === kind && ui.selected.index === index ? null : { kind, index }; paint(); };
+  const toggleAuto = () => { club.autoPick = !club.autoPick; if (club.autoPick) club.lineup = autoLineup(players, club.tactics.formation); save(); paint(); };
   return [
-    h('p', { class: 'muted small' }, `Схема ${club.tactics.formation}. Торкнись позиції, щоб поставити іншого гравця.`),
+    h('button', { class: club.autoPick ? 'btn btn-block btn-primary' : 'btn btn-block', 'aria-pressed': String(Boolean(club.autoPick)), onClick: toggleAuto },
+      club.autoPick ? 'Асистент обирає склад на матч: увімк.' : 'Асистент обирає склад на матч: вимк.'),
+    h('p', { class: 'muted small' }, club.autoPick
+      ? 'Перед кожним матчем асистент ставить найсвіжіших і найкращих. Зміниш склад вручну — режим вимкнеться.'
+      : `Схема ${club.tactics.formation}. Торкнись позиції, щоб поставити іншого гравця.`),
     h('div', { class: 'pitch' }, slots.map((slot, index) => slotButton(game, club.lineup.xi[index], slot.pos, {
       style: { left: `${slot.x}%`, bottom: `${slot.y}%` },
       selected: ui.selected?.kind === 'xi' && ui.selected.index === index,
@@ -87,7 +92,7 @@ function candidateList(game, club, players, ui, paint, slots) {
       const rating = Math.round(pos ? slotRating(player, pos) : overall(player));
       return h('button', {
         class: 'player-row', disabled: !isAvailable(player),
-        onClick: () => { assign(club.lineup, ui.selected, player.id); ui.selected = null; save(); paint(); },
+        onClick: () => { assign(club.lineup, ui.selected, player.id); club.autoPick = false; ui.selected = null; save(); paint(); },
       },
       h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
       h('span', { class: 'player-main' }, h('strong', {}, player.name), h('span', { class: 'muted small' }, [status, where].filter(Boolean).join(' · '))),

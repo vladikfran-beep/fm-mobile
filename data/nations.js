@@ -118,10 +118,38 @@ export const NATIONS = {
   JPN: nation('Японія', 'jp',
     'Takumi|Kaoru|Daichi|Wataru|Takefusa|Ritsu|Hiroki|Ko|Yuki|Ayase|Kyogo|Takehiro|Daizen|Junya|Yuto|Shogo|Keito|Koki|Kento|Hidemasa|Reo|Ao|Kaishu|Sota|Yuta|Hayato|Shuto|Daiki|Ryo|Kota',
     'Sato|Suzuki|Takahashi|Tanaka|Watanabe|Ito|Yamamoto|Nakamura|Kobayashi|Kato|Yoshida|Yamada|Sasaki|Yamaguchi|Matsumoto|Inoue|Kimura|Hayashi|Saito|Shimizu|Yamazaki|Mori|Ikeda|Hashimoto|Abe|Ishikawa|Ogawa|Okada|Maeda|Fujita'),
+  GRE: nation('Греція', 'gr',
+    'Giorgos|Dimitris|Kostas|Nikos|Giannis|Christos|Panagiotis|Vasilis|Thanasis|Stelios|Konstantinos|Michalis|Andreas|Sotiris|Lazaros|Fotis|Tasos|Manolis|Petros|Pantelis',
+    'Papadopoulos|Pappas|Georgiou|Nikolaidis|Dimitriou|Ioannou|Konstantinou|Christodoulou|Karagiannis|Vasileiou|Papadakis|Athanasiou|Makris|Oikonomou|Antoniou|Panagiotou|Stavrou|Mitroglou|Tzavellas|Kyriakou'),
+  HUN: nation('Угорщина', 'hu',
+    'Dániel|Bence|Ádám|Máté|Dávid|Balázs|Péter|Zsolt|Roland|Attila|Gergő|Krisztián|Levente|Milán|Barnabás|Tamás|Norbert|Kristóf|Zoltán|Bálint',
+    'Nagy|Kovács|Tóth|Szabó|Horváth|Varga|Kiss|Molnár|Németh|Farkas|Balogh|Papp|Takács|Juhász|Lakatos|Mészáros|Oláh|Simon|Rácz|Fekete'),
+  ROU: nation('Румунія', 'ro',
+    'Andrei|Alexandru|Ionuț|Florin|Mihai|Răzvan|Cristian|Bogdan|Darius|Denis|Nicolae|Vlad|Adrian|Marius|Valentin|Ianis|Dennis|Radu|Ștefan|Gabriel',
+    'Popescu|Ionescu|Popa|Pop|Radu|Dumitru|Stan|Stoica|Gheorghe|Munteanu|Constantin|Matei|Rusu|Mihai|Ciobanu|Marin|Tudor|Moldovan|Dinu|Lazăr'),
+  CYP: nation('Кіпр', 'cy'), ISR: nation('Ізраїль', 'il'), AZE: nation('Азербайджан', 'az'),
+  SVN: nation('Словенія', 'si'), SVK: nation('Словаччина', 'sk'), BUL: nation('Болгарія', 'bg'),
+  ISL: nation('Ісландія', 'is'), ARM: nation('Вірменія', 'am'), KOS: nation('Косово', 'xk'),
+  BIH: nation('Боснія і Герцеговина', 'ba'), LVA: nation('Латвія', 'lv'), FIN: nation('Фінляндія', 'fi'),
+  KAZ: nation('Казахстан', 'kz'), LIE: nation('Ліхтенштейн', 'li'), MDA: nation('Молдова', 'md'),
+  FRO: nation('Фарерські острови', 'fo'), ALB: nation('Албанія', 'al'), MKD: nation('Північна Македонія', 'mk'),
+  BLR: nation('Білорусь', 'by'), LTU: nation('Литва', 'lt'), AND: nation('Андорра', 'ad'),
+  MLT: nation('Мальта', 'mt'), GIB: nation('Гібралтар', 'gi'), EST: nation('Естонія', 'ee'),
+  NIR: nation('Північна Ірландія', 'gb-nir'), GEO: nation('Грузія', 'ge'), LUX: nation('Люксембург', 'lu'),
+  MNE: nation('Чорногорія', 'me'), SMR: nation('Сан-Марино', 'sm'),
+};
+
+// Nations without their own name pool borrow a neighbour's.
+export const NAME_POOL_FALLBACK = {
+  CYP: 'GRE', ISR: 'GRE', AZE: 'TUR', SVN: 'CRO', SVK: 'CZE', BUL: 'SRB', ISL: 'NOR', ARM: 'GRE', KOS: 'SRB',
+  BIH: 'CRO', LVA: 'POL', FIN: 'SWE', KAZ: 'UKR', LIE: 'SUI', MDA: 'ROU', FRO: 'DEN', ALB: 'SRB', MKD: 'SRB',
+  BLR: 'UKR', LTU: 'POL', AND: 'ESP', MLT: 'ITA', GIB: 'ENG', EST: 'SWE', NIR: 'IRL', GEO: 'GRE', LUX: 'FRA',
+  MNE: 'SRB', SMR: 'ITA',
 };
 
 // "gb-eng" style codes become subdivision flags (England, Scotland, Wales).
 export function flagOf(iso) {
+  if (iso === 'gb-nir') return '🇬🇧';
   if (iso.startsWith('gb-')) {
     const tag = iso.replace('-', '');
     return String.fromCodePoint(0x1f3f4, ...[...tag].map((ch) => 0xe0000 + ch.charCodeAt(0)), 0xe007f);

@@ -3,10 +3,11 @@
 import { LEAGUE_BY_ID } from '../../data/index.js';
 import { createRng } from '../rng.js';
 import { emptySeason, createLeagueFixtures } from './season.js';
-import { generateStaff } from '../staff.js';
-import { initFinances } from '../economy.js';
+import { generateStaff, assignClubStaff } from '../staff.js';
+import { initFinances, initClubFinance } from '../economy.js';
 import { generateFreeAgents } from '../world/generate.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
+import { setupSeasonCompetitions } from '../cups/index.js';
 
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
@@ -46,19 +47,30 @@ export function addFreeAgents(game, rng) {
   }
 }
 
+function initClubState(game, rng, club) {
+  club.tactics = club.id === game.userClubId
+    ? { formation: '4-3-3', mentality: 3, pressing: 3, tempo: 3, width: 3 }
+    : defaultTactics(rng);
+  club.familiarity = 70;
+  club.recent = [];
+  club.played = 0;
+  club.lineup = null;
+  club.training = { focus: 'balanced', intensity: 2 };
+  if (club.id === game.userClubId) club.autoPick = true;
+}
+
+// A club added to a running career (save migrations): full state at once.
+export function initAddedClub(game, rng, club) {
+  for (const id of club.playerIds) initPlayer(game.players[id]);
+  initClubState(game, rng, club);
+  assignClubStaff(game, rng, club);
+  initClubFinance(game, club, rng, game.season.startYear);
+}
+
 export function initCareerState(game) {
   const rng = createRng(`${game.careerId}-init`);
   for (const player of Object.values(game.players)) initPlayer(player);
-  for (const club of Object.values(game.clubs)) {
-    club.tactics = club.id === game.userClubId
-      ? { formation: '4-3-3', mentality: 3, pressing: 3, tempo: 3, width: 3 }
-      : defaultTactics(rng);
-    club.familiarity = 70;
-    club.recent = [];
-    club.played = 0;
-    club.lineup = null;
-    club.training = { focus: 'balanced', intensity: 2 };
-  }
+  for (const club of Object.values(game.clubs)) initClubState(game, rng, club);
   generateStaff(game);
   initFinances(game);
   addFreeAgents(game, rng);
@@ -69,5 +81,6 @@ export function initCareerState(game) {
   game.lastMatch = null;
   game.lastDay = null;
   createLeagueFixtures(game);
+  setupSeasonCompetitions(game);
   game.nextWeekly = null;
 }

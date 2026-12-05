@@ -2,6 +2,7 @@
 import { successRate, playerRating, updateForm, decayForm } from './rating.js';
 import { conditionAt } from './strength.js';
 import { staffStars, starEffect } from '../staff.js';
+import { settleFixture } from '../cups/knockout.js';
 
 const YELLOWS_FOR_BAN = 5;
 
@@ -24,6 +25,8 @@ export function finishMatch(game, state) {
   game.players[summary.motm].stats.motm += 1;
   for (const side of [home, away]) applyToSquad(game, state, side);
   state.fixture.result = [home.goals, away.goals];
+  settleFixture(game, state.fixture, state.rng);
+  summary.pens = state.fixture.pens || null;
   return summary;
 }
 

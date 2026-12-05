@@ -1,7 +1,7 @@
 // Live match screen and the post-match report.
 import { h, notifyError } from './dom.js';
 import { clubBadge } from './theme.js';
-import { shortName, compName } from './common.js';
+import { shortName, compName, roundLabel, pensText, firstLegText } from './common.js';
 import { getSession, persist } from '../state.js';
 import { navigate, replaceRoute } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
@@ -76,7 +76,8 @@ function scoreboard(game, state) {
   const away = game.clubs[state.away.clubId];
   const status = state.finished ? 'Кінець' : state.minute === 45 && live.paused ? 'Перерва' : `${state.minute}'`;
   return h('section', { class: 'card scoreboard' },
-    h('p', { class: 'muted small center' }, compName(game, state.fixture.comp)),
+    h('p', { class: 'muted small center' }, `${compName(game, state.fixture.comp)} · ${roundLabel(state.fixture)}`),
+    firstLegText(game, state.fixture) ? h('p', { class: 'muted small center' }, firstLegText(game, state.fixture)) : null,
     h('div', { class: 'score-row' },
       h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
       h('div', { class: 'score-main' }, h('strong', {}, `${state.home.goals}:${state.away.goals}`), h('span', { class: 'minute' }, status)),
@@ -238,9 +239,11 @@ export function renderSummary() {
       h('p', { class: 'muted small center' }, compName(game, summary.comp)),
       h('div', { class: 'score-row' },
         h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
-        h('div', { class: 'score-main' }, h('strong', {}, `${summary.score[0]}:${summary.score[1]}`), h('span', { class: 'minute' }, 'Кінець')),
+        h('div', { class: 'score-main' }, h('strong', {}, `${summary.score[0]}:${summary.score[1]}`),
+          h('span', { class: 'minute' }, summary.pens ? pensText(summary) : 'Кінець')),
         h('div', { class: 'score-team' }, clubBadge(away, 44), h('span', {}, away.name)),
       ),
+      tieOutcome(game, summary),
       goals.length ? h('div', { class: 'feed' }, goals.map((event) => h('div', { class: `feed-row feed-${event.side}` }, eventText(game, event)))) : null,
     ),
     statsRows(
@@ -251,6 +254,18 @@ export function renderSummary() {
     ratingsCard(game, summary, summary.home === game.userClubId ? 'away' : 'home', 'Оцінки: суперник'),
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/results') }, 'Результати туру'),
   ];
+}
+
+// Who goes through after the deciding match of a knockout tie.
+function tieOutcome(game, summary) {
+  const fixture = game.season.fixtures[summary.fixtureId];
+  if (!fixture || fixture.comp !== summary.comp || fixture.date !== summary.date || !fixture.tie || fixture.tie.leg !== fixture.tie.legs) return null;
+  const tie = game.competitions[fixture.comp]?.rounds[fixture.tie.round]?.ties[fixture.tie.index];
+  if (!tie?.winner) return null;
+  const won = tie.winner === game.userClubId;
+  const involved = tie.a === game.userClubId || tie.b === game.userClubId;
+  const text = fixture.round === 'Фінал' ? `Трофей виграє ${game.clubs[tie.winner].name}` : `Далі проходить ${game.clubs[tie.winner].name}`;
+  return h('p', { class: `center small ${involved ? (won ? 'text-good' : 'text-bad') : ''}` }, `${firstLegText(game, fixture) ? `${firstLegText(game, fixture)}. ` : ''}${text}`);
 }
 
 function ratingsCard(game, summary, side, title) {

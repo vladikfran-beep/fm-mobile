@@ -32,7 +32,7 @@ export function niceAmount(amount) {
 }
 
 export function clubRevenue(club) {
-  const [median, level] = REVENUE[club.leagueId] || [5, 60];
+  const [median, level] = REVENUE[club.leagueId] || (club.background ? [9, 62] : [5, 60]);
   return median * M * Math.exp((club.level - level) * 0.09);
 }
 
@@ -71,30 +71,35 @@ export function initFinances(game) {
   const scales = {};
   for (const club of Object.values(game.clubs)) {
     if (!club.playerIds) continue;
-    const revenue = clubRevenue(club);
-    const players = club.playerIds.map((id) => game.players[id]);
-    const base = players.reduce((sum, player) => sum + baseWage(player), 0) || 1;
-    const scale = (revenue * WAGE_SHARE * 0.9) / 52 / base;
-    club.wageScale = scale;
-    (scales[club.leagueId] = scales[club.leagueId] || []).push(scale);
-    for (const player of players) {
-      player.contract = { wage: baseWage(player, scale), until: year + rng.int(1, player.youth ? 3 : 5) };
-      setClause(player, club, rng, year);
-    }
-    for (const id of Object.values(club.staff || {})) game.staff[id].wage = staffWage(game.staff[id].stars, scale);
-    club.finance = {
-      balance: niceAmount(revenue * 0.25),
-      transferBudget: niceAmount(revenue * 0.2),
-      wageBudget: niceAmount((revenue * WAGE_BUDGET_SHARE) / 52),
-      revenue,
-      season: { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0 },
-    };
+    (scales[club.leagueId] = scales[club.leagueId] || []).push(initClubFinance(game, club, rng, year));
   }
   for (const league of Object.values(game.leagues)) {
     const list = (scales[league.id] || [1]).sort((a, b) => a - b);
     league.wageScale = list[Math.floor(list.length / 2)];
   }
   for (const id of game.staffPool || []) game.staff[id].wage = staffWage(game.staff[id].stars, 0.5);
+}
+
+// Wages scaled so the wage bill fits the club's revenue; returns the scale.
+export function initClubFinance(game, club, rng, year) {
+  const revenue = clubRevenue(club);
+  const players = club.playerIds.map((id) => game.players[id]);
+  const base = players.reduce((sum, player) => sum + baseWage(player), 0) || 1;
+  const scale = (revenue * WAGE_SHARE * 0.9) / 52 / base;
+  club.wageScale = scale;
+  for (const player of players) {
+    player.contract = { wage: baseWage(player, scale), until: year + rng.int(1, player.youth ? 3 : 5) };
+    setClause(player, club, rng, year);
+  }
+  for (const id of Object.values(club.staff || {})) game.staff[id].wage = staffWage(game.staff[id].stars, scale);
+  club.finance = {
+    balance: niceAmount(revenue * 0.25),
+    transferBudget: niceAmount(revenue * 0.2),
+    wageBudget: niceAmount((revenue * WAGE_BUDGET_SHARE) / 52),
+    revenue,
+    season: { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0 },
+  };
+  return scale;
 }
 
 // Spanish clubs must set a release clause; elsewhere it is occasional.

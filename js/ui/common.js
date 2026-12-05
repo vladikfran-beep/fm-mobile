@@ -22,6 +22,27 @@ export function formPills(recent) {
     [...(recent || [])].reverse().map((result) => h('span', { class: `pill pill-${result}` }, result === 'W' ? 'В' : result === 'D' ? 'Н' : 'П')));
 }
 
+// "тур 5" for league rounds, the stage name for knockout rounds.
+export function roundLabel(fixture) {
+  return typeof fixture.round === 'number' ? `тур ${fixture.round}` : fixture.round;
+}
+
+// Penalty shoot-out score, optionally from the away side's point of view.
+export function pensText(fixture, flip = false) {
+  if (!fixture.pens) return '';
+  const [a, b] = flip ? [fixture.pens[1], fixture.pens[0]] : fixture.pens;
+  return `пен. ${a}:${b}`;
+}
+
+// "1-й матч: Арсенал 2:1 Барселона" before and during the second leg.
+export function firstLegText(game, fixture) {
+  if (fixture.tie?.leg !== 2) return '';
+  const tie = game.competitions[fixture.comp]?.rounds[fixture.tie.round]?.ties[fixture.tie.index];
+  const first = tie && game.season.fixtures[tie.fixtures[0]];
+  if (!first?.result) return '';
+  return `1-й матч: ${game.clubs[first.home].name} ${first.result[0]}:${first.result[1]} ${game.clubs[first.away].name}`;
+}
+
 // "Home 2:1 Away" row; result or "–:–" when not played.
 export function fixtureRow(game, fixture, { highlight, onClick } = {}) {
   const home = game.clubs[fixture.home];
@@ -29,7 +50,7 @@ export function fixtureRow(game, fixture, { highlight, onClick } = {}) {
   const score = fixture.result ? `${fixture.result[0]}:${fixture.result[1]}` : '–:–';
   return h(onClick ? 'button' : 'div', { class: highlight ? 'fixture-row mine' : 'fixture-row', onClick },
     h('span', { class: 'fx-team fx-home' }, h('span', { class: 'name' }, home.name), clubBadge(home, 22)),
-    h('strong', { class: 'fx-score' }, score),
+    h('strong', { class: 'fx-score' }, score, fixture.pens ? h('small', { class: 'fx-pens' }, pensText(fixture)) : null),
     h('span', { class: 'fx-team' }, clubBadge(away, 22), h('span', { class: 'name' }, away.name)),
   );
 }

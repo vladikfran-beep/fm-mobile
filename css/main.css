@@ -500,3 +500,11 @@ p { margin: 0 0 8px; }
 .message.unread { border-color: var(--accent); }
 .message p { margin: 4px 0; }
 .tab span { font-size: 10px; white-space: nowrap; }
+
+/* Knockout ties and penalties */
+.fx-score small, .fx-pens { display: block; font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.fx-team.won .name { font-weight: 700; }
+.fx-team.lost { opacity: 0.55; }
+.text-good { color: #3ccf7e; }
+.text-bad { color: #ef5a5a; }
+.table .col-coef { width: 62px; text-align: right; padding-right: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }

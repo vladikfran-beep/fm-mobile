@@ -31,17 +31,20 @@ export function generateStaff(game) {
   const rng = createRng(`${game.careerId}-staff`);
   game.staff = {};
   game.nextStaffId = 1;
-  for (const club of Object.values(game.clubs)) {
-    const base = ratingToHalfStars(club.level);
-    club.coach = { name: randomName(rng, club.country), stars: clampStars(base + rng.int(-1, 1)) };
-    club.staff = {};
-    for (const role of STAFF_ROLES) {
-      club.staff[role.id] = addStaff(game, rng, { role: role.id, stars: clampStars(base + rng.int(-2, 1)), nat: club.country, clubId: club.id });
-    }
-  }
+  for (const club of Object.values(game.clubs)) assignClubStaff(game, rng, club);
   game.staffPool = Array.from({ length: POOL_SIZE }, (_, i) => addStaff(game, rng, {
     role: STAFF_ROLES[i % STAFF_ROLES.length].id, stars: rng.int(2, 9), nat: rng.pick(POOL_NATIONS), clubId: null,
   }));
+}
+
+// Head coach and one specialist per role, around the club's level.
+export function assignClubStaff(game, rng, club) {
+  const base = ratingToHalfStars(club.level);
+  club.coach = { name: randomName(rng, club.country), stars: clampStars(base + rng.int(-1, 1)) };
+  club.staff = {};
+  for (const role of STAFF_ROLES) {
+    club.staff[role.id] = addStaff(game, rng, { role: role.id, stars: clampStars(base + rng.int(-2, 1)), nat: club.country, clubId: club.id });
+  }
 }
 
 export function staffStars(game, clubId, role) {

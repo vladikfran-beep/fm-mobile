@@ -3,7 +3,7 @@
 // end at once (every other match of the day).
 import { createRng } from '../rng.js';
 import { FORMATIONS } from './formations.js';
-import { repairLineup, isAvailable, slotRating } from './lineup.js';
+import { repairLineup, autoLineup, isAvailable, slotRating } from './lineup.js';
 import { sideUnits, conditionAt } from './strength.js';
 import { finishMatch } from './finish.js';
 import { tacticsQuality, staffStars, starEffect } from '../staff.js';
@@ -32,7 +32,9 @@ function createSide(game, clubId, isHome) {
   const club = game.clubs[clubId];
   const tactics = { ...club.tactics };
   const players = club.playerIds.map((id) => game.players[id]);
-  const lineup = repairLineup(club.lineup, tactics.formation, players);
+  // The user's assistant can pick a fresh XI before every match (rotation).
+  const lineup = club.autoPick ? autoLineup(players, tactics.formation) : repairLineup(club.lineup, tactics.formation, players);
+  if (club.autoPick) club.lineup = lineup;
   const side = {
     clubId, isHome, tactics, user: clubId === game.userClubId,
     slots: [...FORMATIONS[tactics.formation]],
@@ -108,7 +110,7 @@ function possessionShare(home, away) {
 function attack(state, game, att, def, possession) {
   const tempo = 1 + ((att.tactics.tempo + def.tactics.tempo) / 2 - 3) * 0.06;
   const ratio = clamp(att.units.attack / Math.max(20, def.units.defence), 0.6, 1.6);
-  const venue = att.isHome ? 1.07 : 0.95;
+  const venue = state.fixture.neutral ? 1 : att.isHome ? 1.07 : 0.95;
   const chance = 0.116 * Math.pow(possession / 0.5, 0.6) * Math.pow(ratio, 1.5) * tempo * venue;
   if (state.rng.chance(chance)) shoot(state, game, att, def, ratio);
 }

@@ -2,7 +2,7 @@
 import { h, notifyError } from './dom.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
-import { compName, formPills, fixtureRow } from './common.js';
+import { compName, formPills, fixtureRow, roundLabel, firstLegText } from './common.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
 import { nextMatchDate, userFixtureOn, fixturesOn } from '../season/season.js';
@@ -45,10 +45,11 @@ function teamBlock(game, clubId) {
 function nextMatchCard(game, fixture) {
   const userHome = fixture.home === game.userClubId;
   return h('section', { class: 'card next-match' },
-    h('p', { class: 'muted small center' }, `${compName(game, fixture.comp)} · тур ${fixture.round}`),
+    h('p', { class: 'muted small center' }, `${compName(game, fixture.comp)} · ${roundLabel(fixture)}`),
     h('p', { class: 'center' }, formatDateWithDay(fixture.date)),
     h('div', { class: 'vs-row' }, teamBlock(game, fixture.home), h('span', { class: 'vs' }, 'vs'), teamBlock(game, fixture.away)),
-    h('p', { class: 'muted small center' }, userHome ? 'Вдома' : 'На виїзді'),
+    h('p', { class: 'muted small center' }, fixture.neutral ? 'Нейтральне поле' : userHome ? 'Вдома' : 'На виїзді'),
+    firstLegText(game, fixture) ? h('p', { class: 'small center' }, firstLegText(game, fixture)) : null,
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/live') }, liveInProgress(fixture.id) ? 'Повернутися до матчу' : 'Грати наживо'),
     h('button', { class: 'btn btn-block', onClick: (event) => quickPlay(event.currentTarget, fixture) }, 'Швидка симуляція'),
   );
@@ -102,7 +103,8 @@ export function renderResults() {
   const fixtures = fixturesOn(game, game.lastDay);
   const comps = [...new Set(fixtures.map((f) => f.comp))];
   const userLeague = game.clubs[game.userClubId].leagueId;
-  comps.sort((a, b) => (a === userLeague ? -1 : b === userLeague ? 1 : 0));
+  const own = (comp) => comp === userLeague || fixtures.some((f) => f.comp === comp && (f.home === game.userClubId || f.away === game.userClubId));
+  comps.sort((a, b) => Number(own(b)) - Number(own(a)));
   const root = h('div', {});
   const show = (comp) => root.replaceChildren(
     h('h1', { class: 'page-title' }, `Результати · ${formatDateWithDay(game.lastDay)}`),

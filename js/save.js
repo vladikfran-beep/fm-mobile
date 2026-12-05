@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v5:
+// Game schema v6:
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -28,12 +28,17 @@
 //   date: 'YYYY-MM-DD',
 //   season: { startYear, fixtures: [{ id, comp, round, date, home, away, result }], days, dayList, byComp, finished },
 //   lastMatch: match summary of the user's last match, lastDay: date of the last played day
+//   v6: clubs[*].background (European-only clubs, leagueId null), clubs[user].autoPick; fixtures[*] also neutral, pens [h, a],
+//   tie { round, index, leg, legs }, counted; competitions: { [id]: { id, name, kind 'cup'|'europe', country,
+//   rounds: [{ name, ties: [{ a, b, fixtures, winner }] }], byes, dates, prize, winner, runnerUp, clubs, stage, top8 } },
+//   associations: { [code]: { code, name, iso, history: [season coefficients], points, entrants, divisor } },
+//   lastSeason: { champions, runnersUp, cupWinners, cupRunnersUp, europe { ucl, uel, uecl }, standings, superCups? }
 // }
 // Stars are half-stars 1..10. Migrations live in migrations.js.
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

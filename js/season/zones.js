@@ -1,6 +1,8 @@
 // Table zones: European places, promotion, play-offs, relegation.
 // Domestic rules follow each league's real format; the lowest division of a
 // country in the game has no relegation (the tier below is not modelled).
+import { associationRanking, placesByRank } from '../cups/europe.js';
+
 export const DOMESTIC_RULES = {
   eng1: { rel: [18, 20] },
   eng2: { promo: [1, 2], playoff: [3, 6], rel: [22, 24] },
@@ -28,16 +30,12 @@ const LABELS = {
   rel: 'Виліт',
 };
 
-// Places in UCL / UEL / UECL by league position until the coefficient
-// system assigns them (stage with European cups).
-const DEFAULT_EURO = {
-  ENG: [4, 1, 1], ITA: [4, 1, 1], ESP: [4, 1, 1], GER: [4, 1, 1], FRA: [4, 1, 1],
-  NED: [2, 1, 1], POR: [2, 1, 1], BEL: [2, 1, 1], TUR: [2, 1, 1], SCO: [2, 1, 1], UKR: [1, 1, 1],
-};
-
+// Places in UCL / UEL / UECL next season by league position: they follow the
+// association's current UEFA ranking (cup winners and the two extra
+// "European Performance Spots" come on top).
 export function euroPlaces(game, league) {
-  if (game.euroPlaces && game.euroPlaces[league.country]) return game.euroPlaces[league.country];
-  return DEFAULT_EURO[league.country] || [0, 0, 0];
+  if (!game.associations) return [1, 1, 1];
+  return placesByRank(associationRanking(game).indexOf(league.country));
 }
 
 // { position: { kind, label } }

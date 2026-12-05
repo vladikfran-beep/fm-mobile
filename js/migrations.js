@@ -1,11 +1,14 @@
 // Save migrations. Key = schema version to migrate FROM; value turns a game
 // of that version into the next one. Never edit a step once released.
-import { buildWorld } from './world/build.js';
+import { buildWorld, addBackgroundClubs } from './world/build.js';
 import { archetypeStars, MODES } from './manager.js';
 import { initCareerState } from './season/init.js';
 import { generateStaff } from './staff.js';
 import { initFinances } from './economy.js';
-import { addFreeAgents } from './season/init.js';
+import { addFreeAgents, initAddedClub } from './season/init.js';
+import { setupSeasonCompetitions } from './cups/index.js';
+import { initAssociations } from './cups/europe.js';
+import { addMessage } from './inbox.js';
 import { createRng } from './rng.js';
 
 export const MIGRATIONS = {
@@ -49,6 +52,26 @@ export const MIGRATIONS = {
     if (!game.freeAgents) addFreeAgents(game, createRng(`${game.careerId}-agents`));
     game.inbox = game.inbox || [];
     game.negotiations = game.negotiations || {};
+    return game;
+  },
+  // v6: clubs of the other UEFA associations, coefficients, cups, super cups
+  // and European competitions. A season already under way gets them next season.
+  5: (game) => {
+    if (!Object.values(game.clubs).some((club) => club.background)) {
+      const rng = createRng(`${game.careerId}-background`);
+      const before = new Set(Object.keys(game.clubs));
+      addBackgroundClubs(game, rng, game.season.startYear);
+      for (const club of Object.values(game.clubs)) if (!before.has(club.id)) initAddedClub(game, rng, club);
+    }
+    if (!game.associations) initAssociations(game);
+    if (!game.competitions) {
+      if (game.season.fixtures.some((fixture) => fixture.result)) {
+        game.competitions = {};
+        addMessage(game, { type: 'season', title: 'Кубки та єврокубки', text: 'Національні кубки, суперкубки й єврокубки стартують з наступного сезону.' });
+      } else {
+        setupSeasonCompetitions(game);
+      }
+    }
     return game;
   },
 };
