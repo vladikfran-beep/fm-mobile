@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FM Mobile">
+  <title>FM Mobile</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/main.css">
+  <script>
+    // On-screen error panel: the phone has no DevTools, so every uncaught
+    // error is shown on top of the game. Classic script so it works even
+    // when a module fails to load.
+    (function () {
+      var panel = null;
+      function ensurePanel() {
+        if (panel) return panel;
+        panel = document.createElement('div');
+        panel.id = 'error-panel';
+        panel.setAttribute('style', 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:9999;background:#b3261e;color:#fff;font:13px/1.4 -apple-system,system-ui,sans-serif;padding:10px 12px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word');
+        var close = document.createElement('button');
+        close.textContent = 'Закрити';
+        close.setAttribute('style', 'float:right;min-height:44px;margin:-4px -4px 6px 8px;padding:0 12px;background:#fff;color:#b3261e;border:0;border-radius:8px;font-weight:700');
+        close.onclick = function () { panel.remove(); panel = null; };
+        panel.appendChild(close);
+        (document.body || document.documentElement).appendChild(panel);
+        return panel;
+      }
+      function showError(message) {
+        var line = document.createElement('div');
+        line.textContent = '⚠ ' + message;
+        ensurePanel().appendChild(line);
+      }
+      window.__showError = showError;
+      window.addEventListener('error', function (event) {
+        var where = event.filename ? ' (' + event.filename.split('/').pop() + ':' + event.lineno + ')' : '';
+        showError((event.message || 'Помилка') + where);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason;
+        showError((reason && reason.message) || String(reason));
+      });
+      setTimeout(function () {
+        if (!window.__appStarted) showError('Гра не запустилась: модулі не завантажились. Перезапусти за хвилину.');
+      }, 8000);
+    })();
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="app"><p class="boot">Завантаження…</p></div>
+</body>
+</html>

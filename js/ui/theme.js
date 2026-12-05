@@ -1,0 +1,55 @@
+// Club colours as the accent. Dark club colours are lightened so they stay
+// readable on the dark background.
+import { h } from './dom.js';
+
+const DEFAULT_ACCENT = '#3ccf7e';
+const MIN_ACCENT_LUMINANCE = 0.14;
+
+export function clubBadge(club, size = 40) {
+  const [background, text] = club.colors;
+  return h('span', {
+    class: 'badge',
+    style: { '--size': `${size}px`, '--c1': background, '--c2': text },
+  }, club.short);
+}
+
+export function applyClubAccent(colors) {
+  setAccent(readableAccent(colors[0]));
+}
+
+export function resetAccent() {
+  setAccent(DEFAULT_ACCENT);
+}
+
+function setAccent(color) {
+  const style = document.documentElement.style;
+  style.setProperty('--accent', color);
+  style.setProperty('--accent-text', luminance(color) > 0.45 ? '#0e1116' : '#ffffff');
+}
+
+function readableAccent(hex) {
+  let color = hex;
+  for (let step = 1; luminance(color) < MIN_ACCENT_LUMINANCE && step <= 10; step += 1) {
+    color = mixWithWhite(hex, step / 10);
+  }
+  return color;
+}
+
+function toRgb(hex) {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+function mixWithWhite(hex, amount) {
+  return `#${toRgb(hex)
+    .map((channel) => Math.round(channel + (255 - channel) * amount).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function luminance(hex) {
+  const [r, g, b] = toRgb(hex).map((channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}

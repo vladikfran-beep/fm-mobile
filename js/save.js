@@ -1,0 +1,225 @@
+// Save system: IndexedDB, 3 slots, versioned schema with migrations,
+// export/import to a JSON file.
+//
+// SCHEMA_VERSION describes the shape of the `game` object. Every change to
+// that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
+// DB_VERSION describes the IndexedDB stores themselves and changes rarely.
+//
+// Game schema v1:
+// {
+//   careerId: string, createdAt: number,
+//   manager: { name },
+//   season: { startYear },
+//   userClubId: string,
+//   leagues: { [leagueId]: { id, name, country, tier, clubIds: string[] } },
+//   clubs: { [clubId]: { id, name, short, colors: [bg, text], stadium, leagueId } }
+// }
+
+export const SCHEMA_VERSION = 1;
+export const SLOT_COUNT = 3;
+
+const APP_ID = 'fm-mobile';
+const DB_NAME = 'fm-mobile';
+const DB_VERSION = 1;
+const META = 'slotMeta';
+const GAMES = 'slotGames';
+const SETTINGS = 'settings';
+const LAST_SLOT_KEY = 'lastSlot';
+
+// Key: version to migrate FROM. Value: (game) => game of the next version.
+const MIGRATIONS = {};
+
+let dbPromise = null;
+
+function openDb() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: 'slot' });
+        if (!db.objectStoreNames.contains(GAMES)) db.createObjectStore(GAMES, { keyPath: 'slot' });
+        if (!db.objectStoreNames.contains(SETTINGS)) db.createObjectStore(SETTINGS);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  return dbPromise;
+}
+
+// Runs `action(tx)` inside one transaction and resolves when it commits.
+async function transact(storeNames, mode, action) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeNames, mode);
+    const request = action(tx);
+    tx.oncomplete = () => resolve(request ? request.result : undefined);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Збереження скасовано'));
+  });
+}
+
+export function getSetting(key) {
+  return transact([SETTINGS], 'readonly', (tx) => tx.objectStore(SETTINGS).get(key));
+}
+
+export function setSetting(key, value) {
+  return transact([SETTINGS], 'readwrite', (tx) => tx.objectStore(SETTINGS).put(value, key));
+}
+
+export function getLastSlot() {
+  return getSetting(LAST_SLOT_KEY);
+}
+
+export async function listSlots() {
+  const records = await transact([META], 'readonly', (tx) => tx.objectStore(META).getAll());
+  const bySlot = new Map(records.map((record) => [record.slot, record.meta]));
+  return Array.from({ length: SLOT_COUNT }, (_, index) => bySlot.get(index + 1) || null);
+}
+
+function readMeta(slot) {
+  return transact([META], 'readonly', (tx) => tx.objectStore(META).get(slot));
+}
+
+async function readRecord(slot) {
+  let metaRequest;
+  let gameRequest;
+  await transact([META, GAMES], 'readonly', (tx) => {
+    metaRequest = tx.objectStore(META).get(slot);
+    gameRequest = tx.objectStore(GAMES).get(slot);
+  });
+  const metaRecord = metaRequest.result;
+  const gameRecord = gameRequest.result;
+  if (!metaRecord || !gameRecord) return null;
+  return { slot, schemaVersion: metaRecord.schemaVersion, meta: metaRecord.meta, game: gameRecord.game };
+}
+
+function writeRecord({ slot, meta, game }) {
+  return transact([META, GAMES], 'readwrite', (tx) => {
+    tx.objectStore(META).put({ slot, schemaVersion: SCHEMA_VERSION, meta });
+    tx.objectStore(GAMES).put({ slot, game });
+  });
+}
+
+function migrate(record) {
+  let { schemaVersion, game } = record;
+  if (schemaVersion > SCHEMA_VERSION) {
+    throw new Error('Сейв зроблено новішою версією гри. Онови гру.');
+  }
+  while (schemaVersion < SCHEMA_VERSION) {
+    const step = MIGRATIONS[schemaVersion];
+    if (!step) throw new Error(`Немає міграції сейву з версії ${schemaVersion}`);
+    game = step(game);
+    schemaVersion += 1;
+  }
+  return { ...record, schemaVersion, game };
+}
+
+function buildMeta(game, lastBackupAt) {
+  const club = game.clubs[game.userClubId];
+  return {
+    careerId: game.careerId,
+    managerName: game.manager.name,
+    clubName: club.name,
+    clubShort: club.short,
+    clubColors: club.colors,
+    seasonStartYear: game.season.startYear,
+    savedAt: Date.now(),
+    lastBackupAt,
+  };
+}
+
+export async function loadSlot(slot) {
+  const record = await readRecord(slot);
+  if (!record) throw new Error(`Слот ${slot} порожній`);
+  const migrated = migrate(record);
+  if (migrated.schemaVersion !== record.schemaVersion) {
+    await writeRecord({ slot, meta: buildMeta(migrated.game, record.meta.lastBackupAt), game: migrated.game });
+  }
+  await setSetting(LAST_SLOT_KEY, slot);
+  return migrated.game;
+}
+
+export async function saveSlot(slot, game) {
+  const previous = await readMeta(slot);
+  const sameCareer = previous && previous.meta.careerId === game.careerId;
+  const lastBackupAt = sameCareer ? previous.meta.lastBackupAt : null;
+  await writeRecord({ slot, meta: buildMeta(game, lastBackupAt), game });
+  await setSetting(LAST_SLOT_KEY, slot);
+}
+
+export async function deleteSlot(slot) {
+  await transact([META, GAMES], 'readwrite', (tx) => {
+    tx.objectStore(META).delete(slot);
+    tx.objectStore(GAMES).delete(slot);
+  });
+  if ((await getLastSlot()) === slot) {
+    await transact([SETTINGS], 'readwrite', (tx) => tx.objectStore(SETTINGS).delete(LAST_SLOT_KEY));
+  }
+}
+
+// Step 1 of export: read the slot and build the file (async, no user gesture needed).
+export async function prepareExport(slot) {
+  const record = await readRecord(slot);
+  if (!record) throw new Error(`Слот ${slot} порожній`);
+  const { schemaVersion, meta, game } = migrate(record);
+  const payload = { app: APP_ID, exportedAt: new Date().toISOString(), schemaVersion, meta, game };
+  const stamp = new Date().toISOString().slice(0, 10);
+  return new File([JSON.stringify(payload)], `fm-mobile-slot${slot}-${stamp}.json`, { type: 'application/json' });
+}
+
+// Step 2 of export: must be called directly from a tap, because iOS only
+// opens the share sheet during a user gesture.
+export async function deliverExport(slot, file) {
+  const outcome = await shareOrDownload(file);
+  if (outcome !== 'cancelled') await markBackup(slot);
+  return outcome;
+}
+
+async function shareOrDownload(file) {
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (error) {
+      if (error.name === 'AbortError') return 'cancelled';
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return 'downloaded';
+}
+
+async function markBackup(slot) {
+  const record = await readMeta(slot);
+  if (!record) return;
+  record.meta.lastBackupAt = Date.now();
+  await transact([META], 'readwrite', (tx) => tx.objectStore(META).put(record));
+}
+
+export async function importToSlot(slot, file) {
+  let payload;
+  try {
+    payload = JSON.parse(await file.text());
+  } catch {
+    throw new Error('Це не файл сейву');
+  }
+  if (!payload || payload.app !== APP_ID || !payload.game || !payload.schemaVersion) {
+    throw new Error('Це не файл сейву FM Mobile');
+  }
+  const { game } = migrate({ slot, schemaVersion: payload.schemaVersion, game: payload.game });
+  await writeRecord({ slot, meta: buildMeta(game, Date.now()), game });
+}
+
+export function requestPersistentStorage() {
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => false);
+  }
+}
