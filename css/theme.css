@@ -89,23 +89,15 @@ h2 { font-weight: 700; letter-spacing: 0; }
 
 /* Competitions: an original monogram shield in each competition's colours,
    a band in those colours on league and cup pages. */
-.comp-emblem {
-  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: var(--size); height: calc(var(--size) * 1.14);
-  background: var(--c2);
-  clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 100%, 0 66%);
-}
-.comp-emblem::before {
-  content: ''; position: absolute; inset: max(1.5px, calc(var(--size) * 0.06));
-  background: var(--c1); clip-path: inherit;
-}
-.comp-emblem b {
-  position: relative; color: var(--c2); margin-bottom: calc(var(--size) * 0.2);
-  font-family: var(--display); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
-  font-size: calc(var(--size) * 0.36);
-}
-.comp-emblem.len-3 b { font-size: calc(var(--size) * 0.27); }
-.comp-emblem.len-4 b { font-size: calc(var(--size) * 0.21); }
+.comp-emblem { flex: none; display: inline-block; overflow: visible; }
+.comp-emblem .em-part { fill: var(--c1); stroke: var(--c2); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.comp-emblem .em-sheen { fill: var(--c2); opacity: 0.14; }
+.comp-emblem .em-line { fill: none; stroke: var(--c2); stroke-width: 1.2; opacity: 0.6; }
+.comp-emblem .em-ring { fill: none; stroke: var(--c2); stroke-width: 1.1; stroke-dasharray: 1.4 2.2; opacity: 0.6; }
+.comp-emblem .em-handle { fill: none; stroke: var(--c2); stroke-width: 6; stroke-linecap: round; }
+.comp-emblem .em-handle-core { fill: none; stroke: var(--c1); stroke-width: 2; stroke-linecap: round; }
+.comp-emblem .em-mark { fill: var(--c2); }
+.comp-emblem .em-text { fill: var(--c2); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; }
 .comp-line { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .comp-line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 p.center > .comp-line { justify-content: center; }
@@ -119,9 +111,7 @@ p.center > .comp-line { justify-content: center; }
   background: repeating-linear-gradient(-55deg, var(--c2) 0 9px, transparent 9px 18px);
   pointer-events: none;
 }
-.comp-banner .comp-emblem { background: var(--c1); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
-.comp-banner .comp-emblem::before { background: var(--c2); }
-.comp-banner .comp-emblem b { color: var(--c1); }
+.comp-banner .comp-emblem { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35)); }
 .comp-banner-text { position: relative; z-index: 1; min-width: 0; }
 .comp-banner h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.2; color: inherit; overflow-wrap: anywhere; }
 .comp-banner p { margin: 0; opacity: 0.82; color: inherit; }

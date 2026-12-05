@@ -1,7 +1,8 @@
 // New career wizard: profile → manager stars → country → division → club.
 import { h, notifyError, setChildren } from './dom.js';
 import { icon } from './icons.js';
-import { clubBadge, compEmblem } from './theme.js';
+import { clubBadge } from './theme.js';
+import { compEmblem } from './emblems.js';
 import { brandName } from '../../data/brands.js';
 import { stars, starStepper } from './stars.js';
 import { COUNTRIES, COUNTRY_BY_ID, LEAGUE_BY_ID } from '../../data/index.js';

@@ -1,6 +1,7 @@
 // Small building blocks shared by match, calendar and table screens.
 import { h } from './dom.js';
-import { clubBadge, compEmblem } from './theme.js';
+import { clubBadge } from './theme.js';
+import { compEmblem } from './emblems.js';
 import { brandOf, brandShort } from '../../data/brands.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 
@@ -34,7 +35,7 @@ export function compBanner(game, compId) {
   const kind = league ? `${league.tier}-й дивізіон` : comp.kind === 'europe' ? 'Клубний турнір УЄФА' : compId.startsWith('super_') ? 'Суперкубок' : 'Кубок';
   const where = country ? `${country.flag} ${country.name}` : 'Європа';
   return h('section', { class: 'card comp-banner', style: { '--c1': brand.colors[0], '--c2': brand.colors[1] } },
-    compEmblem(compId, 52),
+    compEmblem(compId, 54, { invert: true }),
     h('div', { class: 'comp-banner-text' },
       h('h2', {}, league ? league.name : comp.name),
       h('p', { class: 'small' }, `${where} · ${kind} · ${year}/${String(year + 1).slice(2)}`)));
