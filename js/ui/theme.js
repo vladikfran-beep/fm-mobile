@@ -1,16 +1,13 @@
 // Club colours as the accent. Dark club colours are lightened so they stay
 // readable on the dark background.
-import { h } from './dom.js';
+import { clubCrest } from './crests.js';
 
 const DEFAULT_ACCENT = '#47d17f';
 const MIN_ACCENT_LUMINANCE = 0.14;
 
+// Every club is shown by its crest (js/ui/crests.js).
 export function clubBadge(club, size = 40) {
-  const [background, text] = club.colors;
-  return h('span', {
-    class: 'badge',
-    style: { '--size': `${size}px`, '--c1': background, '--c2': text },
-  }, club.short);
+  return clubCrest(club, size);
 }
 
 // White-shirted clubs (Real, Spurs, Dynamo) use their second colour instead.

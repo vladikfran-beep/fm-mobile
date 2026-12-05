@@ -87,6 +87,10 @@ h2 { font-weight: 700; letter-spacing: 0; }
 .tab { position: relative; }
 .tab.active::before { content: ''; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
 
+/* Club crests (SVG): the letter-badge look is switched off. */
+.badge.crest { background: none; border: 0; border-radius: 0; overflow: visible; }
+.crest-text { font-family: var(--display); font-weight: 700; letter-spacing: 0.02em; }
+
 /* Competitions: original emblems in each competition's colours, the band on
    league and cup pages, the broadcast strip on match cards, trophy cards. */
 .comp-emblem { flex: none; display: inline-block; overflow: visible; }
