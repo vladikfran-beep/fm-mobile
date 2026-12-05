@@ -65,7 +65,9 @@ function cupAlive(comp) {
   const round = comp.rounds[comp.rounds.length - 1];
   if (!round) return 0;
   const open = round.ties.filter((tie) => !tie.winner).length;
-  return open * 2 + (round.ties.length - open) + (comp.rounds.length === 1 ? comp.byes.length : 0);
+  // Clubs waiting for the next round: cup byes, or the UEFA top eight.
+  const waiting = comp.rounds.length === 1 ? (comp.byes?.length || comp.top8?.length || 0) : 0;
+  return open * 2 + (round.ties.length - open) + waiting;
 }
 
 function userCupStatus(game, comp) {
@@ -74,8 +76,10 @@ function userCupStatus(game, comp) {
   for (const round of comp.rounds) {
     if (round.ties.some((tie) => (tie.a === me || tie.b === me) && tie.winner && tie.winner !== me)) return `Вибув · ${round.name}`;
   }
-  const inComp = comp.rounds.some((round) => round.ties.some((tie) => tie.a === me || tie.b === me)) || comp.byes?.includes(me) || comp.clubs?.includes(me);
-  return inComp ? 'У грі' : null;
+  const inKnockout = comp.rounds.some((round) => round.ties.some((tie) => tie.a === me || tie.b === me));
+  if (inKnockout || comp.byes?.includes(me) || comp.top8?.includes(me)) return 'У грі';
+  if (!comp.clubs?.includes(me)) return null;
+  return comp.kind === 'europe' && comp.stage !== 'league' ? 'Вибув · загальний етап' : 'У грі';
 }
 
 function cupStory(game, comp) {
@@ -109,7 +113,17 @@ export function compBanner(game, compId) {
       h('div', { class: 'comp-banner-text' },
         h('h2', {}, league ? league.name : comp.name),
         h('p', { class: 'small' }, `${where} · ${kind} · ${year}/${String(year + 1).slice(2)}`))),
-    league ? leagueStory(game, compId) : cupStory(game, comp));
+    story(game, compId, league, comp));
+}
+
+// The band's numbers must never take the whole page down with them.
+function story(game, compId, league, comp) {
+  try {
+    return league ? leagueStory(game, compId) : cupStory(game, comp);
+  } catch (error) {
+    console.warn('comp banner', compId, error);
+    return null;
+  }
 }
 
 // Broadcast-style strip at the top of a match card.
