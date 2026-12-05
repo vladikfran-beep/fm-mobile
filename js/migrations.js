@@ -4,6 +4,9 @@ import { buildWorld } from './world/build.js';
 import { archetypeStars, MODES } from './manager.js';
 import { initCareerState } from './season/init.js';
 import { generateStaff } from './staff.js';
+import { initFinances } from './economy.js';
+import { addFreeAgents } from './season/init.js';
+import { createRng } from './rng.js';
 
 export const MIGRATIONS = {
   // v1 (stage 1): only Premier League clubs, no players.
@@ -38,6 +41,14 @@ export const MIGRATIONS = {
       club.played = club.played || 0;
     }
     if (!game.staff) generateStaff(game);
+    return game;
+  },
+  // v5: contracts, wages, club finances, free agents, inbox.
+  4: (game) => {
+    if (!Object.values(game.clubs)[0].finance) initFinances(game);
+    if (!game.freeAgents) addFreeAgents(game, createRng(`${game.careerId}-agents`));
+    game.inbox = game.inbox || [];
+    game.negotiations = game.negotiations || {};
     return game;
   },
 };

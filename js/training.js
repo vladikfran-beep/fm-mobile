@@ -22,6 +22,7 @@ const POSITION_WEIGHTS = {
   DM: [0.5, 0.4, 1.4, 0.7, 1.8, 1.4], CM: [0.6, 0.8, 2, 1.4, 0.8, 0.8], AM: [0.8, 1.4, 1.8, 1.8, 0.2, 0.5],
   RW: [1.6, 1.2, 1, 1.8, 0.2, 0.5], LW: [1.6, 1.2, 1, 1.8, 0.2, 0.5], ST: [1.2, 2.4, 0.6, 1.2, 0.1, 1],
 };
+const ATTRIBUTE_POINTS_PER_OVERALL = 4.5;
 const COACH_FOR = { GK: 'gk', CB: 'defense', RB: 'defense', LB: 'defense', DM: 'defense', CM: 'attack', AM: 'attack', RW: 'attack', LW: 'attack', ST: 'attack' };
 
 export function trainingSettings(club) {
@@ -48,10 +49,12 @@ export function weeklyUpdate(game, rng) {
 function developPlayer(game, club, player, { settings, intensity, year, rng }) {
   const age = year - player.born;
   const ovr = overall(player);
+  // Gains are in overall points; one attribute point is worth ~0.22 overall.
   let gain = 0;
-  if (age <= 23) gain = Math.max(0, player.pot - ovr) * 0.008;
+  if (age <= 21) gain = Math.max(0, player.pot - ovr) * 0.01;
+  else if (age <= 23) gain = Math.max(0, player.pot - ovr) * 0.008;
   else if (age <= 28) gain = Math.max(0, player.pot - ovr) * 0.004;
-  else if (age >= 31) gain = -(age - 30) * 0.025;
+  else if (age >= 31) gain = -(age - 30) * 0.02;
   if (gain > 0) {
     if (settings.focus === 'rest') gain = 0;
     const coach = trainingQuality(game, club.id, COACH_FOR[player.pos]);
@@ -59,7 +62,7 @@ function developPlayer(game, club, player, { settings, intensity, year, rng }) {
     const minutesShare = Math.min(1, (player.stats.mins || 0) / Math.max(90, (club.played || 0) * 90));
     gain *= (1 + starEffect(coach) * 0.35) * youth * (0.8 + 0.5 * minutesShare) * intensity.gain;
   }
-  player.prog = (player.prog || 0) + gain;
+  player.prog = (player.prog || 0) + gain * ATTRIBUTE_POINTS_PER_OVERALL;
   while (player.prog >= 1) {
     player.prog -= 1;
     if (overall(player) >= player.pot) { player.prog = 0; break; }

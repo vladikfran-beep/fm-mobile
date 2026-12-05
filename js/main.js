@@ -12,6 +12,10 @@ import { renderTable } from './ui/table.js';
 import { renderPlayer } from './ui/squad.js';
 import { renderSquadTab } from './ui/tactics.js';
 import { renderStaff } from './ui/staffView.js';
+import { renderMarket } from './ui/market.js';
+import { renderOffer, renderRenew } from './ui/offer.js';
+import { renderFinance } from './ui/finance.js';
+import { renderInbox } from './ui/inboxView.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -19,6 +23,7 @@ const GAME_SCREENS = {
   match: renderMatchHub,
   calendar: renderCalendar,
   table: renderTable,
+  market: renderMarket,
 };
 
 async function gameScreen(tab, render) {
@@ -39,6 +44,10 @@ route('/summary', () => gameScreen('match', renderSummary));
 route('/results', () => gameScreen('match', renderResults));
 route('/player', (playerId) => gameScreen('squad', () => renderPlayer(playerId)));
 route('/staff', (role) => gameScreen('club', () => renderStaff(role)));
+route('/offer', (id) => gameScreen('market', () => renderOffer(id)));
+route('/renew', (id) => gameScreen('squad', () => renderRenew(id)));
+route('/finance', () => gameScreen('club', renderFinance));
+route('/inbox', () => gameScreen('club', () => [renderInbox()]));
 
 window.__appStarted = true;
 requestPersistentStorage();

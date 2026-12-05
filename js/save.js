@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v4:
+// Game schema v5:
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -20,7 +20,11 @@
 //   clubs[*] also: tactics { formation, mentality, pressing, tempo, width }, familiarity, recent, played, lineup,
 //              training { focus, intensity }, coach { name, stars }, staff { role: staffId }
 //   staff: { [staffId]: { id, name, nat, role, stars, age, clubId } }, staffPool: [staffId], nextStaffId,
-//   nextWeekly: date of the next weekly update (training, morale, familiarity)
+//   nextWeekly: date of the next weekly update (training, morale, familiarity, finances, AI market)
+//   players[*] also: contract { wage, until }, clause, loan { from, until }, listed, lastPlayed, prog
+//   clubs[*] also: wageScale, finance { balance, transferBudget, wageBudget, revenue, season, lastWeek }
+//   leagues[*] also: wageScale; staff[*] also: wage
+//   freeAgents: [playerId], negotiations: { [playerId]: deal }, inbox: [message], nextMessageId
 //   date: 'YYYY-MM-DD',
 //   season: { startYear, fixtures: [{ id, comp, round, date, home, away, result }], days, dayList, byComp, finished },
 //   lastMatch: match summary of the user's last match, lastDay: date of the last played day
@@ -29,7 +33,7 @@
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

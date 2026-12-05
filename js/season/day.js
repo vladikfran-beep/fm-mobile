@@ -5,6 +5,9 @@ import { simulateMatch } from '../engine/match.js';
 import { createRng } from '../rng.js';
 import { weeklyUpdate, intensityOf } from '../training.js';
 import { staffStars, starEffect } from '../staff.js';
+import { weeklyFinances } from '../economy.js';
+import { weeklyTransfers } from '../transfers.js';
+import { boardCheck } from '../board.js';
 
 const DAILY_RECOVERY = 7;
 
@@ -41,7 +44,11 @@ function recover(player, rate, days, year) {
 function runWeekly(game) {
   if (!game.nextWeekly) game.nextWeekly = addDays(game.date, 7);
   while (game.date >= game.nextWeekly) {
-    weeklyUpdate(game, createRng(`${game.careerId}-week-${game.nextWeekly}`));
+    const rng = createRng(`${game.careerId}-week-${game.nextWeekly}`);
+    weeklyUpdate(game, rng);
+    weeklyFinances(game);
+    weeklyTransfers(game, rng);
+    boardCheck(game);
     game.nextWeekly = addDays(game.nextWeekly, 7);
   }
 }

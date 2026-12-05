@@ -13,6 +13,7 @@ const TABS = [
   { id: 'match', label: 'Матч' },
   { id: 'calendar', label: 'Календар' },
   { id: 'table', label: 'Таблиця' },
+  { id: 'market', label: 'Ринок' },
 ];
 
 export function renderShell(activeTab, content) {

@@ -1,5 +1,5 @@
 // Squad list and player card.
-import { h, emptyState, infoRow } from './dom.js';
+import { h, emptyState, infoRow, toast, notifyError, confirmButton } from './dom.js';
 import { icon } from './icons.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
@@ -11,6 +11,9 @@ import {
 } from '../players.js';
 import { nationFlag, nationName } from '../../data/nations.js';
 import { staffStars } from '../staff.js';
+import { formatMoney, transferWindowOpen } from '../economy.js';
+import { valueOf, loanOut, releasePlayer } from '../transfers.js';
+import { persist } from '../state.js';
 
 export function renderSquad() {
   const { game } = getSession();
@@ -80,11 +83,12 @@ export function renderPlayer(playerId) {
   const { game } = getSession();
   const player = game.players[playerId];
   if (!player) return emptyState('squad', 'Гравця не знайдено', 'Можливо, він уже не в клубі.');
-  const club = game.clubs[player.clubId];
+  const club = player.clubId ? game.clubs[player.clubId] : null;
   const names = attributeNames(player);
   return [
-    h('button', { class: 'btn btn-ghost', onClick: () => navigate('/squad') }, icon('back', 20), 'До складу'),
+    h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
     playerHero(player, club, game.season.startYear),
+    actionsCard(game, player),
     h('section', { class: 'card' },
       h('h2', {}, 'Атрибути'),
       player.attrs.map((value, index) => attributeBar(names[index], value)),
@@ -99,6 +103,53 @@ export function renderPlayer(playerId) {
     ),
     seasonStats(player),
   ];
+}
+
+function actionsCard(game, player) {
+  const year = game.season.startYear;
+  const own = player.clubId === game.userClubId;
+  const contract = player.contract
+    ? `${formatMoney(player.contract.wage)}/тиж, до літа ${player.contract.until}`
+    : 'Без контракту';
+  const rows = [
+    infoRow('Вартість', formatMoney(valueOf(game, player))),
+    infoRow('Контракт', contract),
+    player.clause ? infoRow('Відступні', formatMoney(player.clause)) : null,
+    player.loan ? infoRow('Оренда', `з ${game.clubs[player.loan.from]?.name || '—'} до літа ${player.loan.until}`) : null,
+  ];
+  if (!own) {
+    return h('section', { class: 'card info-list' }, rows,
+      h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate(`/offer/${player.id}`) }, player.clubId ? 'Трансфер' : 'Підписати'));
+  }
+  return h('section', { class: 'card info-list' }, rows,
+    !player.loan && player.contract && player.contract.until <= year + 2
+      ? h('button', { class: 'btn btn-block', onClick: () => navigate(`/renew/${player.id}`) }, 'Продовжити контракт') : null,
+    !player.loan ? h('button', { class: 'btn btn-block', onClick: () => toggleListed(game, player) }, player.listed ? 'Зняти з продажу' : 'Виставити на продаж') : null,
+    !player.loan && transferWindowOpen(game.date) ? confirmButton('Віддати в оренду', 'Точно в оренду?', () => doLoan(game, player), 'btn-block') : null,
+    !player.loan ? confirmButton('Розірвати контракт', 'Точно? Доведеться виплатити компенсацію', () => doRelease(game, player), 'btn-block btn-danger') : null,
+  );
+}
+
+async function afterChange(message, route) {
+  toast(message);
+  try { await persist(); } catch (error) { notifyError(error); }
+  if (route) navigate(route);
+}
+
+function toggleListed(game, player) {
+  player.listed = !player.listed;
+  afterChange(player.listed ? 'Гравця виставлено на продаж' : 'Гравця знято з продажу', `/player/${player.id}`);
+}
+
+function doLoan(game, player) {
+  const result = loanOut(game, player.id);
+  if (result.status === 'loaned') afterChange(`Оренда: ${game.clubs[result.clubId].name}`, '/squad');
+  else toast(result.status === 'closed' ? 'Вікно закрите' : 'Ніхто не хоче брати в оренду');
+}
+
+function doRelease(game, player) {
+  const payout = releasePlayer(game, player.id);
+  afterChange(`Контракт розірвано, компенсація ${formatMoney(payout)}`, '/squad');
 }
 
 function formText(form) {
@@ -142,7 +193,7 @@ function playerHero(player, club, year) {
       h('h1', {}, player.name),
       h('p', { class: 'muted' }, POSITION_NAMES[player.pos]),
       h('p', {}, `${nationFlag(player.nat)} ${nationName(player.nat)} · ${ageOf(player, year)} р.`),
-      h('p', { class: 'club-line' }, clubBadge(club, 22), club.name),
+      club ? h('p', { class: 'club-line' }, clubBadge(club, 22), club.name) : h('p', { class: 'muted' }, 'Вільний агент'),
     ),
   );
 }

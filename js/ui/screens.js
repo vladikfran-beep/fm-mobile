@@ -11,6 +11,8 @@ import { navigate } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
 import { formatDateWithDay } from '../season/dates.js';
 import { compName, formPills } from './common.js';
+import { formatMoney } from '../economy.js';
+import { unreadCount } from '../inbox.js';
 
 export function renderClub() {
   const { slot, game } = getSession();
@@ -33,6 +35,7 @@ export function renderClub() {
       infoRow('Сезон', formatSeason(game.season.startYear)),
       infoRow('Слот сейву', `#${slot}`),
     ),
+    clubOfficeCard(game, club),
     managerCard(game),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/staff') }, 'Персонал'),
     h('button', { class: 'btn btn-block', onClick: saveNow }, 'Зберегти зараз'),
@@ -72,5 +75,20 @@ function nextMatchCard(game) {
       formPills(club.recent),
     ),
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/match') }, 'До матчу'),
+  );
+}
+
+function clubOfficeCard(game, club) {
+  const unread = unreadCount(game);
+  return h('section', { class: 'card' },
+    h('div', { class: 'next-line' },
+      h('div', { class: 'list-text' },
+        h('strong', {}, `Баланс ${formatMoney(club.finance.balance)}`),
+        h('span', { class: 'muted small' }, `Трансферний бюджет ${formatMoney(club.finance.transferBudget)}`)),
+    ),
+    h('div', { class: 'btn-row' },
+      h('button', { class: 'btn', onClick: () => navigate('/finance') }, 'Фінанси'),
+      h('button', { class: unread ? 'btn btn-primary' : 'btn', onClick: () => navigate('/inbox') }, unread ? `Пошта (${unread})` : 'Пошта'),
+    ),
   );
 }

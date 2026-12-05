@@ -9,6 +9,7 @@ const PATHS = {
   table: 'M4 5h16M4 10h16M4 15h16M4 20h10',
   menu: 'M4 7h16M4 12h16M4 17h16',
   back: 'M15 5l-7 7 7 7',
+  market: 'M4 8h14l-3.5-3.5M20 16H6l3.5 3.5',
 };
 
 export function icon(name, size = 22) {

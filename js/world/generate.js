@@ -54,6 +54,15 @@ export function playerFromData(rng, row) {
   return { name, nat, pos, born, attrs: [...attrs], pot, con: rng.int(8, 18), inj: rng.int(3, 15), youth: false };
 }
 
+// Unattached players of all levels for the free-agent market.
+export function generateFreeAgents(rng, ctx, count) {
+  return Array.from({ length: count }, () => {
+    const pos = rng.pick(FIRST_TEAM)[0];
+    const ovr = rng.int(48, 74);
+    return generatePlayer(rng, ctx, { pos, ovr, age: rng.int(21, 34), youth: false });
+  });
+}
+
 function generatePlayer(rng, ctx, { pos, ovr, age, youth }) {
   const nat = pickNationality(rng, ctx, youth);
   return {

@@ -94,14 +94,15 @@ p { margin: 0 0 8px; }
   max-width: 480px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px calc(6px + var(--safe-bottom));
+  grid-template-columns: repeat(6, 1fr);
+  padding: 6px 2px calc(6px + var(--safe-bottom));
   background: rgba(23, 27, 34, 0.97);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
 }
 .tab {
+  min-width: 0;
   min-height: 52px;
   display: flex;
   flex-direction: column;
@@ -489,3 +490,13 @@ p { margin: 0 0 8px; }
 .scale-step { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-weight: 700; }
 .scale-step.selected { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 .stat-row-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* Market */
+.market-banner { display: flex; flex-direction: column; gap: 2px; }
+.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.filter-grid .select { font-size: 15px; padding: 0 8px; }
+.stepper { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px; margin: 8px 0; }
+.stepper-value { text-align: center; font-size: 20px; }
+.message.unread { border-color: var(--accent); }
+.message p { margin: 4px 0; }
+.tab span { font-size: 10px; white-space: nowrap; }

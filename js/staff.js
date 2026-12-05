@@ -3,6 +3,7 @@
 import { createRng } from './rng.js';
 import { randomName } from './world/generate.js';
 import { ratingToHalfStars } from './players.js';
+import { staffWage } from './economy.js';
 
 export const STAFF_ROLES = [
   { id: 'tactics', label: 'Асистент з тактики', hint: 'Швидше засвоєння тактики, сильніший план на гру' },
@@ -84,5 +85,6 @@ export function hireStaff(game, clubId, staffId) {
     game.staffPool.push(currentId);
   }
   candidate.clubId = clubId;
+  candidate.wage = staffWage(candidate.stars, club.wageScale || 1);
   club.staff[candidate.role] = staffId;
 }
