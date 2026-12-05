@@ -165,6 +165,7 @@ export function executeTransfer(game, playerId, toClubId, fee, contract) {
   player.clubId = toClubId;
   player.contract = contract;
   player.youth = false;
+  player.nationalPool = false;
   player.listed = false;
   player.loan = null;
   player.morale = Math.max(player.morale ?? 60, 65);

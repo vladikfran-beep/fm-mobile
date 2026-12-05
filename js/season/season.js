@@ -42,15 +42,17 @@ export function fixturesOn(game, date) {
   return (game.season.days[date] || []).map((id) => game.season.fixtures[id]);
 }
 
-// Next date after today that still has unplayed fixtures.
+// Today if its fixtures are not all played yet (e.g. the day-by-day
+// simulation stopped right before the user's match), else the next date
+// that still has unplayed fixtures.
 export function nextMatchDate(game) {
-  return game.season.dayList.find((date) => date > game.date && fixturesOn(game, date).some((f) => !f.result))
-    || game.season.dayList.find((date) => date === game.date && fixturesOn(game, date).some((f) => !f.result))
-    || null;
+  if (fixturesOn(game, game.date).some((f) => !f.result)) return game.date;
+  return game.season.dayList.find((date) => date > game.date && fixturesOn(game, date).some((f) => !f.result)) || null;
 }
 
 export function userFixtureOn(game, date) {
-  return fixturesOn(game, date).find((f) => !f.result && (f.home === game.userClubId || f.away === game.userClubId)) || null;
+  const mine = [game.userClubId, game.userNationId];
+  return fixturesOn(game, date).find((f) => !f.result && (mine.includes(f.home) || mine.includes(f.away))) || null;
 }
 
 export function clubFixtures(game, clubId) {

@@ -3,6 +3,7 @@ import { saveSlot, loadSlot, getLastSlot } from './save.js';
 import { buildWorld } from './world/build.js';
 import { MODES } from './manager.js';
 import { initCareerState } from './season/init.js';
+import { attachNations } from './nations/teams.js';
 
 const START_YEAR = 2025;
 
@@ -13,6 +14,7 @@ export function getSession() {
 }
 
 export function setSession(slot, game) {
+  attachNations(game);
   session = { slot, game };
 }
 

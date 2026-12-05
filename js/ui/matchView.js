@@ -56,7 +56,7 @@ export function renderLive() {
 }
 
 function userSide(state, game) {
-  return state.home.clubId === game.userClubId ? state.home : state.away;
+  return state.home.clubId === game.userClubId || state.home.clubId === game.userNationId ? state.home : state.away;
 }
 
 function paint(game) {
@@ -253,6 +253,8 @@ async function complete(game) {
   }
 }
 
+const userHomeIn = (game, summary) => summary.home === game.userClubId || summary.home === game.userNationId;
+
 export function renderSummary() {
   const { game } = getSession();
   const summary = game.lastMatch;
@@ -276,8 +278,8 @@ export function renderSummary() {
       { ...summary.stats.home, possessionPct: summary.stats.home.possession },
       { ...summary.stats.away, possessionPct: summary.stats.away.possession },
     ),
-    ratingsCard(game, summary, summary.home === game.userClubId ? 'home' : 'away', 'Оцінки: твоя команда'),
-    ratingsCard(game, summary, summary.home === game.userClubId ? 'away' : 'home', 'Оцінки: суперник'),
+    ratingsCard(game, summary, userHomeIn(game, summary) ? 'home' : 'away', 'Оцінки: твоя команда'),
+    ratingsCard(game, summary, userHomeIn(game, summary) ? 'away' : 'home', 'Оцінки: суперник'),
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/results') }, 'Результати туру'),
   ];
 }

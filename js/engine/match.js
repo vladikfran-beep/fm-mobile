@@ -44,7 +44,7 @@ function createSide(game, clubId, isHome, compId) {
     : repairLineup(club.lineup, tactics.formation, players);
   if (club.autoPick) club.lineup = lineup;
   const side = {
-    clubId, isHome, tactics, user: clubId === game.userClubId,
+    clubId, isHome, tactics, user: clubId === game.userClubId || clubId === game.userNationId,
     slots: [...FORMATIONS[tactics.formation]],
     pitch: [], bench: lineup.bench.filter((id) => game.players[id] && isAvailable(game.players[id])),
     subsLeft: MAX_SUBS, goals: 0, units: null, ps: {},

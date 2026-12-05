@@ -81,7 +81,8 @@ function conditionCard(game, player) {
     infoRow('Сили', `${Math.round(player.condition ?? 100)}%`),
     infoRow('Мораль', moraleText(player.morale ?? 60)),
     infoRow('Стан', player.injury ? `Травма, ${player.injury.days} дн.` : player.susp > 0 ? 'Дискваліфікація' : 'Готовий'),
-    infoRow('Статус', player.loan ? 'В оренді' : player.youth ? 'Академія' : 'Перша команда'));
+    infoRow('Статус', player.loan ? 'В оренді' : player.youth ? 'Академія' : 'Перша команда'),
+    player.caps ? infoRow('Збірна', `${player.caps} матч. · ${player.intGoals || 0} гол.`) : null);
 }
 
 function attributesCard(player) {

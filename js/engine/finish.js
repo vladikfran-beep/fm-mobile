@@ -4,6 +4,7 @@ import { conditionAt } from './strength.js';
 import { staffStars, starEffect } from '../staff.js';
 import { settleFixture } from '../cups/knockout.js';
 import { homeGate } from '../stadium.js';
+import { settleNationalKnockout } from '../nations/competitions.js';
 
 const YELLOWS_FOR_BAN = 5;
 
@@ -27,6 +28,7 @@ export function finishMatch(game, state) {
   for (const side of [home, away]) applyToSquad(game, state, side);
   state.fixture.result = [home.goals, away.goals];
   settleFixture(game, state.fixture, state.rng);
+  settleNationalKnockout(state.fixture, state.rng);
   summary.gate = homeGate(game, state.fixture);
   summary.pens = state.fixture.pens || null;
   return summary;
@@ -62,25 +64,28 @@ function applyToSquad(game, state, side) {
     const player = game.players[id];
     const s = side.ps[id];
     if (!s) {
+      if (club.national) continue;
       if (player.susp > 0) player.susp -= 1;
       decayForm(player);
       continue;
     }
     recordStats(player, s, statsCategory(game, state.fixture.comp));
+    if (club.national) { player.caps = (player.caps || 0) + 1; player.intGoals = (player.intGoals || 0) + s.goals; }
     player.lastPlayed = state.fixture.date;
     updateForm(player, s.rating);
     const entry = { startCondition: player.condition ?? 100, inMin: s.inMin };
     player.condition = Math.max(20, Math.round(conditionAt(side, entry, s.inMin + s.minutes) - (ageOf(state, player) > 30 ? 3 : 0)));
     if (s.injured) player.injury = { days: Math.max(2, Math.round(injuryDays(state.rng) * medic)) };
-    applyCards(player, s);
+    if (!club.national) applyCards(player, s);
   }
 }
 
 const ageOf = (state, player) => state.year - player.born;
 
-// league | cup | europe (national teams come later as 'nation').
+// league | cup | europe | nation.
 export function statsCategory(game, compId) {
   if (game.leagues[compId]) return 'league';
+  if (game.intl?.comps?.[compId]) return 'nation';
   return game.competitions?.[compId]?.kind === 'europe' ? 'europe' : 'cup';
 }
 

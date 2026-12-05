@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v15:
+// Game schema v16:
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -53,12 +53,15 @@
 //   transferLog: [{ date, playerId, name, from, to, fee, loan }]; deadlineWarn/deadlineDone: dates;
 //   players[*].loan.option (fee to buy), players[*].sellOn { clubId, pct }
 //   v15: clubs[*].captain, setPieces { pen, fk }; lastMatch.stats.* box/outside/big/corners/fouls/offsides/saves/passPct
+//   v16: nationalTeams { NT_XXX: { nat, name, level, tactics, playerIds, picks, window, recent, … } } (also attached to
+//   game.clubs as non-enumerable entries); intl { comps, nl, history }; userNationId; players[*].caps, intGoals,
+//   nationalPool (generated squad fillers without a club)
 // }
 // Stars are half-stars 1..10. Migrations live in migrations.js.
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

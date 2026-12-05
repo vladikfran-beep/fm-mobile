@@ -166,6 +166,7 @@ export const NAME_POOL_FALLBACK = {
   BLR: 'UKR', LTU: 'POL', AND: 'ESP', MLT: 'ITA', GIB: 'ENG', EST: 'SWE', NIR: 'IRL', GEO: 'GRE', LUX: 'FRA',
   MNE: 'SRB', SMR: 'ITA',
   ECU: 'COL', PAN: 'COL', CAN: 'USA', BFA: 'SEN', GUI: 'SEN', COD: 'CMR', ANG: 'POR', ZAM: 'GHA', RSA: 'NGA', EGY: 'MAR', KSA: 'MAR',
+  PAR: 'ESP', CHI: 'ESP', VEN: 'ESP', PER: 'ESP', MEX: 'ESP', CIV: 'SEN', TUN: 'MAR', AUS: 'ENG', MOZ: 'POR', EQG: 'ESP', MTN: 'MAR', BDI: 'CMR',
 };
 
 // "gb-eng" style codes become subdivision flags (England, Scotland, Wales).

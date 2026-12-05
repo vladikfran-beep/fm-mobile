@@ -45,6 +45,7 @@ export function pressTopic(game, fixture) {
 }
 
 export function pressQuestion(game, fixture) {
+  if (game.intl?.comps?.[fixture.comp]) return null;
   const topic = pressTopic(game, fixture);
   if (!topic) return null;
   const club = game.clubs[game.userClubId];

@@ -6,6 +6,7 @@ import { addDays } from '../season/dates.js';
 import { setupDomesticCups, progressDomestic } from './domestic.js';
 import { initAssociations, setupEurope, processEuropeanDay, progressEurope, europeTable } from './europe.js';
 import { setupPlayoffs, progressPlayoff } from '../season/playoffs.js';
+import { setupInternational, progressNations } from '../nations/competitions.js';
 
 export function setupSeasonCompetitions(game) {
   const rng = createRng(`${game.careerId}-comps-${game.season.startYear}`);
@@ -13,6 +14,7 @@ export function setupSeasonCompetitions(game) {
   if (!game.associations) initAssociations(game);
   setupEurope(game, rng);
   setupDomesticCups(game, rng);
+  setupInternational(game);
   game.date = addDays(game.season.dayList[0], -7);
 }
 
@@ -26,6 +28,7 @@ export function progressCompetitions(game, date) {
     else progressDomestic(game, comp, rng);
   }
   setupPlayoffs(game);
+  progressNations(game);
 }
 
 // Competitions a club takes part in this season (for the calendar and tables).

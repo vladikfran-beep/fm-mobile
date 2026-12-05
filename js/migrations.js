@@ -13,6 +13,8 @@ import { squadAverage, overall } from './players.js';
 import { createRng } from './rng.js';
 import { ground } from './stadium.js';
 import { facilities } from './facilities.js';
+import { setupInternational } from './nations/competitions.js';
+import { ensureNationalTeams } from './nations/teams.js';
 
 export const MIGRATIONS = {
   // v1 (stage 1): only Premier League clubs, no players.
@@ -141,6 +143,19 @@ export const MIGRATIONS = {
     const club = game.clubs[game.userClubId];
     club.captain = club.captain || null;
     club.setPieces = club.setPieces || null;
+    return game;
+  },
+  // v16: national teams (game.nationalTeams, squad fillers with
+  // nationalPool), international competitions (game.intl), the user's
+  // national team (userNationId), caps. A save past the start of the
+  // autumn window gets its competitions from next season.
+  15: (game) => {
+    if (game.date < `${game.season.startYear}-09-01`) setupInternational(game);
+    else {
+      ensureNationalTeams(game);
+      game.intl = { comps: {}, nl: null, history: [] };
+    }
+    game.userNationId = game.userNationId || null;
     return game;
   },
 };

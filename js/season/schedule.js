@@ -6,12 +6,16 @@ const TUESDAY = 2;
 
 // International breaks: 1st Saturday of September, 2nd of October,
 // 3rd of November and the last one of March.
-function internationalBreaks(year) {
+export function breakSaturdays(year) {
   const sep = weekdaysBetween(`${year}-09-01`, `${year}-09-30`, SATURDAY);
   const oct = weekdaysBetween(`${year}-10-01`, `${year}-10-31`, SATURDAY);
   const nov = weekdaysBetween(`${year}-11-01`, `${year}-11-30`, SATURDAY);
   const mar = weekdaysBetween(`${year + 1}-03-01`, `${year + 1}-03-31`, SATURDAY);
-  return new Set([sep[0], oct[1], nov[2], mar[mar.length - 1]]);
+  return [sep[0], oct[1], nov[2], mar[mar.length - 1]];
+}
+
+function internationalBreaks(year) {
+  return new Set(breakSaturdays(year));
 }
 
 export function seasonWeekends(year) {

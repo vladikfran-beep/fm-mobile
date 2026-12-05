@@ -46,6 +46,7 @@ export function renderClub() {
     managerCard(game),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/staff') }, 'Персонал'),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/academy') }, '🎓 Академія'),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/nation') }, game.userNationId ? `🌍 Збірна: ${game.clubs[game.userNationId].name}` : '🌍 Збірні й турніри'),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/career') }, 'Кар\'єра менеджера'),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/awards') }, 'Золотий м\'яч і світові нагороди'),
     h('button', { class: 'btn btn-block', onClick: saveNow }, 'Зберегти зараз'),

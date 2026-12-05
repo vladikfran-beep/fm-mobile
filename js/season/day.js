@@ -17,6 +17,7 @@ import { midSeasonOffer } from '../jobs.js';
 import { userFinances } from '../facilities.js';
 import { transferDeadline } from '../deadline.js';
 import { scoutWeek } from '../scouting.js';
+import { nationalCallUps } from '../nations/index.js';
 import { bestFormation } from '../engine/lineup.js';
 
 const DAILY_RECOVERY = 7;
@@ -31,6 +32,7 @@ export function advanceTo(game, date) {
   game.date = date;
   runWeekly(game);
   transferDeadline(game);
+  nationalCallUps(game);
 }
 
 function passDays(game, days) {

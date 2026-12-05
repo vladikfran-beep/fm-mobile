@@ -71,7 +71,7 @@ function teamBlock(game, clubId) {
 }
 
 function nextMatchCard(game, fixture) {
-  const userHome = fixture.home === game.userClubId;
+  const userHome = fixture.home === game.userClubId || fixture.home === game.userNationId;
   return h('section', { class: 'card next-match' },
     h('p', { class: 'muted small center' }, `${compName(game, fixture.comp)} · ${roundLabel(fixture)}`),
     h('p', { class: 'center' }, formatDateWithDay(fixture.date)),
@@ -142,7 +142,7 @@ export function renderResults() {
       comps.map((id) => h('option', { value: id, selected: id === comp }, compName(game, id)))),
     h('section', { class: 'card card-flush' },
       fixtures.filter((f) => f.comp === comp).map((f) => fixtureRow(game, f, {
-        highlight: f.home === game.userClubId || f.away === game.userClubId,
+        highlight: [game.userClubId, game.userNationId].includes(f.home) || [game.userClubId, game.userNationId].includes(f.away),
       }))),
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/match') }, 'Далі'),
   );

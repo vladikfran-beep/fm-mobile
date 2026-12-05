@@ -57,7 +57,7 @@ export const starEffect = (stars) => (stars - 5) / 5;
 
 // Head coach quality in an area: the user's own stars or the AI coach.
 function headCoach(game, clubId, attribute) {
-  if (clubId === game.userClubId) return game.manager.stars[attribute];
+  if (clubId === game.userClubId || clubId === game.userNationId) return game.manager.stars[attribute];
   return game.clubs[clubId].coach?.stars ?? 5;
 }
 

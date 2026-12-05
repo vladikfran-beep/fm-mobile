@@ -8,6 +8,7 @@ export function compName(game, comp) {
   const league = game.leagues[comp];
   if (league) return `${COUNTRY_BY_ID[league.country]?.flag || ''} ${league.name}`.trim();
   if (game.competitions && game.competitions[comp]) return game.competitions[comp].name;
+  if (game.intl?.comps?.[comp]) return game.intl.comps[comp].name;
   return comp;
 }
 
