@@ -11,6 +11,7 @@ import { nationFlag, nationName } from '../../data/nations.js';
 import { staffStars } from '../staff.js';
 import { formatMoney, transferWindowOpen } from '../economy.js';
 import { valueOf, loanOut, releasePlayer, buyOption } from '../transfers.js';
+import { recallLoan } from '../loans.js';
 import { growthSection, growthText } from './playerGrowth.js';
 import { positionsText } from '../development.js';
 import { knownNation } from '../scouting.js';
@@ -180,9 +181,15 @@ function contractCard(game, player) {
     player.contract ? infoRow('Контракт до', `літа ${player.contract.until}`) : null,
     player.clause ? infoRow('Відступні', formatMoney(player.clause)) : null,
     player.loan ? infoRow('Оренда', `з ${game.clubs[player.loan.from]?.name || '—'} до літа ${player.loan.until}`) : null,
+    player.loan ? infoRow('Зарплату платить', player.clubId === game.userClubId ? 'твій клуб' : game.clubs[player.clubId].name) : null,
     player.loan?.option ? infoRow('Право викупу', formatMoney(player.loan.option)) : null,
     player.listed ? infoRow('Статус', 'Виставлений на продаж') : null,
   ];
+  if (player.loan?.from === game.userClubId) {
+    return h('section', { class: 'card info-list' }, rows,
+      transferWindowOpen(game.date) ? confirmButton('Повернути з оренди', 'Точно повернути?', () => doRecall(game, player), 'btn-block') : null,
+      h('button', { class: 'btn btn-block', onClick: () => navigate('/squad/loans') }, 'Усі оренди'));
+  }
   if (!own) {
     return h('section', { class: 'card info-list' }, rows,
       h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate(`/offer/${player.id}`) }, player.clubId ? 'Трансфер' : 'Підписати'));
@@ -193,6 +200,12 @@ function contractCard(game, player) {
     !player.loan ? h('button', { class: 'btn btn-block', onClick: () => toggleListed(player) }, player.listed ? 'Зняти з продажу' : 'Виставити на продаж') : null,
     !player.loan && transferWindowOpen(game.date) ? confirmButton('Віддати в оренду', 'Точно в оренду?', () => doLoan(game, player), 'btn-block') : null,
     !player.loan ? confirmButton('Розірвати контракт', 'Точно? Доведеться виплатити компенсацію', () => doRelease(game, player), 'btn-block btn-danger') : null);
+}
+
+function doRecall(game, player) {
+  const result = recallLoan(game, player.id);
+  if (result.status === 'recalled') afterChange(`${player.name} повернувся з ${game.clubs[result.clubId].name}`, `/player/${player.id}`);
+  else toast('Повернути можна лише у трансферне вікно');
 }
 
 async function afterChange(message, route) {

@@ -10,6 +10,7 @@ import { setupSeasonCompetitions } from './cups/index.js';
 import { initAssociations } from './cups/europe.js';
 import { addMessage } from './inbox.js';
 import { brandName } from '../data/brands.js';
+import { loanStart } from './loans.js';
 import { squadAverage, overall } from './players.js';
 import { createRng } from './rng.js';
 import { ground } from './stadium.js';
@@ -176,6 +177,14 @@ export const MIGRATIONS = {
   18: (game) => {
     for (const league of Object.values(game.leagues)) league.name = brandName(league.id, league.name);
     for (const comp of Object.values(game.competitions || {})) comp.name = brandName(comp.id, comp.name);
+    return game;
+  },
+  // v20: loans remember how they started (rating, season numbers), so the
+  // Оренди screen counts a loan's matches; loans already running start now.
+  19: (game) => {
+    for (const player of Object.values(game.players)) {
+      if (player.loan && !player.loan.start) player.loan.start = loanStart(game, player);
+    }
     return game;
   },
 };

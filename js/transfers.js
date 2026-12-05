@@ -4,6 +4,7 @@ import { overall } from './players.js';
 import { playerValue, baseWage, niceAmount, formatMoney, transferWindowOpen, wageBill } from './economy.js';
 import { starEffect } from './staff.js';
 import { addMessage } from './inbox.js';
+import { loanStart } from './loans.js';
 
 const MAX_ROUNDS = 3;
 const MIN_SQUAD = 20;
@@ -136,9 +137,9 @@ export function offerContract(game, playerId, wage, years) {
     }
     return { status: 'rejected', demand: demand.wage };
   }
+  if (deal?.loan) return acceptLoan(game, playerId);
   const contract = { wage, until: contractYear(game) + years };
-  if (deal?.loan) executeLoan(game, playerId, game.userClubId, deal.option || null);
-  else executeTransfer(game, playerId, game.userClubId, fee, contract);
+  executeTransfer(game, playerId, game.userClubId, fee, contract);
   if (deal) delete game.negotiations[playerId];
   return { status: 'signed' };
 }
@@ -194,6 +195,24 @@ function logTransfer(game, player, fromId, toId, fee, loan = false) {
   if (game.transferLog.length > 80) game.transferLog.length = 80;
 }
 
+// A loan is agreed on the player's existing contract: the user's club pays
+// his wage for as long as he is here (see js/loans.js).
+export function acceptLoan(game, playerId) {
+  const player = game.players[playerId];
+  const deal = negotiation(game, playerId);
+  if (!deal?.loan || deal.stage !== 'player') return { status: 'invalid' };
+  if (playerDemand(game, player, game.clubs[game.userClubId]).refuse) return { status: 'refused' };
+  const from = game.clubs[player.clubId];
+  executeLoan(game, playerId, game.userClubId, deal.option || null);
+  delete game.negotiations[playerId];
+  addMessage(game, {
+    type: 'news', title: `Оренда: ${player.name}`,
+    text: `${player.name} грає за тебе до літа ${player.loan.until}. Його зарплату ${formatMoney(player.contract?.wage || 0)}/тиж весь цей час платить твій клуб, а не ${from.name}.`,
+    data: { route: '/squad/loans' },
+  });
+  return { status: 'signed' };
+}
+
 function executeLoan(game, playerId, toClubId, option = null) {
   const player = game.players[playerId];
   const from = game.clubs[player.clubId];
@@ -201,7 +220,7 @@ function executeLoan(game, playerId, toClubId, option = null) {
   if (from.lineup) from.lineup = null;
   game.clubs[toClubId].playerIds.push(playerId);
   logTransfer(game, player, from.id, toClubId, 0, true);
-  player.loan = { from: from.id, until: contractYear(game) + 1, option };
+  player.loan = { from: from.id, until: contractYear(game) + 1, option, start: loanStart(game, player) };
   player.clubId = toClubId;
   player.youth = false;
 }
@@ -217,6 +236,11 @@ export function loanOut(game, playerId) {
     .sort((a, b) => b.level - a.level)[0];
   if (!target) return { status: 'rejected' };
   executeLoan(game, playerId, target.id);
+  addMessage(game, {
+    type: 'news', title: `В оренді: ${player.name}`,
+    text: `${player.name} грає за ${target.name} до літа ${player.loan.until}. Його зарплату ${formatMoney(player.contract?.wage || 0)}/тиж платить ${target.name}, твій клуб економить ці гроші.`,
+    data: { route: '/squad/loans' },
+  });
   return { status: 'loaned', clubId: target.id };
 }
 

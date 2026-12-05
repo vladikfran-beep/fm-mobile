@@ -68,7 +68,7 @@ function subLinks(game, tab) {
     club: [['/club', 'Огляд'], ['/inbox', unread ? `Пошта (${unread})` : 'Пошта'], ['/finance', 'Фінанси'], ['/staff', 'Персонал'],
       ['/academy', 'Академія'], ['/nation', game.userNationId ? `Збірна: ${game.clubs[game.userNationId].name}` : 'Збірні й турніри'],
       ['/career', 'Кар\'єра менеджера'], ['/awards', 'Нагороди']],
-    squad: [['/squad', 'Гравці'], ['/squad/stats', 'Статистика'], ['/squad/contracts', 'Контракти'], ['/squad/lineup', 'На матч'],
+    squad: [['/squad', 'Гравці'], ['/squad/stats', 'Статистика'], ['/squad/contracts', 'Контракти'], ['/squad/loans', 'Оренди'], ['/squad/lineup', 'На матч'],
       ['/squad/tactics', 'Тактика'], ['/squad/training', 'Тренування']],
     match: [['/match', 'Наступний матч'], ['/results', 'Результати дня'], ['/summary', 'Звіт про матч']],
     table: [['/table', 'Моя ліга'], ...comps, ['/table/uefa', 'Коефіцієнти УЄФА']],

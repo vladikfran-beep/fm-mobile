@@ -6,7 +6,7 @@ import { getSession, persist, userClub } from '../state.js';
 import { navigate } from '../router.js';
 import { overall } from '../players.js';
 import { formatMoney, niceAmount, baseWage } from '../economy.js';
-import { valueOf, askingPrice, offerToClub, payClause, requestLoan, offerContract, playerDemand, renewalDemand, renewContract, userWageRoom } from '../transfers.js';
+import { valueOf, askingPrice, offerToClub, payClause, requestLoan, acceptLoan, offerContract, playerDemand, renewalDemand, renewContract, userWageRoom } from '../transfers.js';
 
 const YEARS = [1, 2, 3, 4, 5];
 
@@ -97,12 +97,33 @@ function clubStage(game, player, ui, paint, deal) {
   );
 }
 
+// A loan keeps the player's contract; the user's club pays that wage.
+function loanStage(game, player, deal) {
+  const wage = player.contract?.wage || 0;
+  const room = userWageRoom(game);
+  const until = game.season.startYear + (game.season.finished ? 1 : 0) + 1;
+  return h('section', { class: 'card' },
+    h('h2', {}, `Оренда до літа ${until}`),
+    h('p', {}, `Контракт гравця не змінюється. Його зарплату ${formatMoney(wage)}/тиж, поки він в оренді, платить твій клуб, а ${game.clubs[player.clubId].name} — нічого.`),
+    deal.option ? h('p', { class: 'muted small' }, `Право викупу до кінця оренди: ${formatMoney(deal.option)}`) : null,
+    wage > room ? h('p', { class: 'note' }, `Зарплати перевищать бюджет на ${formatMoney(wage - room)}/тиж.`) : null,
+    h('button', { class: 'btn btn-primary btn-block', onClick: () => {
+      const result = acceptLoan(game, player.id);
+      if (result.status === 'signed') {
+        toast(`${player.name} — в оренді у тебе`);
+        save();
+        navigate('/squad/loans');
+      } else toast(result.status === 'refused' ? 'Гравець не хоче в клуб такого рівня' : 'Оренда вже неможлива');
+    } }, 'Погодити оренду'));
+}
+
 function playerStage(game, player, ui, paint, deal) {
+  if (deal?.loan) return loanStage(game, player, deal);
   const demand = playerDemand(game, player, userClub(game));
   if (demand.refuse) return h('section', { class: 'card' }, h('p', {}, 'Гравець не хоче переходити в клуб такого рівня.'));
   return h('section', { class: 'card' },
-    h('h2', {}, deal?.loan ? 'Оренда: зарплата' : 'Контракт гравцю'),
-    deal && !deal.loan ? h('p', { class: 'muted small' }, `Сума трансферу: ${formatMoney(deal.fee)}`) : null,
+    h('h2', {}, 'Контракт гравцю'),
+    deal ? h('p', { class: 'muted small' }, `Сума трансферу: ${formatMoney(deal.fee)}`) : null,
     h('p', { class: 'muted small' }, 'Зарплата на тиждень'),
     stepper(ui.wage, niceAmount(Math.max(500, ui.wage * 0.05)), (wage) => { ui.wage = wage; paint(); }, (v) => `${formatMoney(v)}/тиж`),
     h('p', { class: 'muted small' }, 'Термін'),

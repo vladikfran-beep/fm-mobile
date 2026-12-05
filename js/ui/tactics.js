@@ -11,8 +11,9 @@ import { staffStars } from '../staff.js';
 import { shortName } from './common.js';
 import { captainOf, leadershipText, freeKickSkill } from '../engine/setPieces.js';
 import { renderSquad, renderSquadStats, renderContracts } from './squad.js';
+import { renderLoans } from './loans.js';
 
-const SECTIONS = [['', 'Гравці'], ['stats', 'Статистика'], ['contracts', 'Контракти'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
+const SECTIONS = [['', 'Гравці'], ['stats', 'Статистика'], ['contracts', 'Контракти'], ['loans', 'Оренди'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
 
 const SLIDERS = [
   ['mentality', 'Налаштування', ['Глуха оборона', 'Оборона', 'Баланс', 'Атака', 'Ва-банк']],
@@ -24,7 +25,7 @@ const SLIDERS = [
 const save = () => persist().catch(notifyError);
 
 export function renderSquadTab(section = '') {
-  const content = { stats: renderSquadStats, contracts: renderContracts, lineup: renderLineup, tactics: renderTactics, training: renderTraining }[section] || renderSquad;
+  const content = { stats: renderSquadStats, contracts: renderContracts, loans: renderLoans, lineup: renderLineup, tactics: renderTactics, training: renderTraining }[section] || renderSquad;
   return [
     h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
       class: (section || '') === id ? 'chip selected' : 'chip',

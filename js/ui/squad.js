@@ -7,7 +7,6 @@ import { nationFlag } from '../../data/nations.js';
 import { formatMoney } from '../economy.js';
 import { valueOf } from '../transfers.js';
 import { growthText } from './playerGrowth.js';
-import { doBuyOption } from './playerCard.js';
 
 const SORTS = {
   position: ['Позиція', null],
@@ -178,6 +177,7 @@ export function renderContracts() {
   const players = clubPlayers(game, club.id).filter((p) => p.contract && !p.loan)
     .sort((a, b) => a.contract.until - b.contract.until || overall(b) - overall(a));
   const bill = players.reduce((sum, p) => sum + p.contract.wage, 0);
+  const loanBill = clubPlayers(game, club.id).filter((p) => p.loan).reduce((sum, p) => sum + (p.contract?.wage || 0), 0);
   const groups = [
     [`Закінчуються влітку ${year + 1}`, players.filter((p) => p.contract.until <= year + 1), 'warn'],
     [`Влітку ${year + 2}`, players.filter((p) => p.contract.until === year + 2), ''],
@@ -186,28 +186,14 @@ export function renderContracts() {
   return [
     h('section', { class: 'card info-list' },
       h('div', { class: 'info-row' }, h('span', {}, 'Зарплати гравців'), h('strong', {}, `${formatMoney(bill)}/тиж`)),
+      loanBill ? h('div', { class: 'info-row' }, h('span', {}, 'Плюс орендовані (платиш ти)'), h('strong', {}, `${formatMoney(loanBill)}/тиж`)) : null,
       h('div', { class: 'info-row' }, h('span', {}, 'Бюджет зарплат'), h('strong', {}, `${formatMoney(club.finance.wageBudget)}/тиж`)),
       h('p', { class: 'muted small' }, 'Хто не продовжить контракт — піде вільним агентом на початку наступного сезону.')),
     groups.map(([title, list, tone]) => (list.length ? h('section', { class: 'card card-flush' },
       h('h2', { class: `card-title ${tone}` }, `${title} · ${list.length}`),
       list.map((player) => contractRow(player))) : null)),
-    loansCard(game, club),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/squad/loans') }, 'Оренди: хто в тебе і хто в інших'),
   ];
-}
-
-// Players on loan here: when they go back, and the option to buy.
-function loansCard(game, club) {
-  const loans = clubPlayers(game, club.id).filter((p) => p.loan);
-  if (!loans.length) return null;
-  return h('section', { class: 'card card-flush' },
-    h('h2', { class: 'card-title' }, `Орендовані · ${loans.length}`),
-    loans.map((player) => h('div', { class: 'player-row contract-row' },
-      h('button', { class: 'contract-main', onClick: () => navigate(`/player/${player.id}`) },
-        h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
-        h('span', { class: 'player-main' }, h('strong', {}, player.name),
-          h('span', { class: 'muted small' }, `${overall(player)} · з ${game.clubs[player.loan.from]?.short || '—'} до літа ${player.loan.until}`))),
-      player.loan.option ? h('button', { class: 'btn-inline', onClick: () => doBuyOption(game, player) }, `Викуп ${formatMoney(player.loan.option)}`) : null)),
-    h('p', { class: 'muted small card-note' }, 'Оренди завершуються в кінці сезону. Викупити можна до того.'));
 }
 
 function contractRow(player) {
