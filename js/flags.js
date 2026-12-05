@@ -23,11 +23,14 @@ function rendersInColour(text) {
   return white === pixel('#000') && !white.startsWith('0,0,0,');
 }
 
+// Windows never draws flag emoji, so it gets the font even if the check
+// is unsure; elsewhere only when colour emoji work but flags don't.
 export function setupFlags() {
+  const windows = /Windows/i.test(navigator.userAgent);
   try {
-    if (!rendersInColour('😊') || rendersInColour('🇺🇦')) return;
+    if (!windows && (!rendersInColour('😊') || rendersInColour('🇺🇦'))) return;
   } catch {
-    return;
+    if (!windows) return;
   }
   const style = document.createElement('style');
   style.textContent = `@font-face {

@@ -30,6 +30,7 @@ export function renderPlayer(playerId, section) {
     lastSection = ui.section;
     setChildren(root,
       h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
+      playerSwitcher(game, player, ui.section),
       playerHero(game, player),
       h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
         class: ui.section === id ? 'chip selected' : 'chip', onClick: () => { ui.section = id; paint(); },
@@ -47,6 +48,40 @@ function sectionContent(game, player, section, paint) {
   if (section === 'contract') return [contractCard(game, player)];
   if (section === 'history') return [playerAwardsCard(player), careerCard(game, player) || h('p', { class: 'muted center' }, 'Ще немає зіграних сезонів.')];
   return [quickActions(game, player), conditionCard(game, player), attributesCard(player), compareButton(game, player)];
+}
+
+// Teammates in squad order (position, then rating; academy last), or the
+// free-agent list for a player without a club.
+function teammates(game, player) {
+  const ids = player.clubId ? game.clubs[player.clubId]?.playerIds || [] : (game.freeAgents || []).includes(player.id) ? game.freeAgents : [];
+  return ids.map((id) => game.players[id]).filter(Boolean)
+    .sort((a, b) => Number(Boolean(a.youth)) - Number(Boolean(b.youth)) || POSITION_ORDER.indexOf(a.pos) - POSITION_ORDER.indexOf(b.pos) || overall(b) - overall(a));
+}
+
+const POSITION_ORDER = ['GK', 'RB', 'CB', 'LB', 'DM', 'CM', 'AM', 'RW', 'LW', 'ST'];
+
+// Switch to the previous / next player (or pick one) without leaving the card;
+// the open section stays. On PC the ← → keys do the same.
+function playerSwitcher(game, player, section) {
+  const list = teammates(game, player);
+  if (list.length < 2) return null;
+  const index = list.findIndex((p) => p.id === player.id);
+  const go = (id) => location.replace(`#/player/${id}/${section}`);
+  const prev = list[(index - 1 + list.length) % list.length];
+  const next = list[(index + 1) % list.length];
+  return h('div', { class: 'player-switcher' },
+    h('button', { class: 'btn', 'data-switch': 'prev', 'aria-label': `Попередній: ${prev.name}`, title: `${prev.name} (←)`, onClick: () => go(prev.id) }, '‹'),
+    h('select', { class: 'select', 'aria-label': 'Інший гравець', onChange: (event) => go(event.target.value) },
+      list.map((p) => h('option', { value: p.id, selected: p.id === player.id }, `${POSITION_SHORT[p.pos]} · ${p.name} · ${overall(p)}${p.youth ? ' · академія' : ''}`))),
+    h('button', { class: 'btn', 'data-switch': 'next', 'aria-label': `Наступний: ${next.name}`, title: `${next.name} (→)`, onClick: () => go(next.id) }, '›'));
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (event) => {
+    if (!location.hash.startsWith('#/player/') || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
+    const which = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+    if (which) document.querySelector(`[data-switch="${which}"]`)?.click();
+  });
 }
 
 function playerHero(game, player) {
