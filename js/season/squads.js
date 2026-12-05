@@ -172,6 +172,8 @@ export function resetPlayers(game) {
   for (const player of Object.values(game.players)) {
     player.stats = emptyStats();
     player.seasonOvr = overall(player);
+    player.talk = null;
+    player.promise = null;
     player.yc = 0;
     player.condition = 100;
     player.form = Math.round((player.form || 0) * 0.4);

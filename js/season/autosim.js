@@ -5,8 +5,9 @@ import { fixturesOn, userFixtureOn } from './season.js';
 import { advanceTo, playOtherMatches, matchSeed } from './day.js';
 import { simulateMatch } from '../engine/match.js';
 
-// Inbox news worth stopping for: bids for the user's players, the board.
-const STOP_TYPES = new Set(['offer', 'board']);
+// Inbox news worth stopping for: bids for the user's players, the board,
+// players asking for a talk, job offers.
+const STOP_TYPES = new Set(['offer', 'board', 'talk', 'job']);
 
 export const AUTOSIM_MODES = {
   match: { label: 'До мого матчу', days: null },

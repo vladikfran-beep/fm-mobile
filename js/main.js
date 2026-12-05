@@ -20,6 +20,7 @@ import { renderInbox } from './ui/inboxView.js';
 import { renderSeasonEnd, renderHistory } from './ui/seasonEnd.js';
 import { renderAwards } from './ui/awards.js';
 import { renderAcademy } from './ui/academy.js';
+import { renderTalk } from './ui/talk.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -56,6 +57,7 @@ route('/career', () => gameScreen('club', () => renderHistory(getSession().game)
 route('/finance', () => gameScreen('club', renderFinance));
 route('/inbox', () => gameScreen('club', () => [renderInbox()]));
 route('/academy', () => gameScreen('club', renderAcademy));
+route('/talk', (id) => gameScreen('squad', () => renderTalk(id)));
 
 window.__appStarted = true;
 requestPersistentStorage();

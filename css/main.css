@@ -548,3 +548,5 @@ p { margin: 0 0 8px; }
 .prospect-head .player-main { flex: 1; min-width: 0; }
 .stars-small { font-size: 13px; letter-spacing: 0; align-self: center; }
 .nowrap { white-space: nowrap; }
+.answer-btn { display: grid; gap: 2px; text-align: left; justify-items: start; justify-content: stretch; padding: 10px 14px; height: auto; min-height: 56px; }
+.answer-btn .muted { font-weight: 400; }

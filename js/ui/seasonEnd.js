@@ -8,6 +8,7 @@ import { navigate } from '../router.js';
 import { seasonReview } from '../season/review.js';
 import { startNewSeason, canStartNewSeason } from '../season/offseason.js';
 import { standings } from '../season/season.js';
+import { formatDate } from '../season/dates.js';
 import { formatSeason } from '../format.js';
 import { ratingToHalfStars, overall, POSITION_SHORT } from '../players.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
@@ -137,7 +138,7 @@ export function renderHistory(game) {
       history.map((row) => h('div', { class: 'player-row' }, clubBadge(game.clubs[row.clubId], 28),
         h('span', { class: 'player-main' },
           h('strong', {}, `${formatSeason(row.year)} · ${game.clubs[row.clubId].name}`),
-          h('span', { class: 'muted small' }, [`${row.position} місце, ${game.leagues[row.leagueId]?.name || ''}`,
+          h('span', { class: 'muted small' }, [row.left ? `пішов ${formatDate(row.left, true)} (${row.position} місце)` : `${row.position} місце, ${game.leagues[row.leagueId]?.name || ''}`,
             row.promoted ? 'підвищення' : '', row.relegated ? 'виліт' : '', ...row.trophies.map((t) => `🏆 ${t}`)].filter(Boolean).join(' · ')))))) : h('p', { class: 'muted' }, 'Перший сезон ще триває.'),
   ];
 }

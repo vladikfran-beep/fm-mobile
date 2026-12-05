@@ -11,6 +11,9 @@ import { boardCheck } from '../board.js';
 import { progressCompetitions } from '../cups/index.js';
 import { contractReminder } from '../reminders.js';
 import { youthIntakeDay } from '../academy.js';
+import { playerTalks, checkPromises } from '../talks.js';
+import { settlePress } from '../press.js';
+import { midSeasonOffer } from '../jobs.js';
 import { bestFormation } from '../engine/lineup.js';
 
 const DAILY_RECOVERY = 7;
@@ -55,6 +58,10 @@ function runWeekly(game) {
     boardCheck(game);
     contractReminder(game);
     youthIntakeDay(game);
+    playerTalks(game);
+    checkPromises(game);
+    settlePress(game);
+    midSeasonOffer(game);
     aiFormations(game);
     game.nextWeekly = addDays(game.nextWeekly, 7);
   }

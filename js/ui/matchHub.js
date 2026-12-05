@@ -11,6 +11,7 @@ import { formatDateWithDay } from '../season/dates.js';
 import { simulateMatch } from '../engine/match.js';
 import { ratingToHalfStars } from '../players.js';
 import { liveInProgress } from './matchView.js';
+import { pressQuestion, answerPress } from '../press.js';
 
 export function renderMatchHub() {
   const { game } = getSession();
@@ -18,9 +19,36 @@ export function renderMatchHub() {
   const fixture = date ? userFixtureOn(game, date) : null;
   return [
     game.season.finished ? seasonOverCard(game) : fixture ? nextMatchCard(game, fixture) : restDayCard(game, date),
+    fixture ? pressCard(game, fixture) : null,
     game.lastMatch ? h('button', { class: 'btn btn-block', onClick: () => navigate('/summary') }, 'Звіт про останній матч') : null,
     game.lastDay ? h('button', { class: 'btn btn-block', onClick: () => navigate('/results') }, 'Результати останнього туру') : null,
   ];
+}
+
+// Pre-match press conference for big matches (optional).
+function pressCard(game, fixture) {
+  if (game.press?.fixtureId === fixture.id) {
+    const tone = { confident: 'впевнено', calm: 'спокійно', modest: 'скромно', demanding: 'вимогливо' }[game.press.tone];
+    return h('p', { class: 'muted small center' }, `🎙️ Прес-конференція: ти відповів ${tone}.`);
+  }
+  const question = pressQuestion(game, fixture);
+  if (!question) return null;
+  const answer = async (id) => {
+    answerPress(game, fixture, id);
+    try { await persist(); } catch (error) { notifyError(error); }
+    navigate('/match');
+  };
+  return h('section', { class: 'card' },
+    h('h2', {}, '🎙️ Прес-конференція'),
+    h('p', {}, question.text),
+    question.answers.map((item) => h('button', { class: 'btn btn-block answer-btn', onClick: () => answer(item.id) },
+      h('strong', {}, item.label), h('span', { class: 'muted small' }, moraleHint(item.morale, item.id)))),
+    h('p', { class: 'muted small' }, 'Можна пропустити. Гучні слова преса оцінить після матчу.'));
+}
+
+function moraleHint(morale, tone) {
+  const mood = morale > 0 ? `мораль +${morale}` : morale < 0 ? `мораль ${morale}` : 'мораль без змін';
+  return tone === 'confident' ? `${mood} · ризик для репутації` : tone === 'modest' ? `${mood} · перемога надихне` : mood;
 }
 
 function seasonOverCard(game) {

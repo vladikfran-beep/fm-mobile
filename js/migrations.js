@@ -113,4 +113,10 @@ export const MIGRATIONS = {
     game.youthIntake = game.youthIntake || null;
     return game;
   },
+  // v12: player talks and promises, press conferences, mid-season job offers.
+  11: (game) => {
+    game.press = game.press || null;
+    game.midJob = game.midJob ?? null;
+    return game;
+  },
 };

@@ -35,7 +35,7 @@ export function leagueMoves(game) {
 }
 
 // Where the board expected the club to finish: its strength rank in the league.
-function expectedPosition(game, league, clubId) {
+export function expectedPosition(game, league, clubId) {
   const order = [...league.clubIds].sort((a, b) => game.clubs[b].level - game.clubs[a].level);
   return order.indexOf(clubId) + 1;
 }
@@ -67,7 +67,9 @@ export function seasonReview(game) {
   const relegationCost = relegated ? (expected < safeLine ? 6 : 1) : 0;
   const score = Math.round((expected - position) * (20 / league.clubIds.length)) + trophies.length * 3
     + (promoted ? 4 : 0) - relegationCost - (broke ? 3 : 0) - ((game.boardWarnings || 0) >= 2 ? 2 : 0);
-  const sacked = score < -5;
+  // A manager who arrived mid-season is not sacked for the first half.
+  const joinedMid = (game.history || []).some((row) => row.year === year && row.left);
+  const sacked = score < -5 && !joinedMid;
   const repDelta = Math.max(-12, Math.min(15, Math.round(score * 1.5) + (position === 1 && league.tier === 1 ? 5 : 0)));
   const reputation = Math.max(0, Math.min(100, game.manager.reputation + repDelta));
   game.review = {

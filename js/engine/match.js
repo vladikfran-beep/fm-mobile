@@ -50,14 +50,16 @@ function createSide(game, clubId, isHome, compId) {
 }
 
 // Rotation for youngsters (21 and under): AI coaches give them a chance in
-// domestic cups; the user sets it on the lineup screen.
+// domestic cups; the user sets it on the lineup screen. The user's
+// assistant also keeps promises of playing time.
 function youthBonus(game, club, compId) {
-  const level = club.id === game.userClubId ? (club.youthChance ?? 0) : 1;
+  const user = club.id === game.userClubId;
+  const level = user ? (club.youthChance ?? 0) : 1;
   const kind = game.leagues[compId] ? 'league' : game.competitions?.[compId]?.kind;
   const factor = kind === 'cup' ? 1 + 0.06 * level : kind === 'league' && level >= 2 ? 1.03 : 1;
-  if (factor === 1) return null;
+  if (factor === 1 && !user) return null;
   const year = game.season.startYear;
-  return (player) => (year - player.born <= 21 ? factor : 1);
+  return (player) => (year - player.born <= 21 ? factor : 1) * (player.promise?.kind === 'minutes' ? 1.1 : 1);
 }
 
 function enterPitch(side, player, slot, minute) {
