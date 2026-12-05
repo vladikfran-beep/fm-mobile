@@ -12,6 +12,8 @@ import { formatSeason } from '../format.js';
 import { ratingToHalfStars, overall, POSITION_SHORT } from '../players.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 import { awardsCard } from './history.js';
+import { worldAwardsCard } from './awards.js';
+import { worldAwards } from '../season/worldAwards.js';
 
 export function renderSeasonEnd() {
   const { game } = getSession();
@@ -22,6 +24,7 @@ export function renderSeasonEnd() {
     resultCard(game, review),
     boardCard(game, review),
     awardsCard(game, review.awards, `Нагороди: ${game.leagues[review.leagueId].name}`),
+    worldAwardsCard(game, worldAwards(game)),
     contractsCard(game),
     offersCard(game, review, paint),
     championsCard(game),

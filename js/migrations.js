@@ -95,4 +95,10 @@ export const MIGRATIONS = {
     }
     return game;
   },
+  // v9: world awards (Ballon d'Or and co.) in records, players' award lists.
+  8: (game) => {
+    game.records = game.records || { leagues: {}, honours: {} };
+    game.records.world = game.records.world || [];
+    return game;
+  },
 };

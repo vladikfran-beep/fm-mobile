@@ -18,6 +18,7 @@ import { renderOffer, renderRenew } from './ui/offer.js';
 import { renderFinance } from './ui/finance.js';
 import { renderInbox } from './ui/inboxView.js';
 import { renderSeasonEnd, renderHistory } from './ui/seasonEnd.js';
+import { renderAwards } from './ui/awards.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -49,6 +50,7 @@ route('/staff', (role) => gameScreen('club', () => renderStaff(role)));
 route('/offer', (id) => gameScreen('market', () => renderOffer(id)));
 route('/renew', (id) => gameScreen('squad', () => renderRenew(id)));
 route('/season', () => gameScreen('match', renderSeasonEnd));
+route('/awards', () => gameScreen('club', renderAwards));
 route('/career', () => gameScreen('club', () => renderHistory(getSession().game)));
 route('/finance', () => gameScreen('club', renderFinance));
 route('/inbox', () => gameScreen('club', () => [renderInbox()]));

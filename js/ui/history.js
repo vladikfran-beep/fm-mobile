@@ -63,6 +63,16 @@ export function leagueHistoryCard(game, leagueId) {
     }));
 }
 
+// A player's individual awards (Ballon d'Or and the like).
+export function playerAwardsCard(player) {
+  if (!player.awards?.length) return null;
+  return h('section', { class: 'card card-flush' },
+    h('h2', { class: 'card-title' }, `Нагороди · ${player.awards.length}`),
+    [...player.awards].reverse().map(([year, name]) => h('div', { class: 'player-row' },
+      h('span', { class: 'pos-badge' }, '🏅'),
+      h('span', { class: 'player-main' }, h('strong', {}, name), h('span', { class: 'muted small' }, formatSeason(year))))));
+}
+
 // Trophies won in this career, grouped by competition.
 export function honoursCard(game, clubId) {
   const list = game.records?.honours?.[clubId] || [];

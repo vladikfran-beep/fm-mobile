@@ -2,6 +2,8 @@
 // awards), club honours and every player's career rows. Written once per
 // season, just before the off-season changes the world.
 import { standings, topScorers } from './season.js';
+import { worldAwards, AWARD_NAMES } from './worldAwards.js';
+import { addMessage } from '../inbox.js';
 
 const KEEP_SEASONS = 30;
 const KEEP_CAREER = 20;
@@ -56,10 +58,35 @@ export function recordSeason(game) {
   for (const comp of Object.values(game.competitions || {})) {
     if (comp.winner && comp.kind !== 'playoff') addHonour(game, comp.winner, year, comp.name);
   }
+  recordWorldAwards(game);
   for (const player of Object.values(game.players)) {
     const s = player.stats;
     if (!s || !s.apps) continue;
     const row = [year, player.clubId, s.apps, s.goals, s.assists, Math.round(average(s) * 100)];
     player.history = [...(player.history || []), row].slice(-KEEP_CAREER);
+  }
+}
+
+const PLAYER_AWARDS = ['kopa', 'yashin', 'muller', 'shoe', 'goldenBoy', 'bestPlayer', 'bestGk', 'ukraine'];
+
+// World awards go to the records, to the winners' cabinets and the inbox.
+function recordWorldAwards(game) {
+  const awards = worldAwards(game);
+  if (!awards) return;
+  const year = awards.year;
+  game.records.world = [...(game.records.world || []), awards].slice(-KEEP_SEASONS);
+  const give = (id, name) => {
+    const player = game.players[id];
+    if (!player) return;
+    player.awards = [...(player.awards || []), [year, name]];
+    if (player.clubId === game.userClubId) addMessage(game, { type: 'season', title: name, text: `${player.name} отримує нагороду «${name}»!` });
+  };
+  awards.ballon.slice(0, 3).forEach((entry, i) => give(entry.id, i === 0 ? AWARD_NAMES.ballon : `${AWARD_NAMES.ballon} (${i + 1}-е місце)`));
+  for (const key of PLAYER_AWARDS) if (awards[key]) give(awards[key].id, AWARD_NAMES[key]);
+  addHonour(game, awards.club, year, AWARD_NAMES.club);
+  for (const key of ['cruyff', 'bestCoach']) {
+    if (!awards[key]?.user) continue;
+    game.manager.trophies = [...(game.manager.trophies || []), { year, name: AWARD_NAMES[key], clubId: awards[key].clubId }];
+    addMessage(game, { type: 'season', title: AWARD_NAMES[key], text: `${game.manager.name} — найкращий тренер року!` });
   }
 }
