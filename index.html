@@ -56,6 +56,26 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <div class="stage-bg" aria-hidden="true">
+    <div class="bg-crowd"></div>
+    <div class="bg-flashes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bg-beam bg-beam-left"></div>
+    <div class="bg-beam bg-beam-right"></div>
+    <div class="bg-tower bg-tower-left"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bg-tower bg-tower-right"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <svg class="bg-pitch" viewBox="0 0 1050 680" preserveAspectRatio="xMidYMax meet">
+      <g class="bg-grass"><rect x="0" y="0" width="75" height="680"/><rect x="150" y="0" width="75" height="680"/><rect x="300" y="0" width="75" height="680"/><rect x="450" y="0" width="75" height="680"/><rect x="600" y="0" width="75" height="680"/><rect x="750" y="0" width="75" height="680"/><rect x="900" y="0" width="75" height="680"/></g>
+      <g class="bg-lines">
+        <rect x="5" y="5" width="1040" height="670"/><path d="M525 5V675"/>
+        <circle cx="525" cy="340" r="91.5"/><circle class="spot" cx="525" cy="340" r="4"/>
+        <rect x="5" y="138.5" width="165" height="403"/><rect x="5" y="248.5" width="55" height="183"/>
+        <circle class="spot" cx="115" cy="340" r="4"/><path d="M170 266.9A91.5 91.5 0 0 1 170 413.1"/>
+        <rect x="880" y="138.5" width="165" height="403"/><rect x="990" y="248.5" width="55" height="183"/>
+        <circle class="spot" cx="935" cy="340" r="4"/><path d="M880 266.9A91.5 91.5 0 0 0 880 413.1"/>
+      </g>
+    </svg>
+    <div class="bg-motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div id="app"><p class="boot">Завантаження…</p></div>
 </body>
 </html>
