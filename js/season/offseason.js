@@ -10,6 +10,8 @@ import { setupSeasonCompetitions } from '../cups/index.js';
 import { clubRevenue, niceAmount, formatMoney, WAGE_BUDGET_SHARE } from '../economy.js';
 import { sponsorBonus, activeSponsor } from '../facilities.js';
 import { measureWorld } from './balance.js';
+import { updatePrestige, europeEntryPrestige } from './prestige.js';
+import { meritShare } from './review.js';
 import { addFreeAgents } from './init.js';
 import { addMessage } from '../inbox.js';
 import { recordSeason } from './records.js';
@@ -51,10 +53,11 @@ function applyMoves(game, { up, down }) {
 }
 
 // Merit money for the final position, new strength, revenue and budgets.
-function updateClubs(game, merit, relegated) {
+function updateClubs(game, merit, relegated, prestige) {
   for (const club of Object.values(game.clubs)) {
     const now = squadAverage(game, club);
-    club.level = Math.max(40, Math.min(92, Math.round(club.level + now - (club.squadAvg ?? now))));
+    club.prevLevel = club.level;
+    club.level = Math.max(40, Math.min(92, Math.round(club.level + now - (club.squadAvg ?? now) + (prestige.get(club.id) || 0))));
     club.squadAvg = now;
     club.lineup = null;
     club.recent = [];
@@ -69,21 +72,25 @@ function updateClubs(game, merit, relegated) {
     if (club.ground) club.ground.basePrice = Math.max(5, Math.round(club.ground.basePrice * Math.min(1.25, Math.max(0.8, finance.revenue / oldRevenue))));
     finance.wageBudget = niceAmount((finance.revenue * WAGE_BUDGET_SHARE) / 52);
     finance.transferBudget = niceAmount(Math.max(0, Math.min(finance.balance * 0.5 + finance.revenue * 0.1, finance.revenue * 0.6)));
-    finance.season = { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0 };
+    finance.season = { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0, euro: 0 };
   }
 }
 
 function meritShares(game) {
   const merit = new Map();
   for (const league of Object.values(game.leagues)) {
-    const table = standings(game, league.id);
-    table.forEach((row, i) => merit.set(row.clubId, 0.08 * (1 - i / Math.max(1, table.length - 1))));
+    standings(game, league.id).forEach((row, i) => merit.set(row.clubId, meritShare(game, league, i + 1)));
   }
   return merit;
 }
 
+function champions(game) {
+  return new Set(Object.values(game.leagues).map((league) => standings(game, league.id)[0]?.clubId).filter(Boolean));
+}
+
 function updateManager(game, review) {
   const { manager } = game;
+  manager.prevReputation = manager.reputation;
   manager.reputation = Math.max(0, Math.min(100, manager.reputation + review.repDelta));
   manager.trophies = [...(manager.trophies || []), ...review.trophies.map((name) => ({ year: review.year, name, clubId: review.clubId }))];
   game.history = [...(game.history || []), {
@@ -95,6 +102,20 @@ function updateManager(game, review) {
     game.userClubId = review.newClubId;
     game.clubs[review.newClubId].autoPick = true;
   }
+}
+
+// What the new season starts with: league prize money, the club's new
+// rating and the manager's reputation.
+function seasonMoneyMessage(game, review) {
+  const club = game.clubs[game.userClubId];
+  const parts = [];
+  if (review.clubId === club.id && review.merit) parts.push(`призові за ${review.position} місце: ${formatMoney(review.merit)}`);
+  const euro = club.finance?.season.euro;
+  if (euro) parts.push(`єврокубки (стартові): ${formatMoney(euro)}`);
+  const levelChange = club.level - (club.prevLevel ?? club.level);
+  parts.push(`рейтинг клубу ${club.level}${levelChange ? ` (${levelChange > 0 ? '+' : ''}${levelChange})` : ''}`);
+  parts.push(`твоя репутація ${game.manager.reputation} (${review.repDelta >= 0 ? '+' : ''}${review.repDelta})`);
+  addMessage(game, { type: 'season', title: 'Підсумки міжсезоння', text: `${parts.join('; ')}. Трансферний бюджет: ${formatMoney(club.finance.transferBudget)}`, data: { route: '/finance' } });
 }
 
 export function canStartNewSeason(game) {
@@ -111,18 +132,21 @@ export function startNewSeason(game) {
   const bonus = sponsorBonus(game, game.clubs[game.userClubId], review);
   const moves = leagueMoves(game);
   const merit = meritShares(game);
+  const prestige = updatePrestige(game, moves, champions(game));
   game.lastSeason = buildLastSeason(game, rng);
   closeCoefficients(game);
   applyMoves(game, moves);
   updateManager(game, review);
   seasonSquads(game, rng, next);
-  updateClubs(game, merit, new Set(moves.down.keys()));
+  updateClubs(game, merit, new Set(moves.down.keys()), prestige);
   game.season = emptySeason(next);
   createLeagueFixtures(game);
   setupSeasonCompetitions(game);
+  europeEntryPrestige(game);
   resetCareerFlags(game);
   newSeasonMessage(game, moves, next);
   if (bonus) addMessage(game, { type: 'news', title: 'Бонус від спонсора', text: `Спонсор виплатив ${formatMoney(bonus)} за виконання цілей сезону.` });
+  seasonMoneyMessage(game, review);
   if (!activeSponsor(game, game.clubs[game.userClubId])) {
     addMessage(game, { type: 'news', title: 'Спонсорські пропозиції', text: 'Контракт зі спонсором завершився. Обери нового в «Фінансах».', data: { route: '/finance' } });
   }

@@ -116,15 +116,20 @@ export function progressDomestic(game, comp, rng) {
   scheduleRound(game, comp, roundName(next.length), randomPairs(rng, next), [date], next.length === 2);
 }
 
+function payCupPrize(game, club, amount) {
+  if (!amount || !club?.finance) return;
+  club.finance.balance += amount;
+  club.finance.transferBudget += amount * 0.6;
+  club.finance.season.prizes += amount;
+}
+
 function finishCup(game, comp, winner) {
   comp.winner = winner;
   const final = comp.rounds[comp.rounds.length - 1].ties[0];
   comp.runnerUp = final.a === winner ? final.b : final.a;
   const club = game.clubs[winner];
-  if (comp.prize && club.finance) {
-    club.finance.balance += comp.prize;
-    club.finance.season.prizes += comp.prize;
-  }
+  payCupPrize(game, club, comp.prize);
+  payCupPrize(game, game.clubs[comp.runnerUp], comp.prize * 0.4);
   if (winner === game.userClubId || comp.country === game.clubs[game.userClubId].country) {
     addMessage(game, { type: 'season', title: comp.name, text: `Переможець — ${club.name}!` });
   }

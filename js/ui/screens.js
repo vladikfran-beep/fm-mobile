@@ -35,6 +35,7 @@ export function renderClub() {
       h('h1', {}, club.name),
       h('p', { class: 'muted' }, `${country.flag} ${league.name}`),
       stars(ratingToHalfStars(club.level)),
+      h('p', { class: 'small' }, `Рейтинг клубу: ${club.level}`, changeMark(club.level - (club.prevLevel ?? club.level))),
     ),
     h('section', { class: 'card info-list' },
       infoRow('Стадіон', club.stadium),
@@ -53,11 +54,17 @@ export function renderClub() {
   ];
 }
 
+// "▲3" / "▼2" for changes since the last off-season.
+function changeMark(diff) {
+  if (!diff) return null;
+  return h('span', { class: diff > 0 ? 'growth-up' : 'growth-down' }, ` ${diff > 0 ? '▲' : '▼'}${Math.abs(diff)} за сезон`);
+}
+
 function managerCard(game) {
   const { manager } = game;
   return h('section', { class: 'card info-list' },
     h('h2', { class: 'card-heading' }, manager.name),
-    h('p', { class: 'muted small' }, `${MODES[game.mode].label} · репутація ${manager.reputation}`),
+    h('p', { class: 'muted small' }, `${MODES[game.mode].label} · репутація ${manager.reputation}`, changeMark(manager.reputation - (manager.prevReputation ?? manager.reputation))),
     MANAGER_ATTRIBUTES.map((attribute) => infoRow(attribute.label, stars(manager.stars[attribute.id]))),
   );
 }

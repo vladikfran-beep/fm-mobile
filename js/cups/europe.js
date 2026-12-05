@@ -10,6 +10,7 @@ import { scheduleRound, randomPairs, finishRound } from './knockout.js';
 import { pairings } from './draw.js';
 import { seasonDate } from './domestic.js';
 import { addMessage } from '../inbox.js';
+import { formatMoney } from '../economy.js';
 
 export const EURO = {
   ucl: { name: 'Ліга чемпіонів', matchdays: 8, day: 3, finalDay: 6, league: ['09-17', '10-01', '10-22', '11-05', '11-26', '12-10', '01-21', '01-28'],
@@ -149,17 +150,23 @@ export function setupEurope(game, rng) {
     for (const clubId of clubs) {
       const association = game.associations[game.clubs[clubId].country];
       if (association) { association.entrants += 1; association.points += config.bonus.entry; }
-      award(game, clubId, config.prize.entry);
+      award(game, clubId, config.prize.entry, `${config.name}: стартові призові`);
     }
   }
   for (const a of Object.values(game.associations)) a.divisor = Math.max(a.divisor, a.entrants);
 }
 
-function award(game, clubId, amount) {
+// UEFA prize money: to the balance, and most of it to the transfer budget.
+function award(game, clubId, amount, title = null) {
   const finance = game.clubs[clubId].finance;
-  if (!finance) return;
+  if (!finance || !amount) return;
   finance.balance += amount;
+  finance.transferBudget += amount * 0.6;
   finance.season.prizes += amount;
+  finance.season.euro = (finance.season.euro || 0) + amount;
+  if (title && clubId === game.userClubId) {
+    addMessage(game, { type: 'news', title: `💶 ${title}`, text: `Клуб отримав ${formatMoney(amount)} призових УЄФА (60% — у трансферний бюджет).`, data: { route: '/finance' } });
+  }
 }
 
 // Coefficient points and prize money for European results of a day.
@@ -232,7 +239,8 @@ export function progressEurope(game, comp, rng) {
 function roundBonus(game, clubId, config) {
   const association = game.associations[game.clubs[clubId].country];
   if (association) association.points += config.bonus.round;
-  award(game, clubId, config.prize.round);
+  award(game, clubId, config.prize.round, `${config.name}: вихід у наступний раунд`);
+  if (clubId === game.userClubId) game.manager.reputation = Math.min(100, game.manager.reputation + 1);
 }
 
 // End of season: store the season coefficient of every association.

@@ -7,6 +7,7 @@ import { DOMESTIC_RULES } from './zones.js';
 import { PLAYOFFS, upperLeague } from './playoffs.js';
 import { maxClubLevel } from '../manager.js';
 import { leagueAwards } from './records.js';
+import { europeanRun, europeanReputation } from './prestige.js';
 
 // Clubs changing division: { up: Map(clubId → leagueId), down: Map(...) }.
 export function leagueMoves(game) {
@@ -35,6 +36,12 @@ export function leagueMoves(game) {
 }
 
 // Where the board expected the club to finish: its strength rank in the league.
+// League prize money (paid at the start of the next season): up to 8 % of
+// the club's revenue for the champion.
+export function meritShare(game, league, position) {
+  return 0.08 * (1 - (position - 1) / Math.max(1, league.clubIds.length - 1));
+}
+
 export function expectedPosition(game, league, clubId) {
   const order = [...league.clubIds].sort((a, b) => game.clubs[b].level - game.clubs[a].level);
   return order.indexOf(clubId) + 1;
@@ -65,16 +72,20 @@ export function seasonReview(game) {
   // Going down hurts much more when the squad was good enough to stay up.
   const safeLine = DOMESTIC_RULES[league.id]?.relplayoff?.[0] || DOMESTIC_RULES[league.id]?.rel?.[0] || league.clubIds.length + 1;
   const relegationCost = relegated ? (expected < safeLine ? 6 : 1) : 0;
+  const euro = europeanRun(game, club.id);
   const score = Math.round((expected - position) * (20 / league.clubIds.length)) + trophies.length * 3
-    + (promoted ? 4 : 0) - relegationCost - (broke ? 3 : 0) - ((game.boardWarnings || 0) >= 2 ? 2 : 0);
+    + (promoted ? 4 : 0) + (euro ? 1 + euro.roundsWon : 0) - relegationCost - (broke ? 3 : 0) - ((game.boardWarnings || 0) >= 2 ? 2 : 0);
   // A manager who arrived mid-season is not sacked for the first half.
   const joinedMid = (game.history || []).some((row) => row.year === year && row.left);
   const sacked = score < -5 && !joinedMid;
-  const repDelta = Math.max(-12, Math.min(15, Math.round(score * 1.5) + (position === 1 && league.tier === 1 ? 5 : 0)));
+  const euroRep = europeanReputation(euro);
+  const repDelta = Math.max(-12, Math.min(20, Math.round(score * 1.5) + (position === 1 && league.tier === 1 ? 5 : 0) + euroRep));
+  const merit = Math.round(meritShare(game, league, position) * club.finance.revenue);
   const reputation = Math.max(0, Math.min(100, game.manager.reputation + repDelta));
   game.review = {
     year, clubId: club.id, leagueId: league.id, position, points: table[position - 1].pts, expected,
-    trophies, promoted, relegated, score, sacked, verdict: verdictFor(score), repDelta,
+    trophies, promoted, relegated, score, sacked, verdict: verdictFor(score), repDelta, euro, euroRep, merit,
+    prizes: club.finance.season.prizes || 0, euroPrizes: club.finance.season.euro || 0,
     awards: leagueAwards(game, league.id),
     offers: jobOffers(game, createRng(`${game.careerId}-offers-${year}`), club, reputation, score, sacked),
     newClubId: null,

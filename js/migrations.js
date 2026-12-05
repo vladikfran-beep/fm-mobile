@@ -158,4 +158,14 @@ export const MIGRATIONS = {
     game.userNationId = game.userNationId || null;
     return game;
   },
+  // v17: club prestige (rating grows with success), UEFA prize money tracked
+  // separately, rating and reputation changes since the last off-season.
+  16: (game) => {
+    for (const club of Object.values(game.clubs)) {
+      club.prestige = club.prestige || 0;
+      club.prestigeApplied = club.prestigeApplied || 0;
+      if (club.finance) club.finance.season.euro = club.finance.season.euro || 0;
+    }
+    return game;
+  },
 };

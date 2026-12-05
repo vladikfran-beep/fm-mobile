@@ -9,6 +9,7 @@ import { seasonReview } from '../season/review.js';
 import { startNewSeason, canStartNewSeason } from '../season/offseason.js';
 import { standings } from '../season/season.js';
 import { formatDate } from '../season/dates.js';
+import { formatMoney } from '../economy.js';
 import { formatSeason } from '../format.js';
 import { ratingToHalfStars, overall, POSITION_SHORT } from '../players.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
@@ -24,6 +25,7 @@ export function renderSeasonEnd() {
   const paint = () => setChildren(root,
     resultCard(game, review),
     boardCard(game, review),
+    moneyCard(game, review),
     awardsCard(game, review.awards, `Нагороди: ${game.leagues[review.leagueId].name}`),
     worldAwardsCard(game, worldAwards(game)),
     contractsCard(game),
@@ -59,7 +61,22 @@ function boardCard(game, review) {
     h('h2', { class: 'card-heading' }, 'Рада директорів'),
     h('p', { class: review.sacked ? 'text-bad' : '' }, review.verdict),
     h('p', { class: 'muted small' }, `Очікування: ${review.expected} місце. Репутація ${sign}${review.repDelta} → ${Math.max(0, Math.min(100, game.manager.reputation + review.repDelta))}`),
+    review.euro ? h('p', { class: 'small' }, `🌍 ${review.euro.name}: ${review.euro.won ? 'перемога!' : review.euro.ko ? `плей-оф, виграно раундів: ${review.euro.roundsWon}` : 'груповий етап'} · репутація +${review.euroRep} (і +1 за кожен пройдений раунд)`) : null,
   );
+}
+
+// Prize money of the season and what is still to come.
+function moneyCard(game, review) {
+  const rows = [
+    ['Призові УЄФА за сезон', review.euroPrizes],
+    ['Призові кубків', (review.prizes || 0) - (review.euroPrizes || 0)],
+    [`За ${review.position} місце в лізі (на старті сезону)`, review.merit],
+  ].filter(([, amount]) => amount > 0);
+  if (!rows.length) return null;
+  return h('section', { class: 'card info-list' },
+    h('h2', { class: 'card-heading' }, '💶 Призові'),
+    rows.map(([label, amount]) => h('div', { class: 'info-row' }, h('span', { class: 'muted' }, label), h('strong', {}, formatMoney(amount)))),
+    h('p', { class: 'muted small' }, 'Успіхи підвищують і рейтинг клубу: титули, підвищення, кубки та єврокубки додають престиж.'));
 }
 
 function contractsCard(game) {
