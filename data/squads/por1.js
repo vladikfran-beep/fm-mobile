@@ -1,0 +1,87 @@
+// Primeira Liga 2025/26: real first teams of the leading clubs (others generated).
+export default {
+  BEN: `
+Anatoliy Trubin|UKR|GK|2001|82|86
+Samuel Soares|POR|GK|2002|70
+António Silva|POR|CB|2003|80|86
+Nicolás Otamendi|ARG|CB|1988|80
+Tomás Araújo|POR|CB|2002|78|83
+Amar Dedić|BIH|RB|2002|77|82
+Alexander Bah|DEN|RB|1997|77
+Samuel Dahl|SWE|LB|2003|73|80
+Fredrik Aursnes|NOR|DM|1995|79
+Enzo Barrenechea|ARG|DM|2001|76
+Richard Ríos|COL|CM|2000|79
+Leandro Barreiro|LUX|CM|1999|75
+Georgiy Sudakov|UKR|AM|2002|78|84
+Dodi Lukébakio|BEL|RW|1997|78
+Andreas Schjelderup|NOR|LW|2004|75|83
+Gianluca Prestianni|ARG|RW|2006|70|83
+Henrique Araújo|POR|LW|2002|70
+Franjo Ivanović|CRO|ST|2003|74|80
+Vangelis Pavlidis|GRE|ST|1998|82`,
+  FCP: `
+Diogo Costa|POR|GK|1999|84
+Cláudio Ramos|POR|GK|1991|72
+Jakub Kiwior|POL|CB|2000|78
+Jan Bednarek|POL|CB|1996|76
+Nehuén Pérez|ARG|CB|2000|76
+Dominik Prpić|CRO|CB|2004|70
+Alberto Costa|POR|RB|2003|75|81
+Martim Fernandes|POR|RB|2006|74|84
+Francisco Moura|POR|LB|1999|75
+Zaidu Sanusi|NGA|LB|1997|74
+Alan Varela|ARG|DM|2001|78|82
+Pablo Rosario|NED|DM|1997|76
+Victor Froholdt|DEN|CM|2006|72|84
+Gabri Veiga|ESP|CM|2002|79|84
+Stephen Eustáquio|CAN|CM|1996|77
+Rodrigo Mora|POR|AM|2007|76|88
+Borja Sainz|ESP|LW|2001|76
+William Gomes|BRA|RW|2006|72|83
+Pepê|BRA|RW|1997|77
+Gonçalo Borges|POR|RW|2001|72
+Samu Aghehowa|ESP|ST|2004|80|87
+Luuk de Jong|NED|ST|1990|74
+Deniz Gül|SWE|ST|2004|72|79`,
+  SCB: `
+Matheus|BRA|GK|1992|74
+Lukáš Horníček|CZE|GK|2002|72|79
+Sikou Niakaté|MLI|CB|1999|74
+Paulo Oliveira|POR|CB|1992|72
+Bright Arrey-Mbi|GER|CB|2003|72
+Gustaf Lagerbielke|SWE|CB|2000|72
+Víctor Gómez|ESP|RB|2000|74
+Vítor Carvalho|BRA|DM|1997|74
+Jean-Baptiste Gorby|FRA|DM|2002|72
+João Moutinho|POR|CM|1986|72
+Rodrigo Zalazar|URU|AM|1999|77
+Ricardo Horta|POR|AM|1994|78
+Roger Fernandes|GNB|RW|2005|74|83
+Gabri Martínez|ESP|LW|2003|72
+Mario Dorgeles|CIV|LW|2004|70
+Pau Víctor|ESP|ST|2001|74
+Amine El Ouazzani|MAR|ST|2001|72
+Fran Navarro|ESP|ST|1998|72`,
+  SCP: `
+Rui Silva|POR|GK|1994|80
+João Virgínia|POR|GK|1999|70
+Ousmane Diomande|CIV|CB|2003|81|86
+Gonçalo Inácio|POR|CB|2001|81|84
+Zeno Debast|BEL|CB|2003|77|83
+Eduardo Quaresma|POR|CB|2002|74
+Iván Fresneda|ESP|RB|2004|74|80
+Georgios Vagiannidis|GRE|RB|2001|74
+Maximiliano Araújo|URU|LB|2000|78
+Ricardo Mangas|POR|LB|1998|72
+Morten Hjulmand|DEN|DM|1999|82
+Hidemasa Morita|JPN|DM|1995|78
+Daniel Bragança|POR|CM|1999|75
+João Simões|POR|CM|2007|70|82
+Pedro Gonçalves|POR|AM|1998|82
+Francisco Trincão|POR|RW|1999|81
+Geovany Quenda|POR|RW|2007|76|88
+Geny Catamo|MOZ|RW|2001|74
+Luis Suárez|COL|ST|1997|78
+Fotis Ioannidis|GRE|ST|2000|77`,
+};

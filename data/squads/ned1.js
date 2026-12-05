@@ -1,0 +1,84 @@
+// Eredivisie 2025/26: real first teams of the leading clubs (others generated).
+export default {
+  AJA: `
+Vítězslav Jaroš|CZE|GK|2001|74|80
+Remko Pasveer|NED|GK|1983|72
+Joeri Heerkens|NED|GK|2001|64
+Josip Šutalo|CRO|CB|2000|78
+Ko Itakura|JPN|CB|1997|77
+Youri Baas|NED|CB|2003|74|80
+Aaron Bouwman|NED|CB|2007|66|80
+Anton Gaaei|DEN|RB|2002|74
+Lucas Rosa|BRA|RB|2000|72
+Owen Wijndal|NED|LB|1999|72
+Jorthy Mokio|BEL|LB|2008|66|84
+Davy Klaassen|NED|DM|1993|74
+Kian Fitz-Jim|NED|DM|2003|72
+Kenneth Taylor|NED|CM|2002|77|81
+Branco van den Boomen|NED|CM|1995|74
+Youri Regeer|NED|CM|2003|72
+Oscar Gloukh|ISR|AM|2004|77|84
+Steven Berghuis|NED|RW|1991|75
+Mika Godts|BEL|LW|2005|74|82
+Rayane Bounida|BEL|RW|2006|68|82
+Wout Weghorst|NED|ST|1992|75
+Kasper Dolberg|DEN|ST|1997|76
+Oliver Edvardsen|NOR|ST|2000|72`,
+  AZ: `
+Rome-Jayden Owusu-Oduro|NED|GK|2004|72|80
+Hobie Verhulst|NED|GK|1993|70
+Wouter Goes|NED|CB|2004|72|79
+Alexandre Penetra|POR|CB|2001|72
+Seiya Maikuma|JPN|RB|1997|72
+Denso Kasius|NED|RB|2002|72
+Mees de Wit|NED|LB|1998|70
+Jordy Clasie|NED|DM|1991|74
+Peer Koopmeiners|NED|DM|2000|72
+Kees Smit|NED|CM|2006|72|86
+Sven Mijnans|NED|CM|2000|76
+Zico Buurmeester|NED|CM|2005|70|79
+Weslley Patati|BRA|AM|2003|68
+Ibrahim Sadiq|GHA|LW|2000|72
+Ruben van Bommel|NED|RW|2004|72|79
+Troy Parrott|IRL|ST|2002|75
+Mayckel Lahdo|SWE|ST|2002|70`,
+  FEY: `
+Timon Wellenreuther|GER|GK|1995|76
+Justin Bijlow|NED|GK|1998|75
+Gernot Trauner|AUT|CB|1992|76
+Tsuyoshi Watanabe|JPN|CB|1997|74
+Thomas Beelen|NED|CB|2001|72
+Givairo Read|NED|RB|2006|72|84
+Gijs Smal|NED|LB|1997|72
+Jordan Bos|AUS|LB|2002|72
+In-beom Hwang|KOR|DM|1996|77
+Quinten Timber|NED|CM|2001|78
+Oussama Targhalline|MAR|DM|2002|72
+Luciano Valente|NED|CM|2003|74|80
+Sem Steijn|NED|AM|2001|77
+Anis Hadj Moussa|ALG|RW|2002|75
+Leo Sauer|SVK|LW|2006|70|82
+Ayase Ueda|JPN|ST|1998|75
+Cyle Larin|CAN|ST|1995|72
+Casper Tengstedt|DEN|ST|2000|72`,
+  PSV: `
+Matej Kovář|CZE|GK|2000|76
+Niek Schiks|NED|GK|2004|64
+Ryan Flamingo|NED|CB|2002|76
+Armando Obispo|NED|CB|1999|72
+Yarek Gasiorowski|ESP|CB|2005|72|82
+Sergiño Dest|USA|RB|2000|76
+Mauro Júnior|BRA|LB|1999|74
+Anass Salah-Eddine|MAR|LB|2002|72
+Jerdy Schouten|NED|DM|1997|78
+Joey Veerman|NED|CM|1998|78
+Guus Til|NED|CM|1997|76
+Paul Wanner|GER|AM|2005|74|84
+Ismael Saibari|MAR|AM|2001|78
+Ivan Perišić|CRO|LW|1989|76
+Dennis Man|ROU|RW|1998|74
+Couhaib Driouech|NED|RW|2002|72
+Esmir Bajraktarević|USA|LW|2005|70|80
+Ricardo Pepi|USA|ST|2003|76
+Alassane Pléa|FRA|ST|1993|74`,
+};

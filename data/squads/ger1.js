@@ -28,7 +28,6 @@ Moritz Nicolas|GER|GK|1997|76
 Jonas Omlin|SUI|GK|1994|74
 Tobias Sippel|GER|GK|1988|66
 Nico Elvedi|SUI|CB|1996|77
-Ko Itakura|JPN|CB|1997|77
 Kevin Diks|NED|CB|1996|74
 Marvin Friedrich|GER|CB|1995|72
 Joe Scally|USA|RB|2002|74

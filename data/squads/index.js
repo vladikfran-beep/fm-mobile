@@ -7,6 +7,11 @@ import esp1 from './esp1.js';
 import ita1 from './ita1.js';
 import ger1 from './ger1.js';
 import fra1 from './fra1.js';
+import por1 from './por1.js';
+import ned1 from './ned1.js';
+import tur1 from './tur1.js';
+import sco1 from './sco1.js';
+import ukr1 from './ukr1.js';
 
 export const SQUADS = {};
 
@@ -24,3 +29,8 @@ register('ESP', esp1);
 register('ITA', ita1);
 register('GER', ger1);
 register('FRA', fra1);
+register('POR', por1);
+register('NED', ned1);
+register('TUR', tur1);
+register('SCO', sco1);
+register('UKR', ukr1);
