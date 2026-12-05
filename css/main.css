@@ -512,3 +512,12 @@ p { margin: 0 0 8px; }
 /* Season end */
 .card-note { padding: 0 16px 10px; margin: 0; }
 .btn-inline { flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--accent); }
+
+/* New release downloaded */
+.update-banner {
+  position: fixed; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-size: 14px;
+}
+.update-banner span { flex: 1; }
+.update-banner .btn { min-height: 44px; padding: 0 12px; }

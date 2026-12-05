@@ -1,6 +1,7 @@
 import { route, startRouter, replaceRoute } from './router.js';
 import { getSession, resumeLastSlot } from './state.js';
 import { requestPersistentStorage } from './save.js';
+import { setupOffline } from './offline.js';
 import { renderMenu } from './ui/menu.js';
 import { renderNewCareer } from './ui/newCareer.js';
 import { renderShell } from './ui/shell.js';
@@ -54,4 +55,5 @@ route('/inbox', () => gameScreen('club', () => [renderInbox()]));
 
 window.__appStarted = true;
 requestPersistentStorage();
+setupOffline();
 startRouter('/menu');
