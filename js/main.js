@@ -33,32 +33,34 @@ const GAME_SCREENS = {
   market: renderMarket,
 };
 
-async function gameScreen(tab, render) {
+async function gameScreen(tab, render, options = {}) {
   if (!getSession() && !(await resumeLastSlot())) {
     replaceRoute('/menu');
     return renderMenu();
   }
-  return renderShell(tab, render());
+  return renderShell(tab, render(), options);
 }
+
+const GRID = { grid: true };
 
 route('/menu', renderMenu);
 route('/new', renderNewCareer);
 for (const [tab, render] of Object.entries(GAME_SCREENS)) {
-  route(`/${tab}`, (param) => gameScreen(tab, () => render(param)));
+  route(`/${tab}`, (param) => gameScreen(tab, () => render(param), tab === 'club' ? GRID : {}));
 }
 route('/live', () => gameScreen('match', renderLive));
 route('/summary', () => gameScreen('match', renderSummary));
 route('/results', () => gameScreen('match', renderResults));
-route('/player', (playerId, section) => gameScreen('squad', () => renderPlayer(playerId, section)));
+route('/player', (playerId, section) => gameScreen('squad', () => renderPlayer(playerId, section), GRID));
 route('/staff', (role) => gameScreen('club', () => renderStaff(role)));
 route('/offer', (id) => gameScreen('market', () => renderOffer(id)));
 route('/renew', (id) => gameScreen('squad', () => renderRenew(id)));
-route('/season', () => gameScreen('match', renderSeasonEnd));
-route('/awards', () => gameScreen('club', renderAwards));
+route('/season', () => gameScreen('match', renderSeasonEnd, GRID));
+route('/awards', () => gameScreen('club', renderAwards, GRID));
 route('/career', () => gameScreen('club', () => renderHistory(getSession().game)));
-route('/finance', () => gameScreen('club', renderFinance));
+route('/finance', () => gameScreen('club', renderFinance, GRID));
 route('/inbox', () => gameScreen('club', () => [renderInbox()]));
-route('/academy', () => gameScreen('club', renderAcademy));
+route('/academy', () => gameScreen('club', renderAcademy, GRID));
 route('/talk', (id) => gameScreen('squad', () => renderTalk(id)));
 route('/nation', (param) => gameScreen('club', () => renderNation(param)));
 route('/compare', (a, b) => gameScreen('squad', () => renderCompare(a, b)));

@@ -8,6 +8,7 @@ import { COUNTRIES } from '../../data/index.js';
 import { zonesFor } from '../season/zones.js';
 import { competitionView } from './competitions.js';
 import { leagueHistoryCard } from './history.js';
+import { formPills } from './common.js';
 
 export function renderTable(leagueParam) {
   const { game } = getSession();
@@ -23,7 +24,10 @@ export function renderTable(leagueParam) {
       h('table', { class: 'table' },
         h('thead', {}, h('tr', {},
           h('th', { class: 'col-pos' }, '#'), h('th', { class: 'col-club' }, 'Клуб'),
-          h('th', { class: 'col-num' }, 'І'), h('th', { class: 'col-num' }, 'РМ'), h('th', { class: 'col-num' }, 'О'),
+          h('th', { class: 'col-num' }, 'І'),
+          h('th', { class: 'col-num desk' }, 'В'), h('th', { class: 'col-num desk' }, 'Н'), h('th', { class: 'col-num desk' }, 'П'),
+          h('th', { class: 'col-goals desk' }, 'М'), h('th', { class: 'col-form desk' }, 'Форма'),
+          h('th', { class: 'col-num' }, 'РМ'), h('th', { class: 'col-num' }, 'О'),
         )),
         h('tbody', {}, rows.map((row, index) => tableRow(game, row, index + 1, zones[index + 1]))),
       ),
@@ -54,6 +58,9 @@ function tableRow(game, row, position, zone) {
     h('td', { class: 'col-pos' }, position),
     h('td', { class: 'col-club' }, h('div', { class: 'club-cell' }, clubBadge(club, 24), h('span', { class: 'name' }, club.name))),
     h('td', {}, row.p),
+    h('td', { class: 'desk' }, row.w), h('td', { class: 'desk' }, row.d), h('td', { class: 'desk' }, row.l),
+    h('td', { class: 'desk' }, `${row.gf}:${row.ga}`),
+    h('td', { class: 'desk' }, formPills(club.recent)),
     h('td', {}, row.gf - row.ga > 0 ? `+${row.gf - row.ga}` : row.gf - row.ga),
     h('td', {}, h('strong', {}, row.pts)),
   );

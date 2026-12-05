@@ -65,12 +65,31 @@ function paint(game) {
     scoreboard(game, state),
     talkCard(game, state),
     controls(game),
-    h('div', { class: 'chip-row' }, [['events', 'Події'], ['stats', 'Статистика'], ['team', 'Склад і тактика']].map(([id, label]) => h('button', {
-      class: live.panel === id ? 'chip selected' : 'chip',
+    h('div', { class: 'chip-row' }, (isWide() ? [['events', 'Події й статистика'], ['team', 'Склад і тактика']] : [['events', 'Події'], ['stats', 'Статистика'], ['team', 'Склад і тактика']]).map(([id, label]) => h('button', {
+      class: live.panel === id || (isWide() && id === 'events' && live.panel === 'stats') ? 'chip selected' : 'chip',
       onClick: () => { live.panel = id; if (id === 'team') pause(); paint(game); },
     }, label))),
-    live.panel === 'events' ? eventsPanel(game, state) : live.panel === 'stats' ? statsPanel(state) : teamPanel(game, state),
+    livePanels(game, state),
   ].flat(Infinity).filter(Boolean));
+}
+
+// On a wide screen events and statistics sit side by side.
+const isWide = () => Boolean(window.matchMedia?.('(min-width: 900px)').matches);
+
+function livePanels(game, state) {
+  if (live.panel === 'team') return teamPanel(game, state);
+  if (isWide()) return h('div', { class: 'live-columns' }, h('div', {}, eventsPanel(game, state)), h('div', {}, statsPanel(state)));
+  return live.panel === 'events' ? eventsPanel(game, state) : statsPanel(state);
+}
+
+// PC: Space plays / pauses the live match.
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || !live?.root?.isConnected || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
+    event.preventDefault();
+    const { game } = getSession();
+    if (live.paused) play(game); else pause();
+  });
 }
 
 function scoreboard(game, state) {
@@ -103,7 +122,7 @@ function talkCard(game, state) {
 }
 
 function controls(game) {
-  return h('div', { class: 'live-controls' },
+  return h('div', { class: 'live-controls', title: 'Пробіл — пауза / грати' },
     h('button', { class: 'btn btn-primary', onClick: () => (live.paused ? play(game) : pause()) }, live.paused ? '▶ Грати' : '⏸ Пауза'),
     h('button', { class: 'btn', onClick: () => { live.speed = live.speed === 4 ? 1 : live.speed * 2; if (!live.paused) restartTimer(game); paint(game); } }, `${live.speed}×`),
     h('button', { class: 'btn', onClick: () => toEnd(game) }, 'До кінця'),

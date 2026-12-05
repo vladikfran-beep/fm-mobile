@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v17:
+// Game schema v18:
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -58,12 +58,13 @@
 //   nationalPool (generated squad fillers without a club)
 //   v17: clubs[*].prestige, prestigeApplied, prevLevel; finance.season.euro; manager.prevReputation;
 //   review.euro { name, ko, roundsWon, won }, euroRep, merit, prizes, euroPrizes
+//   v18: clubs[*].coef { live, history: [up to 5 finished seasons] } — UEFA club coefficient points
 // }
 // Stars are half-stars 1..10. Migrations live in migrations.js.
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

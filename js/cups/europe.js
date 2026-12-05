@@ -31,7 +31,7 @@ export function initAssociations(game) {
   for (const a of ASSOCIATIONS) {
     game.associations[a.code] = {
       code: a.code, name: a.name, iso: a.iso,
-      history: [a.coefficients[0], ...a.coefficients],
+      history: [a.coefficients[0], a.coefficients[0], ...a.coefficients],
       points: 0, entrants: 0, divisor: 1,
     };
   }
@@ -150,6 +150,7 @@ export function setupEurope(game, rng) {
     for (const clubId of clubs) {
       const association = game.associations[game.clubs[clubId].country];
       if (association) { association.entrants += 1; association.points += config.bonus.entry; }
+      addClubPoints(game, clubId, config.bonus.entry);
       award(game, clubId, config.prize.entry, `${config.name}: стартові призові`);
     }
   }
@@ -180,6 +181,7 @@ export function processEuropeanDay(game, date) {
       const association = game.associations[game.clubs[clubId].country];
       const points = own > other ? 2 : own === other ? 1 : 0;
       if (association) association.points += points;
+      addClubPoints(game, clubId, points);
       award(game, clubId, own > other ? config.prize.win : own === other ? config.prize.draw : 0);
     }
   }
@@ -239,6 +241,7 @@ export function progressEurope(game, comp, rng) {
 function roundBonus(game, clubId, config) {
   const association = game.associations[game.clubs[clubId].country];
   if (association) association.points += config.bonus.round;
+  addClubPoints(game, clubId, config.bonus.round);
   award(game, clubId, config.prize.round, `${config.name}: вихід у наступний раунд`);
   if (clubId === game.userClubId) game.manager.reputation = Math.min(100, game.manager.reputation + 1);
 }
@@ -251,6 +254,29 @@ export function closeCoefficients(game) {
     association.points = 0;
     association.entrants = 0;
   }
+  for (const club of Object.values(game.clubs)) {
+    if (!club.coef) continue;
+    club.coef.history = [...club.coef.history, club.coef.live].slice(-5);
+    club.coef.live = 0;
+  }
+}
+
+// --- Club coefficients (points from the start of the career) --------------
+
+function addClubPoints(game, clubId, points) {
+  const club = game.clubs[clubId];
+  if (!club || !points) return;
+  club.coef = club.coef || { live: 0, history: [] };
+  club.coef.live += points;
+}
+
+// live: four finished seasons + the current one; start: five finished
+// seasons. As at UEFA, never below 20 % of the association's coefficient.
+export function clubCoefficient(game, club, live = true) {
+  const coef = club.coef;
+  const own = !coef ? 0 : live ? sum(coef.history.slice(-4)) + coef.live : sum(coef.history.slice(-5));
+  const association = game.associations[club.country];
+  return Math.max(own, association ? coefficientTotal(association, live) * 0.2 : 0);
 }
 
 // Domestic order of associations that are not played: strength plus luck.

@@ -168,4 +168,7 @@ export const MIGRATIONS = {
     }
     return game;
   },
+  // v18: UEFA club coefficients (counted from now on; the 20 % association
+  // floor gives every club a value right away).
+  17: (game) => game,
 };

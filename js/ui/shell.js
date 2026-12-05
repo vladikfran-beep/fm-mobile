@@ -1,4 +1,5 @@
-// Game frame: top bar with the user's club and the bottom tab bar.
+// Game frame: top bar with the user's club and the bottom tab bar (a side
+// bar on wide screens).
 import { h, notifyError } from './dom.js';
 import { icon } from './icons.js';
 import { clubBadge, applyClubAccent } from './theme.js';
@@ -16,13 +17,14 @@ const TABS = [
   { id: 'market', label: 'Ринок' },
 ];
 
-export function renderShell(activeTab, content) {
+// options.grid: on wide screens the cards flow in two columns (dashboards).
+export function renderShell(activeTab, content, options = {}) {
   const { game } = getSession();
   const club = game.clubs[game.userClubId];
   applyClubAccent(club.colors);
   return h('div', { class: 'app-shell' },
     topBar(game, club),
-    h('main', { class: 'content' }, content),
+    h('main', { class: options.grid ? 'content grid' : 'content' }, content),
     tabBar(activeTab),
   );
 }
