@@ -13,7 +13,7 @@ import { squadAverage } from '../players.js';
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
 export function emptyStats() {
-  return { apps: 0, mins: 0, goals: 0, assists: 0, ratingSum: 0, yellow: 0, red: 0, cleanSheets: 0, motm: 0 };
+  return { apps: 0, mins: 0, goals: 0, assists: 0, ratingSum: 0, yellow: 0, red: 0, cleanSheets: 0, motm: 0, lgApps: 0, lgGoals: 0, lgAssists: 0 };
 }
 
 export function initPlayer(player) {

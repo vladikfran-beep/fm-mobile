@@ -1,5 +1,5 @@
-// Ukrainian Premier League 2025/26: real first teams of Shakhtar and Dynamo
-// (others generated with Ukrainian names).
+// Ukrainian Premier League 2025/26: real first teams of Shakhtar, Dynamo,
+// Kryvbas and Kudrivka (others generated with Ukrainian names).
 export default {
   DYN: `
 Ruslan Neshcheret|UKR|GK|2002|72|78
@@ -46,4 +46,55 @@ Alisson Santana|BRA|RW|2006|72|82
 Lassina Traoré|BFA|ST|2001|74
 Kauã Elias|BRA|ST|2006|72|83
 Luca Meirelles|BRA|ST|2007|68|82`,
+  KRY: `
+Oleksandr Kemkin|UKR|GK|2002|66|72
+Volodymyr Makhankov|UKR|GK|1997|62
+Bohdan Khoma|UKR|GK|2002|58
+Jan Jurčec|CRO|CB|2000|67
+Bakary Konaté|MLI|CB|2002|64
+Ante Bekavac|CRO|CB|2001|63
+Thiago Borges|BRA|CB|2004|58|68
+Volodymyr Vilivald|UKR|RB|2004|66|74
+Joseph Jones|PAN|RB|2005|62|70
+Junior Dibango|CMR|LB|2001|64
+Carlos Rojas|VEN|LB|2003|60
+Maksym Zaderaka|UKR|DM|1994|66
+Andrusw Araujo|VEN|CM|2002|66|71
+Yaroslav Shevchenko|UKR|CM|1999|63
+Giovany Herbert|PAN|CM|2004|60|69
+Oleksandr Kamenskyi|UKR|CM|2007|58|74
+Yehor Tverdokhlib|UKR|AM|2000|66
+Bar Lin|ISR|AM|2004|63|70
+Gleiker Mendoza|VEN|RW|2001|67
+Assan Seck|SEN|RW|2003|61
+Artur Mykytyshyn|UKR|LW|2003|63
+Carlos Paraco|VEN|ST|2003|67|73
+Mykola Mulyk|UKR|ST|2005|59|70`,
+  KUD: `
+Anton Yashkov|UKR|GK|1991|62
+Roman Lyopko|UKR|GK|1996|58
+Illia Karavashchenko|UKR|GK|2001|57
+Artem Macheliuk|UKR|CB|1999|62
+Myroslav Serdiuk|UKR|CB|1999|61
+Bohdan Beliak|UKR|CB|1999|59
+Vladyslav Shapoval|UKR|CB|1994|58
+Yurii Potimkov|UKR|CB|2002|57
+Maryan Faryna|UKR|CB|2003|57|66
+Oleksiy Gusiev|UKR|RB|2004|59|68
+Ivan Mamrosenko|UKR|RB|1999|57
+Maksym Melnychuk|UKR|LB|1999|60
+Jair Collahuazo|ECU|LB|2005|58|68
+Yevhenii Morozko|UKR|DM|1992|61
+Kaya Makosso|COM|DM|1998|58
+Valerii Rohozynskyi|UKR|DM|1995|58
+Oleksandr Kozak|UKR|CM|1994|62
+Artur Dumaniuk|UKR|CM|1996|61
+Ivan Losenko|UKR|CM|2004|58|68
+Andriy Storchous|UKR|AM|1994|64
+Denys Nahnoinyi|UKR|RW|2001|60
+Denys Svitiukha|UKR|RW|2001|58
+Anton Hlushchenko|UKR|LW|2003|58|66
+Raymond Owusu Frimpong|GHA|ST|2001|61
+Artem Liehostaiev|UKR|ST|2002|60
+Alban Taipi|MKD|ST|2003|57`,
 };

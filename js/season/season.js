@@ -89,10 +89,11 @@ export function leagueFinished(game, leagueId) {
   return (game.season.byComp[leagueId] || []).every((id) => game.season.fixtures[id].result);
 }
 
+// League goals only (cup and European goals are not counted).
 export function topScorers(game, leagueId, limit = 10) {
   const clubIds = new Set(game.leagues[leagueId].clubIds);
   return Object.values(game.players)
-    .filter((player) => clubIds.has(player.clubId) && player.stats.goals > 0)
-    .sort((a, b) => b.stats.goals - a.stats.goals || b.stats.assists - a.stats.assists)
+    .filter((player) => clubIds.has(player.clubId) && player.stats.lgGoals > 0)
+    .sort((a, b) => b.stats.lgGoals - a.stats.lgGoals || (b.stats.lgAssists || 0) - (a.stats.lgAssists || 0))
     .slice(0, limit);
 }

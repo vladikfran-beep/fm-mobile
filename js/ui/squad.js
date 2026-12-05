@@ -1,5 +1,6 @@
 // Squad list and player card.
 import { h, emptyState, infoRow, toast, notifyError, confirmButton } from './dom.js';
+import { careerCard } from './history.js';
 import { icon } from './icons.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
@@ -102,6 +103,7 @@ export function renderPlayer(playerId) {
       infoRow('Статус', player.youth ? 'Академія' : 'Перша команда'),
     ),
     seasonStats(player),
+    careerCard(game, player),
   ];
 }
 

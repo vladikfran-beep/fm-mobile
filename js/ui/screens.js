@@ -15,6 +15,7 @@ import { formatMoney } from '../economy.js';
 import { unreadCount } from '../inbox.js';
 import { clubCompetitions, competitionStatus } from '../cups/index.js';
 import { competitionsCard } from './competitions.js';
+import { honoursCard } from './history.js';
 
 export function renderClub() {
   const { slot, game } = getSession();
@@ -26,6 +27,7 @@ export function renderClub() {
   return [
     nextMatchCard(game),
     competitionsCard(game, clubCompetitions(game, club.id).map((comp) => ({ comp, status: competitionStatus(game, comp, club.id) }))),
+    honoursCard(game, club.id),
     h('section', { class: 'card club-hero' },
       clubBadge(club, 88),
       h('h1', {}, club.name),

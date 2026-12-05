@@ -7,6 +7,7 @@ import { standings, topScorers } from '../season/season.js';
 import { COUNTRIES } from '../../data/index.js';
 import { zonesFor } from '../season/zones.js';
 import { competitionView } from './competitions.js';
+import { leagueHistoryCard } from './history.js';
 
 export function renderTable(leagueParam) {
   const { game } = getSession();
@@ -29,6 +30,7 @@ export function renderTable(leagueParam) {
       legend(zones),
     ),
     scorersCard(game, leagueId),
+    leagueHistoryCard(game, leagueId),
   ];
 }
 
@@ -68,9 +70,9 @@ function scorersCard(game, leagueId) {
   const scorers = topScorers(game, leagueId, 10);
   if (!scorers.length) return null;
   return h('section', { class: 'card card-flush' },
-    h('h2', { class: 'card-title' }, 'Бомбардири (усі турніри)'),
+    h('h2', { class: 'card-title' }, 'Бомбардири ліги'),
     scorers.map((player, index) => h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
       h('span', { class: 'pos-badge' }, index + 1),
       h('span', { class: 'player-main' }, h('strong', {}, player.name), h('span', { class: 'muted small' }, game.clubs[player.clubId].name)),
-      h('strong', {}, `${player.stats.goals}`))));
+      h('strong', {}, `${player.stats.lgGoals}`))));
 }

@@ -82,4 +82,9 @@ export const MIGRATIONS = {
     game.manager.trophies = game.manager.trophies || [];
     return game;
   },
+  // v8: season records — league history and awards, club honours, careers.
+  7: (game) => {
+    game.records = game.records || { leagues: {}, honours: {} };
+    return game;
+  },
 };

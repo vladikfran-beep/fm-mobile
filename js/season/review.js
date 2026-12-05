@@ -6,6 +6,7 @@ import { standings } from './season.js';
 import { DOMESTIC_RULES } from './zones.js';
 import { PLAYOFFS, upperLeague } from './playoffs.js';
 import { maxClubLevel } from '../manager.js';
+import { leagueAwards } from './records.js';
 
 // Clubs changing division: { up: Map(clubId → leagueId), down: Map(...) }.
 export function leagueMoves(game) {
@@ -72,6 +73,7 @@ export function seasonReview(game) {
   game.review = {
     year, clubId: club.id, leagueId: league.id, position, points: table[position - 1].pts, expected,
     trophies, promoted, relegated, score, sacked, verdict: verdictFor(score), repDelta,
+    awards: leagueAwards(game, league.id),
     offers: jobOffers(game, createRng(`${game.careerId}-offers-${year}`), club, reputation, score, sacked),
     newClubId: null,
   };

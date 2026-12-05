@@ -58,7 +58,7 @@ function applyToSquad(game, state, side) {
       decayForm(player);
       continue;
     }
-    recordStats(player, s);
+    recordStats(player, s, Boolean(game.leagues[state.fixture.comp]));
     player.lastPlayed = state.fixture.date;
     updateForm(player, s.rating);
     const entry = { startCondition: player.condition ?? 100, inMin: s.inMin };
@@ -70,13 +70,19 @@ function applyToSquad(game, state, side) {
 
 const ageOf = (state, player) => state.year - player.born;
 
-function recordStats(player, s) {
+// All competitions, plus league-only apps/goals/assists for the league tables.
+function recordStats(player, s, league) {
   const stats = player.stats;
   stats.apps += 1;
   stats.mins += s.minutes;
   stats.goals += s.goals;
   stats.assists += s.assists;
   stats.ratingSum += s.rating;
+  if (league) {
+    stats.lgApps = (stats.lgApps || 0) + 1;
+    stats.lgGoals = (stats.lgGoals || 0) + s.goals;
+    stats.lgAssists = (stats.lgAssists || 0) + s.assists;
+  }
   if (s.conceded === 0 && s.minutes >= 60 && (s.pos === 'GK' || s.pos === 'CB' || s.pos === 'RB' || s.pos === 'LB')) {
     stats.cleanSheets += 1;
   }

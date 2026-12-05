@@ -10,6 +10,7 @@ import { setupSeasonCompetitions } from '../cups/index.js';
 import { clubRevenue, niceAmount, WAGE_BUDGET_SHARE } from '../economy.js';
 import { addFreeAgents } from './init.js';
 import { addMessage } from '../inbox.js';
+import { recordSeason } from './records.js';
 import { formatSeason } from '../format.js';
 import {
   reassessPotential, retirePlayers, returnLoans, expireContracts, academyIntake, refillSquads, trimSquads, resetPlayers,
@@ -101,6 +102,7 @@ export function startNewSeason(game) {
   const review = seasonReview(game);
   const next = game.season.startYear + 1;
   const rng = createRng(`${game.careerId}-offseason-${next}`);
+  recordSeason(game);
   const moves = leagueMoves(game);
   const merit = meritShares(game);
   game.lastSeason = buildLastSeason(game, rng);
