@@ -10,7 +10,7 @@ import { renderMatchHub, renderResults } from './ui/matchHub.js';
 import { renderLive, renderSummary } from './ui/matchView.js';
 import { renderCalendar } from './ui/calendar.js';
 import { renderTable } from './ui/table.js';
-import { renderPlayer } from './ui/squad.js';
+import { renderPlayer } from './ui/playerCard.js';
 import { renderSquadTab } from './ui/tactics.js';
 import { renderStaff } from './ui/staffView.js';
 import { renderMarket } from './ui/market.js';

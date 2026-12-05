@@ -58,7 +58,7 @@ function applyToSquad(game, state, side) {
       decayForm(player);
       continue;
     }
-    recordStats(player, s, Boolean(game.leagues[state.fixture.comp]));
+    recordStats(player, s, statsCategory(game, state.fixture.comp));
     player.lastPlayed = state.fixture.date;
     updateForm(player, s.rating);
     const entry = { startCondition: player.condition ?? 100, inMin: s.inMin };
@@ -70,15 +70,24 @@ function applyToSquad(game, state, side) {
 
 const ageOf = (state, player) => state.year - player.born;
 
-// All competitions, plus league-only apps/goals/assists for the league tables.
-function recordStats(player, s, league) {
+// league | cup | europe (national teams come later as 'nation').
+export function statsCategory(game, compId) {
+  if (game.leagues[compId]) return 'league';
+  return game.competitions?.[compId]?.kind === 'europe' ? 'europe' : 'cup';
+}
+
+// All competitions, plus a split by category: [apps, mins, goals, assists, ratingSum].
+function recordStats(player, s, category) {
   const stats = player.stats;
   stats.apps += 1;
   stats.mins += s.minutes;
   stats.goals += s.goals;
   stats.assists += s.assists;
   stats.ratingSum += s.rating;
-  if (league) {
+  stats.split = stats.split || {};
+  const row = stats.split[category] || (stats.split[category] = [0, 0, 0, 0, 0]);
+  row[0] += 1; row[1] += s.minutes; row[2] += s.goals; row[3] += s.assists; row[4] += s.rating;
+  if (category === 'league') {
     stats.lgApps = (stats.lgApps || 0) + 1;
     stats.lgGoals = (stats.lgGoals || 0) + s.goals;
     stats.lgAssists = (stats.lgAssists || 0) + s.assists;

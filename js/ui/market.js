@@ -8,7 +8,7 @@ import { valueOf } from '../transfers.js';
 import { nationFlag } from '../../data/nations.js';
 import { renderInbox } from './inboxView.js';
 
-const SECTIONS = [['', 'Пошук'], ['deals', 'Переговори'], ['offers', 'Вхідні'], ['free', 'Вільні агенти'], ['contracts', 'Контракти']];
+const SECTIONS = [['', 'Пошук'], ['deals', 'Переговори'], ['offers', 'Вхідні'], ['free', 'Вільні агенти']];
 const POSITION_FILTERS = [['all', 'Усі', null], ['gk', 'ВР', ['GK']], ['def', 'Захист', ['CB', 'RB', 'LB']], ['mid', 'Півзахист', ['DM', 'CM', 'AM']], ['att', 'Атака', ['RW', 'LW', 'ST']]];
 const PRICE_FILTERS = [[0, 'Будь-яка ціна'], [1e6, 'до €1 млн'], [5e6, 'до €5 млн'], [20e6, 'до €20 млн'], [50e6, 'до €50 млн']];
 const RATING_FILTERS = [[0, 'Будь-який рейтинг'], [60, '60+'], [65, '65+'], [70, '70+'], [75, '75+'], [80, '80+']];
@@ -20,7 +20,8 @@ const filters = { pos: 'all', price: 0, rating: 0, scope: 'all', age: 99 };
 
 export function renderMarket(section = '') {
   const { game } = getSession();
-  const content = { deals: dealsList, offers: () => renderInbox('offer'), free: freeAgents, contracts: contractsList }[section] || searchView;
+  if (section === 'contracts') { navigate('/squad/contracts'); return h('div', {}); }
+  const content = { deals: dealsList, offers: () => renderInbox('offer'), free: freeAgents }[section] || searchView;
   return [
     windowBanner(game),
     h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
@@ -111,19 +112,3 @@ function freeAgents(game) {
   return playerList(game, players, 'Вільних агентів немає');
 }
 
-function contractsList(game) {
-  const club = userClub(game);
-  const year = game.season.startYear;
-  const players = club.playerIds.map((id) => game.players[id])
-    .filter((player) => player.contract && !player.loan)
-    .sort((a, b) => a.contract.until - b.contract.until || overall(b) - overall(a));
-  return h('section', { class: 'card card-flush' }, players.map((player) => {
-    const expiring = player.contract.until <= year + 1;
-    return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
-      h('span', { class: 'player-main' },
-        h('strong', {}, player.name),
-        h('span', { class: expiring ? 'small warn' : 'muted small' }, `до літа ${player.contract.until} · ${formatMoney(player.contract.wage)}/тиж`)),
-      h('span', { class: `rating ${ratingBand(overall(player))}` }, overall(player)));
-  }));
-}

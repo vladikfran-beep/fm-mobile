@@ -1,4 +1,5 @@
 // Messages: offers for the user's players (with actions), news, board.
+import { navigate } from '../router.js';
 import { h, toast, notifyError } from './dom.js';
 import { getSession, persist } from '../state.js';
 import { respondToOffer } from '../transfers.js';
@@ -17,7 +18,7 @@ export function renderInbox(type = null) {
 }
 
 function messageCard(game, message, paint) {
-  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨' }[message.type] || '✉️';
+  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨', contract: '📝' }[message.type] || '✉️';
   return h('section', { class: message.read ? 'card message' : 'card message unread' },
     h('p', { class: 'muted small' }, `${icon} ${formatDate(message.date, true)}`),
     h('strong', {}, message.title),
@@ -27,6 +28,7 @@ function messageCard(game, message, paint) {
       h('button', { class: 'btn', onClick: () => respond(game, message, 'counter', paint) }, '+20%'),
       h('button', { class: 'btn btn-danger', onClick: () => respond(game, message, 'reject', paint) }, 'Ні'),
     ) : null,
+    message.data?.route ? h('button', { class: 'btn btn-block', onClick: () => navigate(message.data.route) }, 'Відкрити') : null,
   );
 }
 

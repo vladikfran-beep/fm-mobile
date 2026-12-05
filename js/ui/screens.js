@@ -16,6 +16,7 @@ import { unreadCount } from '../inbox.js';
 import { clubCompetitions, competitionStatus } from '../cups/index.js';
 import { competitionsCard } from './competitions.js';
 import { honoursCard } from './history.js';
+import { expiringContracts } from '../reminders.js';
 
 export function renderClub() {
   const { slot, game } = getSession();
@@ -27,6 +28,7 @@ export function renderClub() {
   return [
     nextMatchCard(game),
     competitionsCard(game, clubCompetitions(game, club.id).map((comp) => ({ comp, status: competitionStatus(game, comp, club.id) }))),
+    contractsAlert(game),
     honoursCard(game, club.id),
     h('section', { class: 'card club-hero' },
       clubBadge(club, 88),
@@ -98,4 +100,14 @@ function clubOfficeCard(game, club) {
       h('button', { class: unread ? 'btn btn-primary' : 'btn', onClick: () => navigate('/inbox') }, unread ? `Пошта (${unread})` : 'Пошта'),
     ),
   );
+}
+
+// Players whose contracts end this summer: one tap to the contracts list.
+function contractsAlert(game) {
+  const players = expiringContracts(game);
+  if (!players.length) return null;
+  return h('section', { class: 'card' },
+    h('p', { class: 'warn' }, `📝 Контракти закінчуються влітку: ${players.length}`),
+    h('p', { class: 'muted small' }, players.slice(0, 4).map((p) => p.name).join(', ') + (players.length > 4 ? '…' : '')),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/squad/contracts') }, 'Контракти'));
 }

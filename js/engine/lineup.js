@@ -71,3 +71,19 @@ export function repairLineup(lineup, formationId, players) {
   fillSlots(xi, slots, pool, used);
   return { xi, bench: pickBench(pool.filter((player) => !used.has(player.id)), lineup.bench || []) };
 }
+
+// The formation in which the club's best XI (whole squad, ignoring
+// injuries) is strongest.
+export function bestFormation(players, current = null) {
+  const byId = new Map(players.map((p) => [p.id, p]));
+  let best = current;
+  let bestScore = -1;
+  for (const formationId of Object.keys(FORMATIONS)) {
+    const slots = FORMATIONS[formationId];
+    const xi = new Array(slots.length).fill(null);
+    fillSlots(xi, slots, players, new Set());
+    const score = xi.reduce((sum, id, i) => sum + (id ? slotRating(byId.get(id), slots[i]) : 0), 0) + (formationId === current ? 2 : 0);
+    if (score > bestScore) { best = formationId; bestScore = score; }
+  }
+  return best;
+}

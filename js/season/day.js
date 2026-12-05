@@ -9,6 +9,8 @@ import { weeklyFinances } from '../economy.js';
 import { weeklyTransfers } from '../transfers.js';
 import { boardCheck } from '../board.js';
 import { progressCompetitions } from '../cups/index.js';
+import { contractReminder } from '../reminders.js';
+import { bestFormation } from '../engine/lineup.js';
 
 const DAILY_RECOVERY = 7;
 
@@ -50,6 +52,8 @@ function runWeekly(game) {
     weeklyFinances(game);
     weeklyTransfers(game, rng);
     boardCheck(game);
+    contractReminder(game);
+    aiFormations(game);
     game.nextWeekly = addDays(game.nextWeekly, 7);
   }
 }
@@ -62,4 +66,25 @@ export function playOtherMatches(game, date) {
   progressCompetitions(game, date);
   game.lastDay = date;
   game.season.finished = game.season.fixtures.every((fixture) => fixture.result);
+}
+
+// AI coaches pick the formation that suits their squad best — re-checked
+// when the squad changes.
+function aiFormations(game) {
+  for (const club of Object.values(game.clubs)) {
+    if (club.id === game.userClubId || !club.playerIds || !club.tactics) continue;
+    const key = squadKey(club.playerIds);
+    if (club.formationKey === key) continue;
+    club.formationKey = key;
+    const players = club.playerIds.map((id) => game.players[id]);
+    club.tactics.formation = bestFormation(players, club.tactics.formation);
+  }
+}
+
+function squadKey(ids) {
+  let hash = ids.length;
+  for (const id of ids) {
+    for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) % 1000000007;
+  }
+  return hash;
 }

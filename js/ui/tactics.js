@@ -3,15 +3,15 @@ import { h, notifyError } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
 import { FORMATION_IDS, slotCoordinates, fitFactor } from '../engine/formations.js';
-import { repairLineup, autoLineup, isAvailable, slotRating, BENCH_SIZE } from '../engine/lineup.js';
+import { repairLineup, autoLineup, isAvailable, slotRating, BENCH_SIZE, bestFormation } from '../engine/lineup.js';
 import { POSITION_SHORT, overall, ratingBand } from '../players.js';
 import { TRAINING_FOCUS, INTENSITY, trainingSettings } from '../training.js';
 import { stars } from './stars.js';
 import { staffStars } from '../staff.js';
 import { shortName } from './common.js';
-import { renderSquad } from './squad.js';
+import { renderSquad, renderSquadStats, renderContracts } from './squad.js';
 
-const SECTIONS = [['', 'Гравці'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
+const SECTIONS = [['', 'Гравці'], ['stats', 'Статистика'], ['contracts', 'Контракти'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
 
 const SLIDERS = [
   ['mentality', 'Налаштування', ['Глуха оборона', 'Оборона', 'Баланс', 'Атака', 'Ва-банк']],
@@ -23,7 +23,7 @@ const SLIDERS = [
 const save = () => persist().catch(notifyError);
 
 export function renderSquadTab(section = '') {
-  const content = { lineup: renderLineup, tactics: renderTactics, training: renderTraining }[section] || renderSquad;
+  const content = { stats: renderSquadStats, contracts: renderContracts, lineup: renderLineup, tactics: renderTactics, training: renderTraining }[section] || renderSquad;
   return [
     h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
       class: (section || '') === id ? 'chip selected' : 'chip',
@@ -112,6 +112,13 @@ function assign(lineup, target, playerId) {
   lineup.bench = lineup.bench.filter(Boolean);
 }
 
+// The assistant's advice: the formation in which the best players fit.
+function suggestion(game, club, paint) {
+  const best = bestFormation(clubPlayers(game, club.id), club.tactics.formation);
+  if (best === club.tactics.formation) return h('p', { class: 'muted small' }, 'Асистент: ця схема найкраще підходить твоєму складу.');
+  return h('button', { class: 'btn btn-block', onClick: () => changeFormation(game, club, best, paint) }, `Асистент радить ${best} — застосувати`);
+}
+
 function renderTactics() {
   const { game } = getSession();
   const club = userClub(game);
@@ -123,6 +130,7 @@ function renderTactics() {
         class: club.tactics.formation === id ? 'chip selected' : 'chip',
         onClick: () => changeFormation(game, club, id, paint),
       }, id))),
+      suggestion(game, club, paint),
       h('p', { class: 'muted small' }, `Злагодженість: ${Math.round(club.familiarity ?? 70)}%. Нова схема знижує її, тренування й асистент з тактики піднімають.`),
       h('div', { class: 'stat-bar' }, h('span', { style: { '--share': `${Math.round(club.familiarity ?? 70)}%` } })),
     ),

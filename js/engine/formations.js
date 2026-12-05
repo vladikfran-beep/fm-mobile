@@ -25,11 +25,16 @@ const RELATED = {
   ST: ['AM', 'RW', 'LW'],
 };
 
+// Nearly interchangeable roles (a playmaker in central midfield, a winger
+// on the other flank, a full-back on the other side).
+const CLOSE = { CM: ['DM', 'AM'], DM: ['CM'], AM: ['CM'], RW: ['LW'], LW: ['RW'], RB: ['LB'], LB: ['RB'] };
+
 // How well a player of one position plays in a slot of another.
 export function fitFactor(playerPos, slotPos) {
   if (playerPos === slotPos) return 1;
   if (playerPos === 'GK' || slotPos === 'GK') return 0.35;
-  return RELATED[playerPos].includes(slotPos) ? 0.9 : 0.75;
+  if (CLOSE[playerPos]?.includes(slotPos)) return 0.96;
+  return RELATED[playerPos].includes(slotPos) ? 0.88 : 0.72;
 }
 
 // Pitch coordinates (x 0–100 left→right, y 0–100 own goal→opponent goal) for

@@ -101,4 +101,9 @@ export const MIGRATIONS = {
     game.records.world = game.records.world || [];
     return game;
   },
+  // v10: per-competition player stats (stats.split), contract reminder flag.
+  9: (game) => {
+    game.contractReminder = game.contractReminder ?? null;
+    return game;
+  },
 };

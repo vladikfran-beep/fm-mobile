@@ -1,210 +1,167 @@
-// Squad list and player card.
-import { h, emptyState, infoRow, toast, notifyError, confirmButton } from './dom.js';
-import { careerCard, playerAwardsCard } from './history.js';
-import { icon } from './icons.js';
-import { clubBadge } from './theme.js';
-import { stars } from './stars.js';
-import { getSession, clubPlayers } from '../state.js';
+// Squad tab views: players (sort and filter), season statistics, contracts.
+import { h } from './dom.js';
+import { getSession, clubPlayers, userClub } from '../state.js';
 import { navigate } from '../router.js';
-import {
-  POSITIONS, POSITION_GROUPS, POSITION_SHORT, POSITION_NAMES,
-  overall, ageOf, attributeNames, ratingBand, ratingToHalfStars,
-} from '../players.js';
-import { nationFlag, nationName } from '../../data/nations.js';
-import { staffStars } from '../staff.js';
-import { formatMoney, transferWindowOpen } from '../economy.js';
-import { valueOf, loanOut, releasePlayer } from '../transfers.js';
-import { persist } from '../state.js';
+import { POSITIONS, POSITION_GROUPS, POSITION_SHORT, overall, ageOf, ratingBand } from '../players.js';
+import { nationFlag } from '../../data/nations.js';
+import { formatMoney } from '../economy.js';
+import { valueOf } from '../transfers.js';
+
+const SORTS = {
+  position: ['Позиція', null],
+  rating: ['Рейтинг', (p) => overall(p)],
+  potential: ['Потенціал', (p) => p.pot],
+  age: ['Вік (молоді вгорі)', (p, year) => -ageOf(p, year)],
+  form: ['Форма', (p) => p.form || 0],
+  condition: ['Сили', (p) => p.condition ?? 100],
+  value: ['Вартість', (p, year, game) => valueOf(game, p)],
+  wage: ['Зарплата', (p) => p.contract?.wage || 0],
+};
+const FILTERS = {
+  all: ['Усі', () => true],
+  first: ['Перша команда', (p) => !p.youth],
+  youth: ['Академія', (p) => p.youth],
+  injured: ['Травмовані й дискв.', (p) => p.injury || p.susp > 0],
+  listed: ['На продаж', (p) => p.listed],
+  loan: ['Орендовані', (p) => p.loan],
+};
+const view = { sort: 'position', filter: 'all', statsBy: 'rating', statsComp: 'all' };
+
+function select(options, value, onChange, label) {
+  return h('select', { class: 'select', 'aria-label': label, onChange: (event) => onChange(event.target.value) },
+    Object.entries(options).map(([id, [name]]) => h('option', { value: id, selected: id === value }, name)));
+}
 
 export function renderSquad() {
   const { game } = getSession();
   const year = game.season.startYear;
-  const players = clubPlayers(game, game.userClubId);
-  const firstTeam = players.filter((player) => !player.youth);
-  const youth = players.filter((player) => player.youth);
+  const players = clubPlayers(game, game.userClubId).filter(FILTERS[view.filter][1]);
+  const rerender = () => navigate('/squad');
+  const controls = h('div', { class: 'select-row' },
+    select(SORTS, view.sort, (value) => { view.sort = value; rerender(); }, 'Сортування'),
+    select(FILTERS, view.filter, (value) => { view.filter = value; rerender(); }, 'Фільтр'));
+  if (view.sort !== 'position') {
+    const score = SORTS[view.sort][1];
+    const sorted = [...players].sort((a, b) => score(b, year, game) - score(a, year, game));
+    return [squadSummary(game, year), controls, h('section', { class: 'card card-flush' }, sorted.map((p) => playerRow(game, p, year)))];
+  }
   return [
-    squadSummary(firstTeam, year),
-    POSITION_GROUPS.map((group) => playerGroup(
-      group.label,
-      firstTeam.filter((player) => group.positions.includes(player.pos)),
-      year,
-    )),
-    playerGroup('Молодь (академія)', youth, year),
+    squadSummary(game, year), controls,
+    POSITION_GROUPS.map((group) => playerGroup(game, group.label, players.filter((p) => !p.youth && group.positions.includes(p.pos)), year)),
+    playerGroup(game, 'Молодь (академія)', players.filter((p) => p.youth), year),
   ];
 }
 
-function squadSummary(players, year) {
-  const average = Math.round(players.reduce((sum, player) => sum + overall(player), 0) / players.length);
-  const averageAge = players.reduce((sum, player) => sum + ageOf(player, year), 0) / players.length;
+function squadSummary(game, year) {
+  const players = clubPlayers(game, game.userClubId).filter((p) => !p.youth);
+  const average = Math.round(players.reduce((sum, p) => sum + overall(p), 0) / Math.max(1, players.length));
+  const averageAge = players.reduce((sum, p) => sum + ageOf(p, year), 0) / Math.max(1, players.length);
   return h('section', { class: 'card stat-row' },
-    stat(players.length, 'гравців'),
-    stat(average, 'сер. рейтинг'),
-    stat(averageAge.toFixed(1).replace('.', ','), 'сер. вік'),
-  );
+    stat(players.length, 'гравців'), stat(average, 'сер. рейтинг'), stat(averageAge.toFixed(1).replace('.', ','), 'сер. вік'));
 }
 
 function stat(value, label) {
   return h('div', { class: 'stat' }, h('strong', {}, value), h('span', { class: 'muted small' }, label));
 }
 
-function playerGroup(label, players, year) {
-  if (players.length === 0) return null;
-  const sorted = [...players].sort((a, b) => (
-    POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos) || overall(b) - overall(a)
-  ));
-  return h('section', { class: 'card card-flush' },
-    h('h2', { class: 'card-title' }, label),
-    sorted.map((player) => playerRow(player, year)),
-  );
+function playerGroup(game, label, players, year) {
+  if (!players.length) return null;
+  const sorted = [...players].sort((a, b) => POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos) || overall(b) - overall(a));
+  return h('section', { class: 'card card-flush' }, h('h2', { class: 'card-title' }, label), sorted.map((p) => playerRow(game, p, year)));
 }
 
-function playerRow(player, year) {
+function sortDetail(game, player, year) {
+  if (view.sort === 'value') return formatMoney(valueOf(game, player));
+  if (view.sort === 'wage') return player.contract ? `${formatMoney(player.contract.wage)}/тиж` : '';
+  if (view.sort === 'condition') return `⚡ ${Math.round(player.condition ?? 100)}%`;
+  return '';
+}
+
+function playerRow(game, player, year) {
   const rating = overall(player);
+  const detail = sortDetail(game, player, year);
   return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
     h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
     h('span', { class: 'player-main' },
       h('strong', {}, player.name),
-      h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, statusText(player)].filter(Boolean).join(' · ')),
-    ),
-    h('span', { class: `rating ${ratingBand(rating)}` }, rating),
-  );
+      h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, detail, statusText(player)].filter(Boolean).join(' · '))),
+    h('span', { class: `rating ${ratingBand(rating)}` }, rating));
 }
 
 export function statusText(player) {
   if (player.injury) return `🚑 ${player.injury.days} дн.`;
   if (player.susp > 0) return '🟥 дискваліфікація';
   const parts = [];
+  if (player.listed) parts.push('💰 на продаж');
   if ((player.condition ?? 100) < 75) parts.push(`⚡ ${Math.round(player.condition)}%`);
   if ((player.form || 0) >= 3) parts.push('▲ форма');
   if ((player.form || 0) <= -3) parts.push('▼ форма');
   return parts.join(' · ');
 }
 
-export function renderPlayer(playerId) {
+// ---- Statistics ----
+
+const STAT_COMPS = { all: ['Усі турніри'], league: ['Ліга'], cup: ['Кубки'], europe: ['Єврокубки'] };
+const STAT_SORTS = { rating: ['Оцінка'], goals: ['Голи'], assists: ['Асисти'], apps: ['Матчі'], mins: ['Хвилини'] };
+
+function statLine(player) {
+  const s = player.stats || {};
+  const row = view.statsComp === 'all' ? [s.apps || 0, s.mins || 0, s.goals || 0, s.assists || 0, s.ratingSum || 0] : (s.split?.[view.statsComp] || [0, 0, 0, 0, 0]);
+  const [apps, mins, goals, assists, ratingSum] = row;
+  return { apps, mins, goals, assists, rating: apps ? ratingSum / apps : 0 };
+}
+
+export function renderSquadStats() {
   const { game } = getSession();
-  const player = game.players[playerId];
-  if (!player) return emptyState('squad', 'Гравця не знайдено', 'Можливо, він уже не в клубі.');
-  const club = player.clubId ? game.clubs[player.clubId] : null;
-  const names = attributeNames(player);
+  const rerender = () => navigate('/squad/stats');
+  const rows = clubPlayers(game, game.userClubId).map((player) => ({ player, ...statLine(player) })).filter((row) => row.apps > 0)
+    .sort((a, b) => b[view.statsBy] - a[view.statsBy]);
   return [
-    h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
-    playerHero(player, club, game.season.startYear),
-    actionsCard(game, player),
-    h('section', { class: 'card' },
-      h('h2', {}, 'Атрибути'),
-      player.attrs.map((value, index) => attributeBar(names[index], value)),
-    ),
-    h('section', { class: 'card info-list' },
-      infoRow(player.clubId === game.userClubId ? 'Потенціал' : 'Потенціал (оцінка скаута)', stars(potentialEstimate(game, player))),
-      infoRow('Форма', formText(player.form || 0)),
-      infoRow('Сили', `${Math.round(player.condition ?? 100)}%`),
-      infoRow('Мораль', moraleText(player.morale ?? 60)),
-      infoRow('Стан', player.injury ? `Травма, ${player.injury.days} дн.` : player.susp > 0 ? 'Дискваліфікація' : 'Готовий'),
-      infoRow('Статус', player.youth ? 'Академія' : 'Перша команда'),
-    ),
-    seasonStats(player),
-    playerAwardsCard(player),
-    careerCard(game, player),
+    h('div', { class: 'select-row' },
+      select(STAT_COMPS, view.statsComp, (value) => { view.statsComp = value; rerender(); }, 'Турнір'),
+      select(STAT_SORTS, view.statsBy, (value) => { view.statsBy = value; rerender(); }, 'Сортування')),
+    rows.length ? h('section', { class: 'card card-flush' },
+      h('table', { class: 'table' },
+        h('thead', {}, h('tr', {}, h('th', { class: 'col-club' }, 'Гравець'), h('th', { class: 'col-num' }, 'М'),
+          h('th', { class: 'col-num' }, 'Г'), h('th', { class: 'col-num' }, 'А'), h('th', { class: 'col-coef' }, 'Оц.'))),
+        h('tbody', {}, rows.map((row) => h('tr', { onClick: () => navigate(`/player/${row.player.id}`) },
+          h('td', { class: 'col-club' }, h('div', { class: 'club-cell' }, h('span', { class: 'pos-badge' }, POSITION_SHORT[row.player.pos]),
+            h('span', { class: 'name' }, row.player.name))),
+          h('td', {}, row.apps), h('td', {}, row.goals), h('td', {}, row.assists),
+          h('td', { class: 'col-coef' }, row.rating.toFixed(2).replace('.', ','))))))) : h('p', { class: 'muted center' }, 'Ще немає зіграних матчів.'),
   ];
 }
 
-function actionsCard(game, player) {
+// ---- Contracts ----
+
+export function renderContracts() {
+  const { game } = getSession();
+  const club = userClub(game);
   const year = game.season.startYear;
-  const own = player.clubId === game.userClubId;
-  const contract = player.contract
-    ? `${formatMoney(player.contract.wage)}/тиж, до літа ${player.contract.until}`
-    : 'Без контракту';
-  const rows = [
-    infoRow('Вартість', formatMoney(valueOf(game, player))),
-    infoRow('Контракт', contract),
-    player.clause ? infoRow('Відступні', formatMoney(player.clause)) : null,
-    player.loan ? infoRow('Оренда', `з ${game.clubs[player.loan.from]?.name || '—'} до літа ${player.loan.until}`) : null,
+  const players = clubPlayers(game, club.id).filter((p) => p.contract && !p.loan)
+    .sort((a, b) => a.contract.until - b.contract.until || overall(b) - overall(a));
+  const bill = players.reduce((sum, p) => sum + p.contract.wage, 0);
+  const groups = [
+    [`Закінчуються влітку ${year + 1}`, players.filter((p) => p.contract.until <= year + 1), 'warn'],
+    [`Влітку ${year + 2}`, players.filter((p) => p.contract.until === year + 2), ''],
+    ['Пізніше', players.filter((p) => p.contract.until > year + 2), ''],
   ];
-  if (!own) {
-    return h('section', { class: 'card info-list' }, rows,
-      h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate(`/offer/${player.id}`) }, player.clubId ? 'Трансфер' : 'Підписати'));
-  }
-  return h('section', { class: 'card info-list' }, rows,
-    !player.loan && player.contract && player.contract.until <= year + 2
-      ? h('button', { class: 'btn btn-block', onClick: () => navigate(`/renew/${player.id}`) }, 'Продовжити контракт') : null,
-    !player.loan ? h('button', { class: 'btn btn-block', onClick: () => toggleListed(game, player) }, player.listed ? 'Зняти з продажу' : 'Виставити на продаж') : null,
-    !player.loan && transferWindowOpen(game.date) ? confirmButton('Віддати в оренду', 'Точно в оренду?', () => doLoan(game, player), 'btn-block') : null,
-    !player.loan ? confirmButton('Розірвати контракт', 'Точно? Доведеться виплатити компенсацію', () => doRelease(game, player), 'btn-block btn-danger') : null,
-  );
+  return [
+    h('section', { class: 'card info-list' },
+      h('div', { class: 'info-row' }, h('span', {}, 'Зарплати гравців'), h('strong', {}, `${formatMoney(bill)}/тиж`)),
+      h('div', { class: 'info-row' }, h('span', {}, 'Бюджет зарплат'), h('strong', {}, `${formatMoney(club.finance.wageBudget)}/тиж`)),
+      h('p', { class: 'muted small' }, 'Хто не продовжить контракт — піде вільним агентом на початку наступного сезону.')),
+    groups.map(([title, list, tone]) => (list.length ? h('section', { class: 'card card-flush' },
+      h('h2', { class: `card-title ${tone}` }, `${title} · ${list.length}`),
+      list.map((player) => contractRow(player))) : null)),
+  ];
 }
 
-async function afterChange(message, route) {
-  toast(message);
-  try { await persist(); } catch (error) { notifyError(error); }
-  if (route) navigate(route);
-}
-
-function toggleListed(game, player) {
-  player.listed = !player.listed;
-  afterChange(player.listed ? 'Гравця виставлено на продаж' : 'Гравця знято з продажу', `/player/${player.id}`);
-}
-
-function doLoan(game, player) {
-  const result = loanOut(game, player.id);
-  if (result.status === 'loaned') afterChange(`Оренда: ${game.clubs[result.clubId].name}`, '/squad');
-  else toast(result.status === 'closed' ? 'Вікно закрите' : 'Ніхто не хоче брати в оренду');
-}
-
-function doRelease(game, player) {
-  const payout = releasePlayer(game, player.id);
-  afterChange(`Контракт розірвано, компенсація ${formatMoney(payout)}`, '/squad');
-}
-
-function formText(form) {
-  const label = form >= 6 ? 'Чудова' : form >= 2 ? 'Добра' : form > -2 ? 'Звичайна' : form > -6 ? 'Погана' : 'Жахлива';
-  return `${label} (${form > 0 ? '+' : ''}${form})`;
-}
-
-function moraleText(morale) {
-  return morale >= 80 ? 'Відмінна' : morale >= 60 ? 'Добра' : morale >= 40 ? 'Нормальна' : morale >= 20 ? 'Низька' : 'Дуже низька';
-}
-
-function seasonStats(player) {
-  const s = player.stats;
-  if (!s || !s.apps) return null;
-  return h('section', { class: 'card stat-row stat-row-4' },
-    h('div', { class: 'stat' }, h('strong', {}, s.apps), h('span', { class: 'muted small' }, 'матчів')),
-    h('div', { class: 'stat' }, h('strong', {}, s.goals), h('span', { class: 'muted small' }, 'голів')),
-    h('div', { class: 'stat' }, h('strong', {}, s.assists), h('span', { class: 'muted small' }, 'асистів')),
-    h('div', { class: 'stat' }, h('strong', {}, (s.ratingSum / s.apps).toFixed(2).replace('.', ',')), h('span', { class: 'muted small' }, 'сер. оцінка')),
-  );
-}
-
-// Other clubs' potential is only as accurate as the user's scout.
-function potentialEstimate(game, player) {
-  const real = ratingToHalfStars(player.pot);
-  if (player.clubId === game.userClubId) return real;
-  const error = Math.round((10 - staffStars(game, game.userClubId, 'scout')) / 3);
-  const hash = [...player.id].reduce((sum, char) => sum + char.charCodeAt(0) * 7, 0);
-  const noise = error ? (hash % (2 * error + 1)) - error : 0;
-  return Math.min(10, Math.max(1, real + noise));
-}
-
-function playerHero(player, club, year) {
-  const rating = overall(player);
-  return h('section', { class: 'card player-hero' },
-    h('div', { class: `rating-big ${ratingBand(rating)}` },
-      h('strong', {}, rating),
-      h('span', {}, POSITION_SHORT[player.pos]),
-    ),
-    h('div', { class: 'player-hero-text' },
-      h('h1', {}, player.name),
-      h('p', { class: 'muted' }, POSITION_NAMES[player.pos]),
-      h('p', {}, `${nationFlag(player.nat)} ${nationName(player.nat)} · ${ageOf(player, year)} р.`),
-      club ? h('p', { class: 'club-line' }, clubBadge(club, 22), club.name) : h('p', { class: 'muted' }, 'Вільний агент'),
-    ),
-  );
-}
-
-function attributeBar(label, value) {
-  return h('div', { class: `attr-row ${ratingBand(value)}` },
-    h('span', { class: 'attr-label' }, label),
-    h('span', { class: 'attr-track' }, h('span', { class: 'attr-fill', style: { '--value': `${value}%` } })),
-    h('strong', { class: 'attr-value' }, value),
-  );
+function contractRow(player) {
+  return h('div', { class: 'player-row contract-row' },
+    h('button', { class: 'contract-main', onClick: () => navigate(`/player/${player.id}`) },
+      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      h('span', { class: 'player-main' }, h('strong', {}, player.name),
+        h('span', { class: 'muted small' }, `${overall(player)} · ${formatMoney(player.contract.wage)}/тиж · до ${player.contract.until}`))),
+    h('button', { class: 'btn-inline', onClick: () => navigate(`/renew/${player.id}`) }, 'Продовжити'));
 }
