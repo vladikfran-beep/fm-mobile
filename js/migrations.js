@@ -11,6 +11,8 @@ import { initAssociations } from './cups/europe.js';
 import { addMessage } from './inbox.js';
 import { squadAverage, overall } from './players.js';
 import { createRng } from './rng.js';
+import { ground } from './stadium.js';
+import { facilities } from './facilities.js';
 
 export const MIGRATIONS = {
   // v1 (stage 1): only Premier League clubs, no players.
@@ -117,6 +119,13 @@ export const MIGRATIONS = {
   11: (game) => {
     game.press = game.press || null;
     game.midJob = game.midJob ?? null;
+    return game;
+  },
+  // v13: the user's club as a business — ground (capacity, tickets,
+  // expansion), facilities, sponsor; split season income.
+  12: (game) => {
+    const club = game.clubs[game.userClubId];
+    if (club.finance) { ground(game, club); facilities(club); }
     return game;
   },
 };

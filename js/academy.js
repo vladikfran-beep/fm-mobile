@@ -8,6 +8,7 @@ import { overall, ratingToHalfStars, attributeNames } from './players.js';
 import { signNew } from './season/squads.js';
 import { addMessage } from './inbox.js';
 import { createRng } from './rng.js';
+import { facilities } from './facilities.js';
 
 export const INTAKE_DAY = '03-15';
 export const MAX_SIGNINGS = 3;
@@ -22,8 +23,9 @@ export function youthIntakeDay(game) {
   const club = game.clubs[game.userClubId];
   const rng = createRng(`${game.careerId}-intake-${year}`);
   const quality = starEffect(youthQuality(game, club.id));
-  const ctx = { ...squadContext(game, club, year), level: club.level - 3 + Math.round(quality * 4), compact: false };
-  const count = 4 + Math.round(Math.max(0, quality) * 3);
+  const extra = facilities(club).academy - facilities(club).base;
+  const ctx = { ...squadContext(game, club, year), level: club.level - 3 + Math.round(quality * 4 + extra * 1.5), compact: false };
+  const count = 4 + Math.round(Math.max(0, quality) * 3) + (extra > 0 ? 1 : 0);
   const pool = [];
   while (pool.length < count) pool.push(...generateYouth(rng, ctx));
   const candidates = pool.slice(0, count).map((data, key) => ({ ...data, key, report: scoutReport(rng, data, quality, club) }));

@@ -550,3 +550,4 @@ p { margin: 0 0 8px; }
 .nowrap { white-space: nowrap; }
 .answer-btn { display: grid; gap: 2px; text-align: left; justify-items: start; justify-content: stretch; padding: 10px 14px; height: auto; min-height: 56px; }
 .answer-btn .muted { font-weight: 400; }
+.facility { padding: 8px 0; border-top: 1px solid var(--line); }

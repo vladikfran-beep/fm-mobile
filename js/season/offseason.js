@@ -7,7 +7,8 @@ import { standings, emptySeason, createLeagueFixtures } from './season.js';
 import { seasonReview, leagueMoves } from './review.js';
 import { closeCoefficients, backgroundStandings } from '../cups/europe.js';
 import { setupSeasonCompetitions } from '../cups/index.js';
-import { clubRevenue, niceAmount, WAGE_BUDGET_SHARE } from '../economy.js';
+import { clubRevenue, niceAmount, formatMoney, WAGE_BUDGET_SHARE } from '../economy.js';
+import { sponsorBonus, activeSponsor } from '../facilities.js';
 import { addFreeAgents } from './init.js';
 import { addMessage } from '../inbox.js';
 import { recordSeason } from './records.js';
@@ -61,7 +62,10 @@ function updateClubs(game, merit, relegated) {
     if (!finance) continue;
     finance.balance += (merit.get(club.id) || 0) * finance.revenue;
     const revenue = clubRevenue(club);
+    const oldRevenue = finance.revenue;
     finance.revenue = relegated.has(club.id) ? Math.max(revenue, finance.revenue * 0.6) : revenue;
+    // Ticket prices follow the club's standing (more after promotion, less after relegation).
+    if (club.ground) club.ground.basePrice = Math.max(5, Math.round(club.ground.basePrice * Math.min(1.25, Math.max(0.8, finance.revenue / oldRevenue))));
     finance.wageBudget = niceAmount((finance.revenue * WAGE_BUDGET_SHARE) / 52);
     finance.transferBudget = niceAmount(Math.max(0, Math.min(finance.balance * 0.5 + finance.revenue * 0.1, finance.revenue * 0.6)));
     finance.season = { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0 };
@@ -103,6 +107,7 @@ export function startNewSeason(game) {
   const next = game.season.startYear + 1;
   const rng = createRng(`${game.careerId}-offseason-${next}`);
   recordSeason(game);
+  const bonus = sponsorBonus(game, game.clubs[game.userClubId], review);
   const moves = leagueMoves(game);
   const merit = meritShares(game);
   game.lastSeason = buildLastSeason(game, rng);
@@ -116,6 +121,10 @@ export function startNewSeason(game) {
   setupSeasonCompetitions(game);
   resetCareerFlags(game);
   newSeasonMessage(game, moves, next);
+  if (bonus) addMessage(game, { type: 'news', title: 'Бонус від спонсора', text: `Спонсор виплатив ${formatMoney(bonus)} за виконання цілей сезону.` });
+  if (!activeSponsor(game, game.clubs[game.userClubId])) {
+    addMessage(game, { type: 'news', title: 'Спонсорські пропозиції', text: 'Контракт зі спонсором завершився. Обери нового в «Фінансах».', data: { route: '/finance' } });
+  }
   return true;
 }
 

@@ -14,6 +14,7 @@ import { youthIntakeDay } from '../academy.js';
 import { playerTalks, checkPromises } from '../talks.js';
 import { settlePress } from '../press.js';
 import { midSeasonOffer } from '../jobs.js';
+import { userFinances } from '../facilities.js';
 import { bestFormation } from '../engine/lineup.js';
 
 const DAILY_RECOVERY = 7;
@@ -54,6 +55,7 @@ function runWeekly(game) {
     const rng = createRng(`${game.careerId}-week-${game.nextWeekly}`);
     weeklyUpdate(game, rng);
     weeklyFinances(game);
+    userFinances(game);
     weeklyTransfers(game, rng);
     boardCheck(game);
     contractReminder(game);

@@ -4,6 +4,7 @@
 import { overall, POSITION_SHORT } from './players.js';
 import { fitFactor } from './engine/formations.js';
 import { starEffect, trainingQuality, youthQuality } from './staff.js';
+import { facilityBoost } from './facilities.js';
 
 export const COACH_FOR = { GK: 'gk', CB: 'defense', RB: 'defense', LB: 'defense', DM: 'defense', CM: 'attack', AM: 'attack', RW: 'attack', LW: 'attack', ST: 'attack' };
 const WEEKS_PER_SEASON = 40;
@@ -19,8 +20,8 @@ export function growthFactors(game, club, player, year) {
     age,
     gap,
     base: gap * rate,
-    coach: 1 + starEffect(trainingQuality(game, club.id, COACH_FOR[player.pos])) * 0.35,
-    academy: age <= 21 ? 1 + starEffect(youthQuality(game, club.id)) * 0.3 : 1,
+    coach: (1 + starEffect(trainingQuality(game, club.id, COACH_FOR[player.pos])) * 0.35) * facilityBoost(club, 'training'),
+    academy: age <= 21 ? (1 + starEffect(youthQuality(game, club.id)) * 0.3) * facilityBoost(club, 'academy') : 1,
     minutes: minutesFactor(club, player, age),
     plan: player.focus != null ? 1.1 : 1,
     decline: age >= 30 ? -(age - 29) * 0.03 : 0,

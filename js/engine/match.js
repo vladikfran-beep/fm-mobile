@@ -8,6 +8,7 @@ import { sideUnits, conditionAt } from './strength.js';
 import { finishMatch } from './finish.js';
 import { tacticsQuality, staffStars, starEffect } from '../staff.js';
 import { intensityOf } from '../training.js';
+import { crowdBoost, expectedFill } from '../stadium.js';
 
 const MAX_SUBS = 5;
 const SHOT_WEIGHT = { GK: 0, CB: 0.75, RB: 0.6, LB: 0.6, DM: 0.65, CM: 1.5, AM: 2.6, RW: 2.6, LW: 2.6, ST: 2.6 };
@@ -24,6 +25,10 @@ export function createMatch(game, fixture, seed) {
   };
   state.home = createSide(game, fixture.home, true, fixture.comp);
   state.away = createSide(game, fixture.away, false, fixture.comp);
+  // The user's fans: a full stadium helps, an empty one does not.
+  if (fixture.home === game.userClubId && !fixture.neutral && game.clubs[fixture.home].finance) {
+    state.home.crowd = crowdBoost(expectedFill(game, game.clubs[fixture.home], game.clubs[fixture.away]));
+  }
   refreshUnits(state, game);
   return state;
 }
@@ -125,7 +130,7 @@ function possessionShare(home, away) {
 function attack(state, game, att, def, possession) {
   const tempo = 1 + ((att.tactics.tempo + def.tactics.tempo) / 2 - 3) * 0.06;
   const ratio = clamp(att.units.attack / Math.max(20, def.units.defence), 0.65, 1.5);
-  const venue = state.fixture.neutral ? 1 : att.isHome ? 1.07 : 0.95;
+  const venue = state.fixture.neutral ? 1 : att.isHome ? 1.07 + (att.crowd || 0) : 0.95;
   const chance = 0.132 * Math.pow(possession / 0.5, 0.6) * Math.pow(ratio, 1.2) * tempo * venue;
   if (state.rng.chance(chance)) shoot(state, game, att, def, ratio);
 }

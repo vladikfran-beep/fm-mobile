@@ -110,9 +110,10 @@ export function setClause(player, club, rng, year) {
   else player.clause = null;
 }
 
+// AI clubs: flat revenue. The user's club is handled in facilities.js.
 export function weeklyFinances(game) {
   for (const club of Object.values(game.clubs)) {
-    if (!club.finance) continue;
+    if (!club.finance || club.id === game.userClubId) continue;
     const income = club.finance.revenue / 52;
     const wages = wageBill(game, club);
     club.finance.balance += income - wages;

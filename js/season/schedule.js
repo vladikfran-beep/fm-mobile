@@ -42,19 +42,35 @@ export function roundRobin(clubIds, cycles, rng) {
   const base = [];
   for (let round = 0; round < n - 1; round += 1) {
     const pairs = [];
-    for (let i = 0; i < n / 2; i += 1) {
-      const a = teams[i];
-      const b = teams[n - 1 - i];
-      pairs.push((round + i) % 2 === 0 ? [a, b] : [b, a]);
-    }
+    for (let i = 0; i < n / 2; i += 1) pairs.push([teams[i], teams[n - 1 - i]]);
     base.push(pairs);
     teams.splice(1, 0, teams.pop());
   }
+  balanceVenues(base);
   const rounds = [];
   for (let cycle = 0; cycle < cycles; cycle += 1) {
     rounds.push(...base.map((pairs) => (cycle % 2 === 0 ? pairs : pairs.map(([a, b]) => [b, a]))));
   }
   return rounds;
+}
+
+// Home or away for each pair, round by round: the team that has been at
+// home more often (or was at home last time) travels.
+function balanceVenues(rounds) {
+  const balance = new Map();
+  const last = new Map();
+  const lean = (team) => (balance.get(team) || 0) * 2 + (last.get(team) || 0);
+  for (const pairs of rounds) {
+    pairs.forEach((pair, index) => {
+      const [a, b] = pair;
+      if (lean(a) > lean(b)) pairs[index] = [b, a];
+      const [home, away] = pairs[index];
+      balance.set(home, (balance.get(home) || 0) + 1);
+      balance.set(away, (balance.get(away) || 0) - 1);
+      last.set(home, 1);
+      last.set(away, -1);
+    });
+  }
 }
 
 // Dates for `count` rounds: weekends first, extra rounds on Tuesdays.
