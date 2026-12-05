@@ -5,17 +5,23 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v1:
+// Game schema v2:
 // {
 //   careerId: string, createdAt: number,
-//   manager: { name },
+//   mode: 'free' | 'scratch',
+//   manager: { name, archetype, stars: { tactics, training, motivation, youth, negotiation }, reputation },
 //   season: { startYear },
-//   userClubId: string,
-//   leagues: { [leagueId]: { id, name, country, tier, clubIds: string[] } },
-//   clubs: { [clubId]: { id, name, short, colors: [bg, text], stadium, leagueId } }
+//   userClubId: string,                       // e.g. "ENG_ARS"
+//   leagues: { [leagueId]: { id, country, name, tier, clubIds } },
+//   clubs: { [clubId]: { id, short, name, colors: [bg, text], stadium, level, leagueId, country, playerIds } },
+//   players: { [playerId]: { id, name, nat, pos, born, attrs: [6], pot, con, inj, youth, clubId } },
+//   nextPlayerId: number
 // }
+// Stars are half-stars 1..10. Migrations live in migrations.js.
 
-export const SCHEMA_VERSION = 1;
+import { MIGRATIONS } from './migrations.js';
+
+export const SCHEMA_VERSION = 2;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';
@@ -25,9 +31,6 @@ const META = 'slotMeta';
 const GAMES = 'slotGames';
 const SETTINGS = 'settings';
 const LAST_SLOT_KEY = 'lastSlot';
-
-// Key: version to migrate FROM. Value: (game) => game of the next version.
-const MIGRATIONS = {};
 
 let dbPromise = null;
 

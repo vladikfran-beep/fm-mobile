@@ -60,6 +60,10 @@ export function confirmButton(label, confirmLabel, action, extraClass = '') {
   return button;
 }
 
+export function infoRow(label, value) {
+  return h('div', { class: 'info-row' }, h('span', { class: 'muted' }, label), h('strong', {}, value));
+}
+
 export function emptyState(iconName, title, text) {
   return h('section', { class: 'card empty' },
     h('div', { class: 'empty-icon' }, icon(iconName, 40)),

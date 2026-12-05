@@ -1,6 +1,7 @@
 // In-memory session: which slot is open and its game object.
-import { league as eng1, clubs as eng1Clubs } from '../data/leagues/eng1.js';
 import { saveSlot, loadSlot, getLastSlot } from './save.js';
+import { buildWorld } from './world/build.js';
+import { MODES } from './manager.js';
 
 const START_YEAR = 2025;
 
@@ -18,22 +19,32 @@ export function clearSession() {
   session = null;
 }
 
-export function startingClubs() {
-  return eng1Clubs;
+// setup: { managerName, mode, archetype, stars, clubId }
+export function createGame(setup) {
+  const careerId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const world = buildWorld(careerId, START_YEAR);
+  return {
+    careerId,
+    createdAt: Date.now(),
+    mode: setup.mode,
+    manager: {
+      name: setup.managerName,
+      archetype: setup.archetype,
+      stars: { ...setup.stars },
+      reputation: MODES[setup.mode].reputation,
+    },
+    season: { startYear: START_YEAR },
+    userClubId: setup.clubId,
+    ...world,
+  };
 }
 
-export function createGame(managerName, clubId) {
-  const clubs = {};
-  for (const club of eng1Clubs) clubs[club.id] = { ...club, leagueId: eng1.id };
-  return {
-    careerId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    createdAt: Date.now(),
-    manager: { name: managerName },
-    season: { startYear: START_YEAR },
-    userClubId: clubId,
-    leagues: { [eng1.id]: { ...eng1, clubIds: eng1Clubs.map((club) => club.id) } },
-    clubs,
-  };
+export function userClub(game) {
+  return game.clubs[game.userClubId];
+}
+
+export function clubPlayers(game, clubId) {
+  return game.clubs[clubId].playerIds.map((id) => game.players[id]);
 }
 
 export async function persist() {

@@ -4,7 +4,8 @@ import { requestPersistentStorage } from './save.js';
 import { renderMenu } from './ui/menu.js';
 import { renderNewCareer } from './ui/newCareer.js';
 import { renderShell } from './ui/shell.js';
-import { renderClub, renderSquad, renderMatch, renderCalendar, renderTable } from './ui/screens.js';
+import { renderClub, renderMatch, renderCalendar, renderTable } from './ui/screens.js';
+import { renderSquad, renderPlayer } from './ui/squad.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -27,6 +28,7 @@ route('/new', renderNewCareer);
 for (const [tab, render] of Object.entries(GAME_SCREENS)) {
   route(`/${tab}`, () => gameScreen(tab, render));
 }
+route('/player', (playerId) => gameScreen('squad', () => renderPlayer(playerId)));
 
 window.__appStarted = true;
 requestPersistentStorage();

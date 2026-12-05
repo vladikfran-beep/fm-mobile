@@ -1,0 +1,138 @@
+// Nationalities: Ukrainian name, flag code and name pools for generated
+// players. Surnames follow national frequency lists (Wikipedia, "Lists of
+// most common surnames in European countries"); first names are the ones
+// common for men born ~1993–2010, i.e. today's footballers, not today's babies.
+const nation = (name, iso, first = '', last = '') => ({
+  name,
+  iso,
+  first: first ? first.split('|') : [],
+  last: last ? last.split('|') : [],
+});
+
+export const NATIONS = {
+  ENG: nation('Англія', 'gb-eng',
+    'Jack|Harry|James|Tom|Josh|Callum|Kyle|Jordan|Reece|Jamal|Kai|Marcus|Tyrese|Luke|Ben|Sam|Dan|Charlie|Joe|George|Alfie|Ollie|Lewis|Connor|Harvey|Jake|Ryan|Ethan|Liam|Aaron|Jayden|Kieran|Rhys|Tyler|Dominic|Morgan|Ellis|Cole|Max|Archie',
+    'Smith|Jones|Williams|Taylor|Brown|Davies|Evans|Wilson|Johnson|Robinson|Wright|Thompson|Walker|White|Hughes|Edwards|Green|Hall|Wood|Harris|Lewis|Clarke|Jackson|Turner|Hill|Cooper|Ward|Morris|King|Baker|Harrison|Allen|Scott|Phillips|Watson|Parker|Bennett|Young|Mitchell|Bailey|Cole|Adams|Moore|Barnes|Palmer|Holmes|Grant|Lloyd|Simpson|Foster'),
+  SCO: nation('Шотландія', 'gb-sct',
+    'Callum|Ryan|Lewis|Scott|Kyle|Jamie|Craig|Ross|Liam|Andrew|Greg|Kieran|Stuart|Fraser|Euan|Cameron|Connor|Aaron|Sean|Darren|Ewan|Grant|Blair|Robbie|Calum|Lennon|Rory|Finlay|Jack|Nathan',
+    'Smith|Brown|Wilson|Thomson|Robertson|Campbell|Stewart|Anderson|MacDonald|Scott|Reid|Murray|Taylor|Clark|Mitchell|Ross|Walker|Paterson|Young|Watson|Morrison|Miller|Fraser|Davidson|Gray|McDonald|Henderson|Johnston|Hamilton|Graham|Kerr|McKenna|McGregor|Ferguson|Christie|Cameron'),
+  WAL: nation('Уельс', 'gb-wls',
+    'Rhys|Dylan|Owen|Gareth|Aaron|Joe|Ethan|Daniel|Harry|Connor|Brennan|Ben|Kieffer|Tom|Ryan|Jordan|Neco|Wes|Rubin|Ioan|Morgan|Gethin|Iwan|Lewis|Cian',
+    'Jones|Williams|Davies|Evans|Thomas|Roberts|Hughes|Lewis|Morgan|Griffiths|Edwards|Price|Rees|Lloyd|Owen|James|Powell|Phillips|Jenkins|Pritchard|Ellis|Harries|Vaughan|Bowen|Howells'),
+  IRL: nation('Ірландія', 'ie',
+    'Seán|Conor|Ciarán|Darragh|Cian|Evan|Jamie|Adam|Callum|Dara|Shane|Aidan|Kevin|Mark|Niall|Ronan|Jason|Alan|Josh|Andrew|Matt|Liam|Killian|Eoin|Rory|Caoimhín',
+    "Murphy|Kelly|O'Sullivan|Walsh|Smith|O'Brien|Byrne|Ryan|O'Connor|O'Neill|O'Reilly|Doyle|McCarthy|Gallagher|Doherty|Kennedy|Lynch|Murray|Quinn|Moore|McGrath|Brennan|Collins|Keane|Duffy|Egan|Hendrick|Coleman"),
+  ESP: nation('Іспанія', 'es',
+    'Pablo|Álvaro|Javier|Sergio|Daniel|Alejandro|David|Adrián|Carlos|Marcos|Iván|Rubén|Raúl|Jorge|Diego|Hugo|Mario|Víctor|Óscar|Iker|Unai|Aitor|Jon|Mikel|Borja|Iñigo|Álex|Miguel|Rodrigo|Fran|Nico|Dani|Pedro|Joan|Pau|Gerard|Marc|Roberto|Juanma|Antonio',
+    'García|Fernández|González|Rodríguez|López|Martínez|Sánchez|Pérez|Martín|Gómez|Ruiz|Hernández|Jiménez|Díaz|Álvarez|Moreno|Muñoz|Alonso|Gutiérrez|Romero|Navarro|Torres|Domínguez|Vázquez|Ramos|Gil|Serrano|Blanco|Molina|Castro|Ortega|Delgado|Rubio|Marín|Sanz|Iglesias|Medina|Garrido|Cortés|Castillo|Santos|Lozano|Guerrero|Cano|Prieto|Méndez|Cruz|Herrera|Peña|Flores'),
+  ITA: nation('Італія', 'it',
+    'Lorenzo|Alessandro|Andrea|Matteo|Francesco|Federico|Davide|Riccardo|Simone|Giuseppe|Marco|Luca|Stefano|Nicolò|Gianluca|Mattia|Tommaso|Filippo|Pietro|Giovanni|Antonio|Daniele|Gabriele|Leonardo|Michele|Samuele|Emanuele|Raffaele|Fabio|Christian|Manuel|Edoardo|Alberto|Roberto|Cristian|Salvatore|Vincenzo|Giacomo|Domenico|Claudio',
+    "Rossi|Russo|Ferrari|Esposito|Bianchi|Romano|Colombo|Bruno|Ricci|Greco|Marino|Gallo|De Luca|Conti|Costa|Mancini|Giordano|Rizzo|Lombardi|Barbieri|Moretti|Fontana|Santoro|Caruso|Mariani|Ferri|Rinaldi|Galli|Martini|Leone|Longo|Gentile|Martinelli|Vitale|Lombardo|Serra|Coppola|De Santis|D'Angelo|Marchetti|Parisi|Villa|Conte|Ferraro|Ferrara|Fabbri|Bianco|Marini|Grasso|Valentini"),
+  GER: nation('Німеччина', 'de',
+    'Lukas|Leon|Jonas|Felix|Maximilian|Paul|Luca|Tim|Niklas|Jan|Julian|Kevin|Florian|Tobias|Marvin|Dennis|Philipp|Moritz|Jannik|Nico|Fabian|Marcel|Lennart|David|Benedikt|Robin|Yannick|Sebastian|Christian|Kai|Joshua|Malik|Can|Leroy|Jamal|Finn|Noah|Elias|Ben|Luis',
+    'Müller|Schmidt|Schneider|Fischer|Meyer|Weber|Wagner|Schulz|Becker|Hoffmann|Schäfer|Koch|Bauer|Richter|Klein|Wolf|Schröder|Neumann|Schwarz|Zimmermann|Braun|Krüger|Hofmann|Hartmann|Lange|Schmitt|Werner|Schmitz|Krause|Meier|Lehmann|Schmid|Schulze|Maier|Köhler|Herrmann|König|Walter|Mayer|Huber|Kaiser|Fuchs|Peters|Lang|Scholz|Möller|Weiß|Jung|Hahn|Vogel'),
+  AUT: nation('Австрія', 'at',
+    'Lukas|David|Florian|Stefan|Michael|Marcel|Christoph|Philipp|Daniel|Patrick|Alexander|Konrad|Nicolas|Maximilian|Kevin|Andreas|Matthias|Romano|Dominik|Julian|Marco|Raphael|Thomas|Leopold',
+    'Gruber|Huber|Bauer|Wagner|Müller|Pichler|Steiner|Moser|Mayer|Hofer|Leitner|Berger|Fuchs|Eder|Fischer|Schmid|Winkler|Weber|Schwarz|Maier|Reiter|Brunner|Lang|Baumgartner|Auer|Binder|Lechner|Wolf|Wallner|Aigner'),
+  SUI: nation('Швейцарія', 'ch',
+    'Noah|Luca|Nico|Fabian|Silvan|Michel|Remo|Cedric|Kevin|Dominik|Ricardo|Manuel|Denis|Fabio|Joël|Ruben|Simon|Gregor|Jonas|Dan|Andi|Dario|Yann|Mattia|Elia|Loris',
+    'Müller|Meier|Schmid|Keller|Weber|Huber|Meyer|Schneider|Steiner|Fischer|Brunner|Baumann|Gerber|Frei|Moser|Widmer|Zimmermann|Wyss|Graf|Roth|Suter|Kälin|Zürcher|Bühler|Bachmann|Rochat|Favre|Bonvin|Morand|Chappuis'),
+  FRA: nation('Франція', 'fr',
+    'Lucas|Hugo|Théo|Maxime|Thomas|Nathan|Enzo|Mathis|Antoine|Alexandre|Clément|Bastien|Florian|Romain|Quentin|Yanis|Rayan|Moussa|Ibrahima|Mamadou|Ousmane|Amine|Bilal|Adrien|Jordan|Kevin|Benjamin|Valentin|Malo|Warren|Tanguy|Jules|Arthur|Loïc|Wilfried|Kenny|Dylan|Axel|Mathys|Désiré',
+    'Martin|Bernard|Dubois|Thomas|Robert|Richard|Petit|Durand|Leroy|Moreau|Simon|Laurent|Lefebvre|Michel|Garcia|David|Bertrand|Roux|Vincent|Fournier|Girard|Bonnet|Dupont|Lambert|Fontaine|Rousseau|Mercier|Blanc|Guérin|Faure|Chevalier|Diallo|Traoré|Camara|Koné|Cissé|Konaté|Sylla|Doucouré|Kamara|Mendy|Gomis|Sissoko'),
+  POR: nation('Португалія', 'pt',
+    'João|Diogo|Rúben|Tiago|Gonçalo|Rafael|Bruno|Pedro|André|Nuno|Ricardo|Rodrigo|Miguel|Francisco|Fábio|Hugo|Bernardo|Renato|Nélson|Martim|Tomás|Afonso|Duarte|Henrique|Leonardo|Samuel|Gustavo|Luís|Daniel|Vasco|Simão|Carlos|Paulo|Hélder',
+    'Silva|Santos|Ferreira|Pereira|Oliveira|Costa|Rodrigues|Martins|Jesus|Sousa|Fernandes|Gonçalves|Gomes|Lopes|Marques|Alves|Almeida|Ribeiro|Pinto|Carvalho|Teixeira|Moreira|Correia|Mendes|Nunes|Soares|Vieira|Monteiro|Cardoso|Rocha|Raposo|Neves|Coelho|Cruz|Cunha|Pires|Ramos|Reis|Simões|Antunes'),
+  BRA: nation('Бразилія', 'br',
+    'Lucas|Gabriel|Matheus|Pedro|João|Rafael|Vitor|Guilherme|Felipe|Bruno|Gustavo|Thiago|Diego|Rodrigo|Leonardo|André|Caio|Igor|Wesley|Kaio|Vinícius|Murilo|Douglas|Danilo|Renan|Éder|Luan|Marcos|Fabrício|Everton|Willian|Fernando|Gerson|Alisson|Jefferson|Lucca|Yuri|Paulo',
+    'Silva|Santos|Oliveira|Souza|Rodrigues|Ferreira|Alves|Pereira|Lima|Gomes|Costa|Ribeiro|Martins|Carvalho|Almeida|Lopes|Soares|Fernandes|Vieira|Barbosa|Rocha|Dias|Nascimento|Andrade|Moreira|Nunes|Marques|Machado|Mendes|Freitas|Cardoso|Ramos|Gonçalves|Santana|Teixeira|Araújo|Moura|Batista|Campos|Correia'),
+  ARG: nation('Аргентина', 'ar',
+    'Lautaro|Nicolás|Matías|Facundo|Agustín|Franco|Gonzalo|Lucas|Juan|Santiago|Tomás|Julián|Emiliano|Leandro|Ezequiel|Alexis|Germán|Rodrigo|Nahuel|Valentín|Thiago|Marcos|Cristian|Maximiliano|Lisandro|Enzo|Alejandro|Gastón|Federico|Ramiro|Joaquín|Exequiel|Leonardo|Mauro|Ángel',
+    'González|Rodríguez|Gómez|Fernández|López|Díaz|Martínez|Pérez|García|Sánchez|Romero|Sosa|Álvarez|Torres|Ruiz|Ramírez|Flores|Acosta|Benítez|Medina|Herrera|Aguirre|Pereyra|Gutiérrez|Giménez|Molina|Silva|Castro|Rojas|Ortiz|Núñez|Luna|Juárez|Cabrera|Ríos|Ferreyra|Godoy|Morales|Domínguez|Moreno'),
+  URU: nation('Уругвай', 'uy',
+    'Federico|Rodrigo|Nicolás|Facundo|Matías|Agustín|Manuel|Darwin|Ronald|José|Maximiliano|Sebastián|Diego|Luis|Brian|Mathías|Santiago|Giorgian|Gastón|Martín|Bruno|Lucas|Joaquín|Fabricio',
+    'Rodríguez|González|Martínez|Fernández|Pérez|López|García|Silva|Sosa|Díaz|Pereira|Suárez|Cabrera|Núñez|Méndez|Acosta|Olivera|Castro|Hernández|Álvarez|Gómez|Ramos|Viera|De León|Ramírez|Cáceres|Giménez|Pintos|Torres'),
+  COL: nation('Колумбія', 'co',
+    'Juan|Luis|Carlos|Jhon|Andrés|Daniel|Jefferson|Davinson|Yerry|Duván|Santiago|Kevin|Rafael|Jorge|Sebastián|Cristian|Wílmar|Steven|Yáser|Déiver|Johan|Camilo|Felipe|Brayan|Jhojan|Richard|Óscar|Miguel',
+    'Rodríguez|Gómez|González|Martínez|García|López|Hernández|Sánchez|Ramírez|Pérez|Díaz|Muñoz|Rojas|Moreno|Jiménez|Vargas|Castro|Ortiz|Herrera|Mosquera|Valencia|Cuesta|Palacios|Arias|Zapata|Murillo|Borja|Asprilla|Córdoba|Mina|Lerma|Quintero|Uribe|Carrascal'),
+  NED: nation('Нідерланди', 'nl',
+    'Daan|Sem|Lucas|Milan|Levi|Luuk|Bram|Thijs|Jesse|Stijn|Ruben|Kevin|Tim|Bart|Jordy|Joey|Wout|Teun|Jens|Mats|Jurriën|Quinten|Ryan|Justin|Calvin|Xavi|Micky|Jorrel|Mitchell|Owen|Sven|Koen|Lars|Ian|Noa',
+    'De Jong|Jansen|De Vries|Van den Berg|Van Dijk|Bakker|Janssen|Visser|Smit|Meijer|De Boer|Mulder|De Groot|Bos|Vos|Peters|Hendriks|Van Leeuwen|Dekker|Brouwer|De Wit|Dijkstra|Smits|De Graaf|Van der Meer|Van der Linden|Kok|Jacobs|De Haan|Vermeulen|Van den Heuvel|Van der Veen|Van den Broek|De Bruijn|Schouten|Willems|Van Beek|Koster|Prins|Timmermans'),
+  BEL: nation('Бельгія', 'be',
+    'Lucas|Arthur|Noah|Louis|Jules|Thomas|Maxime|Simon|Kevin|Thibaut|Dries|Yannick|Leandro|Arne|Wout|Jarne|Siebe|Senne|Mathias|Jelle|Toby|Hans|Brecht|Lennert|Matisse|Hugo|Victor|Romeo|Amadou|Charles|Olivier|Zeno|Maarten',
+    'Peeters|Janssens|Maes|Jacobs|Mertens|Willems|Claes|Goossens|Wouters|De Smet|Dubois|Lambert|Dupont|Martens|De Clercq|Vermeulen|Hermans|Van Damme|Leclercq|Claeys|Pauwels|Michiels|Dumont|Desmet|Van de Velde|Lemaire|Laurent|Simon|Smets|Aerts|Verstraeten|Vandenbroucke|De Meyer|Hendrickx|Coppens'),
+  TUR: nation('Туреччина', 'tr',
+    'Mehmet|Mustafa|Ahmet|Ali|Hüseyin|Hasan|Emre|Burak|Can|Cenk|Ozan|Kerem|Arda|Barış|Yusuf|Okay|Ferdi|Kaan|Berkan|Abdülkadir|İrfan|Ömer|Uğurcan|Altay|Zeki|Salih|Orkun|Enes|Semih|Halil|Furkan|Onur|Eren|Doğukan|Taylan|Batuhan|Efe|Kenan|Bertuğ|Umut',
+    'Yılmaz|Kaya|Demir|Şahin|Çelik|Yıldız|Yıldırım|Öztürk|Aydın|Özdemir|Arslan|Doğan|Kılıç|Aslan|Çetin|Kara|Koç|Kurt|Özkan|Şimşek|Polat|Özcan|Korkmaz|Çakır|Erdoğan|Akın|Ünal|Tekin|Akbaş|Güler|Bulut|Taş|Uçar|Avcı|Bayram|Kalkan|Gürbüz'),
+  UKR: nation('Україна', 'ua',
+    'Oleksandr|Andriy|Dmytro|Serhiy|Mykola|Vladyslav|Artem|Denys|Maksym|Bohdan|Yevhen|Vitaliy|Ihor|Oleh|Volodymyr|Yuriy|Ruslan|Taras|Nazar|Roman|Viktor|Mykhailo|Kyrylo|Danylo|Illia|Valeriy|Anatoliy|Pavlo|Yaroslav|Oleksiy|Vadym|Heorhiy|Matviy|Ivan|Petro',
+    'Melnyk|Shevchenko|Boyko|Kovalenko|Bondarenko|Tkachenko|Kovalchuk|Kravchenko|Yakovenko|Shevchuk|Koval|Polishchuk|Bondar|Tkachuk|Moroz|Marchenko|Lysenko|Rudenko|Savchenko|Petrenko|Klymenko|Pavlenko|Savchuk|Kuzmenko|Ponomarenko|Vasylenko|Levchenko|Kharchenko|Karpenko|Hrytsenko|Oliynyk|Kozak|Romanenko|Marchuk|Ivanchuk|Prykhodko|Lytvynenko|Sydorenko|Danylyuk|Zinchenko'),
+  POL: nation('Польща', 'pl',
+    'Jakub|Kamil|Piotr|Bartosz|Mateusz|Krzysztof|Łukasz|Michał|Tomasz|Paweł|Karol|Przemysław|Sebastian|Adam|Maciej|Patryk|Damian|Arkadiusz|Szymon|Filip|Kacper|Wojciech|Dawid|Marcin|Jan|Bartłomiej|Oskar|Igor|Robert',
+    'Nowak|Kowalski|Wiśniewski|Wójcik|Kowalczyk|Kamiński|Lewandowski|Zieliński|Szymański|Woźniak|Dąbrowski|Kozłowski|Jankowski|Mazur|Kwiatkowski|Wojciechowski|Krawczyk|Kaczmarek|Piotrowski|Grabowski|Nowicki|Majewski|Olszewski|Stępień|Jaworski|Malinowski|Pawlak|Witkowski|Walczak|Sikora'),
+  CRO: nation('Хорватія', 'hr',
+    'Luka|Ivan|Marko|Josip|Mateo|Mario|Ante|Domagoj|Nikola|Dejan|Andrej|Lovro|Martin|Bruno|Petar|Duje|Borna|Kristijan|Toni|Dario|Igor|Tin|Marin|Filip|Mislav|Šime|Roko|Matija|Antonio',
+    'Horvat|Kovačević|Babić|Marić|Jurić|Novak|Kovačić|Knežević|Vuković|Marković|Petrović|Matić|Tomić|Pavlović|Kovač|Božić|Blažević|Grgić|Pavić|Radić|Perić|Šimić|Bašić|Lučić|Vidović|Jurišić|Galić|Bilić|Barišić|Mandić|Šarić|Bošnjak'),
+  SRB: nation('Сербія', 'rs',
+    'Nikola|Stefan|Marko|Luka|Aleksandar|Nemanja|Dušan|Miloš|Lazar|Filip|Strahinja|Uroš|Vanja|Sergej|Dragan|Darko|Srđan|Andrija|Ognjen|Veljko|Mihajlo|Bogdan|Petar|Jovan|Đorđe|Vladimir|Milan|Ivan|Saša|Predrag',
+    'Jovanović|Petrović|Nikolić|Marković|Đorđević|Stojanović|Ilić|Stanković|Pavlović|Milošević|Popović|Đukić|Kostić|Lazić|Mitrović|Živković|Radovanović|Milenković|Simić|Todorović|Savić|Gajić|Lukić|Matić|Babić|Veljković|Spasić|Stevanović|Ristić|Tadić'),
+  DEN: nation('Данія', 'dk',
+    'Mikkel|Christian|Rasmus|Andreas|Jonas|Mads|Kasper|Simon|Frederik|Victor|Oliver|Jesper|Martin|Thomas|Nicolai|Lucas|Mathias|Joachim|Jens|Anders|Magnus|Gustav|William|Emil|Patrick|Philip|Kristoffer|Jacob|Alexander',
+    'Nielsen|Jensen|Hansen|Pedersen|Andersen|Christensen|Larsen|Sørensen|Rasmussen|Jørgensen|Petersen|Madsen|Kristensen|Olsen|Thomsen|Christiansen|Poulsen|Johansen|Møller|Mortensen|Holm|Lund|Mathiasen|Bak|Dalsgaard|Skov|Laursen|Frandsen|Vestergaard|Kjær'),
+  SWE: nation('Швеція', 'se',
+    'Erik|Oscar|Alexander|Viktor|Emil|Isak|Gustav|Anton|Filip|Jesper|Albin|Ludwig|Jens|Hugo|Linus|Robin|Sebastian|Marcus|Simon|Johan|Kristoffer|Victor|Elias|Carl|Pontus|Samuel|Oliver|Hampus|Mattias',
+    'Andersson|Johansson|Karlsson|Nilsson|Eriksson|Larsson|Olsson|Persson|Svensson|Gustafsson|Pettersson|Jonsson|Jansson|Hansson|Bengtsson|Jönsson|Lindberg|Jakobsson|Magnusson|Olofsson|Berg|Lindqvist|Holm|Nordin|Sandberg|Forsberg|Lindgren|Holmberg|Ström|Sundberg|Engström'),
+  NOR: nation('Норвегія', 'no',
+    'Martin|Kristian|Sander|Andreas|Jonas|Mathias|Ole|Kristoffer|Fredrik|Magnus|Henrik|Tobias|Even|Sondre|Jørgen|Håkon|Eirik|Marius|Patrick|Morten|Oscar|Julian|Emil|Aron|Leo|Markus|Sivert|Vegard|Torbjørn',
+    'Hansen|Johansen|Olsen|Larsen|Andersen|Pedersen|Nilsen|Kristiansen|Jensen|Karlsen|Johnsen|Pettersen|Eriksen|Berg|Haugen|Hagen|Johannessen|Andreassen|Jacobsen|Dahl|Strand|Lie|Solberg|Halvorsen|Bakke|Moen|Nygård|Aasen|Berge|Lunde'),
+  CZE: nation('Чехія', 'cz',
+    'Tomáš|Jakub|Lukáš|Jan|Ondřej|Michal|Adam|Matěj|David|Patrik|Vojtěch|Petr|Martin|Václav|Pavel|Filip|Daniel|Vladimír|Antonín|Jiří|Ladislav|Matyáš|Stanislav|Robin|Marek|Josef',
+    'Novák|Svoboda|Novotný|Dvořák|Černý|Procházka|Kučera|Veselý|Horák|Němec|Pokorný|Marek|Pospíšil|Hájek|Jelínek|Král|Růžička|Beneš|Fiala|Sedláček|Doležal|Zeman|Kolář|Navrátil|Čermák|Vaněk|Urban|Blažek|Kříž|Kovář'),
+  NGA: nation('Нігерія', 'ng',
+    'Victor|Samuel|Ademola|Alex|Kelechi|Wilfred|Joe|Calvin|Moses|Frank|Paul|Chidera|Terem|Taiwo|Ola|Emmanuel|Uche|Chukwuemeka|Tolu|Olamide|Bright|Raphael|Kenneth|Ifeanyi|Abdullahi|Musa|Ahmed|Ebuka|Nathan|Tochukwu|Babajide|David|Daniel|Michael',
+    'Okafor|Okonkwo|Adeyemi|Adebayo|Okoro|Eze|Nwosu|Okeke|Ogunleye|Abubakar|Bello|Ibrahim|Musa|Olawale|Onyeka|Chukwu|Ajayi|Balogun|Nwankwo|Okoye|Uche|Obi|Ekong|Akinola|Babatunde|Ogbu|Nnadi|Oladipo|Aina|Ugwu|Oyelola'),
+  GHA: nation('Гана', 'gh',
+    'Kwame|Kofi|Kwabena|Yaw|Kwaku|Kojo|Emmanuel|Daniel|Thomas|Mohammed|Abdul|Joseph|Samuel|Felix|Isaac|Ernest|Jordan|Andre|Kamaldeen|Fatawu|Majeed|Osman|Ibrahim|Alexander|Prince|Richmond|Benjamin|Nicholas',
+    'Mensah|Owusu|Boateng|Asante|Osei|Appiah|Agyemang|Amoah|Addo|Antwi|Ofori|Danso|Frimpong|Kwarteng|Darko|Badu|Sarpong|Acheampong|Opoku|Yeboah|Tetteh|Ankrah|Adjei|Quaye|Nkansah|Bonsu|Agyei|Annan|Kyei'),
+  SEN: nation('Сенегал', 'sn',
+    'Moussa|Mamadou|Ibrahima|Cheikh|Pape|Abdoulaye|Babacar|Idrissa|Ismaïla|Youssouf|Krépin|Lamine|Habib|Bamba|Nampalys|Boulaye|Iliman|Nicolas|Formose|Assane|Alioune|Moustapha|Aliou|Malick|Seydou|Ousseynou|El Hadji|Demba|Fodé',
+    'Diallo|Ndiaye|Diop|Sow|Fall|Faye|Sarr|Gueye|Ba|Cissé|Mbaye|Seck|Niang|Kane|Dieng|Thiam|Ndao|Sané|Mendy|Diatta|Gomis|Badji|Diédhiou|Ciss|Sy|Touré|Diouf|Camara|Kouyaté'),
+  CIV: nation("Кот-д'Івуар", 'ci',
+    'Wilfried|Serge|Franck|Sébastien|Jean|Ibrahim|Nicolas|Yves|Simon|Christian|Odilon|Willy|Evann|Ghislain|Hamed|Jérémie|Oumar|Karim|Seko|Kader|Sékou|Souleymane|Lassina|Arouna|Moussa|Cheick|Ismaël',
+    "Koné|Traoré|Coulibaly|Kouassi|Kouamé|Yao|Bamba|Touré|Ouattara|Diomandé|Konan|Doumbia|Fofana|Sangaré|Kamara|Aké|Boly|Seri|Gbamin|N'Dri|Tiéhi|Agbadou|Diakité|Bakayoko|Cissé|Dosso|Gnahoré|Kanga|Zouzoua"),
+  MLI: nation('Малі', 'ml',
+    'Moussa|Amadou|Mamadou|Yves|Hamari|Kalifa|Adama|Abdoulaye|Ousmane|Boubacar|Diadie|Falaye|Lassana|Mohamed|Sékou|Kamory|El Bilal|Nene|Mahamadou|Aliou|Dramane|Cheick|Boubakary|Massadio|Fousseni',
+    'Traoré|Keita|Coulibaly|Diarra|Konaté|Sissoko|Doumbia|Camara|Touré|Sangaré|Dembélé|Diakité|Kanté|Samassékou|Haïdara|Koné|Diabaté|Sidibé|Maïga|Niakaté|Diaby|Kouyaté|Djénépo|Sacko|Doucouré|Fofana|Dao|Guindo|Tounkara'),
+  CMR: nation('Камерун', 'cm',
+    'André|Vincent|Bryan|Karl|Jean-Charles|Frank|Olivier|Christian|Nicolas|Martin|Stéphane|Samuel|Pierre|Joel|Jackson|Collins|Ignatius|Enzo|Carlos|Faris|Darlin|Arthur|Jean|Michael|Gaël|Junior',
+    'Mbarga|Ndongo|Nkoulou|Etoundi|Atangana|Essomba|Fouda|Onana|Ngamaleu|Ekambi|Kunde|Nkoudou|Bassogog|Ngadeu|Tolo|Wooh|Ebosse|Ondoa|Mbekeli|Owona|Eyong|Mbida|Nlend|Ateba|Bella|Abega|Ngono|Tchami|Manga|Nyom'),
+  MAR: nation('Марокко', 'ma',
+    'Achraf|Hakim|Youssef|Sofyan|Azzedine|Nayef|Selim|Bilal|Abdelhamid|Amine|Ilias|Zakaria|Yassine|Ayoub|Abde|Ismael|Oussama|Brahim|Soufiane|Hamza|Adam|Anass|Ibrahim|Mehdi|Walid|Nabil|Tarik|Karim|Omar|Rayan',
+    'El Amrani|Benali|Alaoui|El Idrissi|Bennani|Tazi|Berrada|El Khannouss|Ziani|Haddad|Bouzid|Chakir|El Yamiq|Ait Ali|El Fassi|Benjelloun|Amrani|Ouahbi|El Haddadi|Rahimi|Akhomach|Ezzalzouli|El Mahdi|Belhaj|Lahrach|Fikri|Ouattah|Benchaouch|Kharbouch|Mansouri'),
+  ALG: nation('Алжир', 'dz',
+    'Riyad|Islam|Ismaël|Youcef|Saïd|Houssem|Ramy|Aïssa|Baghdad|Amine|Mohamed|Rafik|Adem|Nabil|Farès|Ilyes|Hicham|Yacine|Badredine|Anis|Ahmed|Haris|Karim|Abdelkader|Mehdi',
+    'Benali|Bouzid|Brahimi|Mansouri|Hamdi|Saïdi|Benaissa|Boudjemaa|Khelifi|Zerrouki|Mebarki|Belaïd|Touati|Hadjam|Belkacemi|Boulbina|Djerrar|Medjani|Abada|Bedrane|Chergui|Kadri|Taleb'),
+  USA: nation('США', 'us',
+    'Christian|Weston|Tyler|Brenden|Tim|Matt|Chris|Josh|Jordan|Zack|Ricardo|Antonee|Haji|Miles|Cameron|Jack|Ethan|Joe|Kevin|Folarin|Johnny|Malik|Caden|Patrick|Brandon|Mark|Aidan|Paxten',
+    'Smith|Johnson|Williams|Brown|Jones|Miller|Davis|Garcia|Rodriguez|Wilson|Anderson|Taylor|Thomas|Moore|Martin|Jackson|Thompson|White|Robinson|Clark|Lewis|Walker|Allen|Young|Wright|Scott|Turner|Carter|Morris|Adams|Long|Hayes|Morgan|Brooks'),
+  JPN: nation('Японія', 'jp',
+    'Takumi|Kaoru|Daichi|Wataru|Takefusa|Ritsu|Hiroki|Ko|Yuki|Ayase|Kyogo|Takehiro|Daizen|Junya|Yuto|Shogo|Keito|Koki|Kento|Hidemasa|Reo|Ao|Kaishu|Sota|Yuta|Hayato|Shuto|Daiki|Ryo|Kota',
+    'Sato|Suzuki|Takahashi|Tanaka|Watanabe|Ito|Yamamoto|Nakamura|Kobayashi|Kato|Yoshida|Yamada|Sasaki|Yamaguchi|Matsumoto|Inoue|Kimura|Hayashi|Saito|Shimizu|Yamazaki|Mori|Ikeda|Hashimoto|Abe|Ishikawa|Ogawa|Okada|Maeda|Fujita'),
+};
+
+// "gb-eng" style codes become subdivision flags (England, Scotland, Wales).
+export function flagOf(iso) {
+  if (iso.startsWith('gb-')) {
+    const tag = iso.replace('-', '');
+    return String.fromCodePoint(0x1f3f4, ...[...tag].map((ch) => 0xe0000 + ch.charCodeAt(0)), 0xe007f);
+  }
+  return String.fromCodePoint(...[...iso.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+}
+
+export function nationFlag(code) {
+  return NATIONS[code] ? flagOf(NATIONS[code].iso) : '🏳️';
+}
+
+export function nationName(code) {
+  return NATIONS[code] ? NATIONS[code].name : code;
+}
