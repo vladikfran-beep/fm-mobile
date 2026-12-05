@@ -11,8 +11,10 @@ import { nationFlag, nationName } from '../../data/nations.js';
 import { staffStars } from '../staff.js';
 import { formatMoney, transferWindowOpen } from '../economy.js';
 import { valueOf, loanOut, releasePlayer } from '../transfers.js';
+import { growthSection, growthText } from './playerGrowth.js';
+import { positionsText } from '../development.js';
 
-const SECTIONS = [['overview', 'Огляд'], ['stats', 'Статистика'], ['contract', 'Контракт'], ['history', 'Історія']];
+const SECTIONS = [['overview', 'Огляд'], ['stats', 'Статистика'], ['growth', 'Розвиток'], ['contract', 'Контракт'], ['history', 'Історія']];
 const CATEGORY_NAMES = { league: 'Ліга', cup: 'Кубки', europe: 'Єврокубки', nation: 'Збірна' };
 let lastSection = 'overview';
 
@@ -30,14 +32,15 @@ export function renderPlayer(playerId, section) {
       h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
         class: ui.section === id ? 'chip selected' : 'chip', onClick: () => { ui.section = id; paint(); },
       }, label))),
-      ...sectionContent(game, player, ui.section),
+      ...sectionContent(game, player, ui.section, paint),
     );
   };
   paint();
   return root;
 }
 
-function sectionContent(game, player, section) {
+function sectionContent(game, player, section, paint) {
+  if (section === 'growth') return growthSection(game, player, paint, potentialEstimate(game, player));
   if (section === 'stats') return [seasonTable(game, player), detailStats(player), lastRatings(player)];
   if (section === 'contract') return [contractCard(game, player)];
   if (section === 'history') return [playerAwardsCard(player), careerCard(game, player) || h('p', { class: 'muted center' }, 'Ще немає зіграних сезонів.')];
@@ -51,7 +54,7 @@ function playerHero(game, player) {
     h('div', { class: `rating-big ${ratingBand(rating)}` }, h('strong', {}, rating), h('span', {}, POSITION_SHORT[player.pos])),
     h('div', { class: 'player-hero-text' },
       h('h1', {}, player.name),
-      h('p', { class: 'muted' }, POSITION_NAMES[player.pos]),
+      h('p', { class: 'muted' }, POSITION_NAMES[player.pos], player.alt?.length ? ` · ${positionsText(player)}` : '', growthText(player) ? ' · ' : '', growthText(player)),
       h('p', {}, `${nationFlag(player.nat)} ${nationName(player.nat)} · ${ageOf(player, game.season.startYear)} р.`),
       club ? h('p', { class: 'club-line' }, clubBadge(club, 22), club.name) : h('p', { class: 'muted' }, 'Вільний агент')));
 }

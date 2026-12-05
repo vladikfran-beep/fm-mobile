@@ -2,7 +2,7 @@
 import { h, notifyError } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
-import { FORMATION_IDS, slotCoordinates, fitFactor } from '../engine/formations.js';
+import { FORMATION_IDS, slotCoordinates, playerFit } from '../engine/formations.js';
 import { repairLineup, autoLineup, isAvailable, slotRating, BENCH_SIZE, bestFormation } from '../engine/lineup.js';
 import { POSITION_SHORT, overall, ratingBand } from '../players.js';
 import { TRAINING_FOCUS, INTENSITY, trainingSettings } from '../training.js';
@@ -45,6 +45,20 @@ function renderLineup() {
   return root;
 }
 
+const YOUTH_CHANCE = ['Лише за рейтингом', 'У кубках', 'Кубки й ліга'];
+
+// How often the assistant gives minutes to players aged 21 and under.
+function youthChance(club, paint) {
+  const level = club.youthChance ?? 0;
+  return h('div', {},
+    h('p', { class: 'muted small slider-label' }, `Шанс молоді (до 21 р.): ${YOUTH_CHANCE[level]}`),
+    h('div', { class: 'scale scale-3' }, YOUTH_CHANCE.map((name, index) => h('button', {
+      class: level === index ? 'scale-step selected' : 'scale-step', 'aria-label': `Шанс молоді: ${name}`,
+      onClick: () => { club.youthChance = index; save(); paint(); },
+    }, index + 1))),
+    h('p', { class: 'muted small' }, club.autoPick ? 'Молоді з ігровим часом ростуть швидше.' : 'Працює, коли склад обирає асистент.'));
+}
+
 function lineupView(game, club, players, ui, paint) {
   const slots = slotCoordinates(club.tactics.formation);
   const select = (kind, index) => { ui.selected = ui.selected && ui.selected.kind === kind && ui.selected.index === index ? null : { kind, index }; paint(); };
@@ -55,6 +69,7 @@ function lineupView(game, club, players, ui, paint) {
     h('p', { class: 'muted small' }, club.autoPick
       ? 'Перед кожним матчем асистент ставить найсвіжіших і найкращих. Зміниш склад вручну — режим вимкнеться.'
       : `Схема ${club.tactics.formation}. Торкнись позиції, щоб поставити іншого гравця.`),
+    youthChance(club, paint),
     h('div', { class: 'pitch' }, slots.map((slot, index) => slotButton(game, club.lineup.xi[index], slot.pos, {
       style: { left: `${slot.x}%`, bottom: `${slot.y}%` },
       selected: ui.selected?.kind === 'xi' && ui.selected.index === index,
@@ -73,7 +88,7 @@ function lineupView(game, club, players, ui, paint) {
 function slotButton(game, playerId, pos, { style, selected, onClick }) {
   const player = playerId ? game.players[playerId] : null;
   const rating = player ? Math.round(pos ? slotRating(player, pos) : overall(player)) : '';
-  const warn = player && player.pos !== pos && pos && fitFactor(player.pos, pos) < 1;
+  const warn = player && player.pos !== pos && pos && playerFit(player, pos) < 0.98;
   return h('button', { class: `slot${pos ? ' on-pitch' : ''}${selected ? ' selected' : ''}`, style, onClick },
     h('span', { class: 'slot-pos' }, pos ? POSITION_SHORT[pos] : player ? POSITION_SHORT[player.pos] : '—'),
     h('span', { class: 'slot-name' }, player ? shortName(player) : 'Порожньо'),

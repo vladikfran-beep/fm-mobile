@@ -1,6 +1,6 @@
 // Team strength by unit (goalkeeper, defence, midfield, attack) from the
 // players on the pitch, their form, fatigue, morale and position fit.
-import { fitFactor } from './formations.js';
+import { playerFit } from './formations.js';
 
 // How much a slot contributes to each unit.
 const DEFENCE_ROLE = { CB: 1, RB: 0.8, LB: 0.8, DM: 0.6, CM: 0.25 };
@@ -18,7 +18,7 @@ export function playerMultiplier(player, condition, slotPos) {
   const form = 1 + (player.form || 0) * 0.005;
   const fatigue = 0.85 + 0.15 * (Math.max(0, condition) / 100);
   const morale = 0.97 + ((player.morale ?? 50) / 100) * 0.06;
-  return form * fatigue * morale * fitFactor(player.pos, slotPos);
+  return form * fatigue * morale * playerFit(player, slotPos);
 }
 
 function add(acc, weight, value) {

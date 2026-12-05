@@ -8,7 +8,7 @@ import { initFinances, initClubFinance } from '../economy.js';
 import { generateFreeAgents } from '../world/generate.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 import { setupSeasonCompetitions } from '../cups/index.js';
-import { squadAverage } from '../players.js';
+import { squadAverage, overall } from '../players.js';
 
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
@@ -25,6 +25,7 @@ export function initPlayer(player) {
   player.yc = 0;
   player.last5 = [];
   player.stats = emptyStats();
+  player.seasonOvr = overall(player);
 }
 
 export function defaultTactics(rng) {

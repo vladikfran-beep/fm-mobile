@@ -1,5 +1,5 @@
 // Picking a starting XI and bench for a formation.
-import { FORMATIONS, fitFactor } from './formations.js';
+import { FORMATIONS, playerFit } from './formations.js';
 import { weightedRating } from '../players.js';
 
 export const BENCH_SIZE = 9;
@@ -11,18 +11,18 @@ export function isAvailable(player) {
 }
 
 export function slotRating(player, slotPos) {
-  return weightedRating(slotPos, player.attrs) * fitFactor(player.pos, slotPos);
+  return weightedRating(slotPos, player.attrs) * playerFit(player, slotPos);
 }
 
 // Tired or out-of-form players are less likely to be picked.
-function selectionScore(player, slotPos) {
+function selectionScore(player, slotPos, bonus) {
   const condition = player.condition ?? 100;
   const freshness = condition >= 85 ? 1 : 0.75 + (condition / 100) * 0.25;
-  return slotRating(player, slotPos) * freshness * (1 + (player.form || 0) * 0.004);
+  return slotRating(player, slotPos) * freshness * (1 + (player.form || 0) * 0.004) * (bonus ? bonus(player) : 1);
 }
 
 // Fills empty (null) slots of `xi` with the best available players.
-function fillSlots(xi, slots, pool, used) {
+function fillSlots(xi, slots, pool, used, bonus = null) {
   const order = slots
     .map((pos, index) => ({ pos, index }))
     .filter(({ index }) => !xi[index])
@@ -32,7 +32,7 @@ function fillSlots(xi, slots, pool, used) {
     let bestScore = -1;
     for (const player of pool) {
       if (used.has(player.id)) continue;
-      const score = selectionScore(player, pos);
+      const score = selectionScore(player, pos, bonus);
       if (score > bestScore) { best = player; bestScore = score; }
     }
     if (best) { xi[index] = best.id; used.add(best.id); }
@@ -50,12 +50,13 @@ function pickBench(rest, keep = []) {
   return [...kept, ...(keeper ? [keeper.id] : []), ...others.map((player) => player.id)].slice(0, BENCH_SIZE);
 }
 
-export function autoLineup(players, formationId) {
+// `bonus(player)` optionally favours some players (youth rotation).
+export function autoLineup(players, formationId, bonus = null) {
   const slots = FORMATIONS[formationId];
   const pool = players.filter(isAvailable);
   const xi = new Array(slots.length).fill(null);
   const used = new Set();
-  fillSlots(xi, slots, pool, used);
+  fillSlots(xi, slots, pool, used, bonus);
   return { xi, bench: pickBench(pool.filter((player) => !used.has(player.id))) };
 }
 

@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v10:
+// Game schema v11:
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -43,12 +43,14 @@
 //   v9: records.world: [{ year, ballon: [top 30], kopa, yashin, muller, cruyff, club, shoe, goldenBoy, bestPlayer,
 //   bestGk, bestCoach, ukraine }]; players[*].awards: [[year, name]]; worldAwards: cache of the finished season
 //   v10: players[*].stats.split: { league|cup|europe: [apps, mins, goals, assists, ratingSum] }; contractReminder: year
+//   v11: players[*].seasonOvr (overall at season start), focus (attribute index | null), alt: [learned positions],
+//   retrain: { pos, pct } | null; clubs[*].youthChance 0..2; youthIntake: { year, candidates: [player data + report], signed, closed }
 // }
 // Stars are half-stars 1..10. Migrations live in migrations.js.
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

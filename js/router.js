@@ -1,4 +1,5 @@
-// Hash router: "#/club" -> route "/club"; "#/new/2" -> route "/new" with param "2".
+// Hash router: "#/club" -> route "/club"; "#/new/2" -> route "/new" with param "2";
+// "#/player/p1/stats" -> params "p1", "stats".
 const routes = new Map();
 let fallbackPath = '/';
 let renderToken = 0;
@@ -25,10 +26,10 @@ export function startRouter(defaultPath) {
 
 async function renderCurrent() {
   const token = ++renderToken;
-  const [path, param] = parseHash(location.hash);
+  const [path, ...params] = parseHash(location.hash);
   const render = routes.get(path) || routes.get(fallbackPath);
   try {
-    const view = await render(param);
+    const view = await render(...params);
     if (token !== renderToken) return;
     document.getElementById('app').replaceChildren(view);
     window.scrollTo(0, 0);
@@ -40,5 +41,5 @@ async function renderCurrent() {
 
 function parseHash(hash) {
   const parts = hash.replace(/^#\/?/, '').split('/');
-  return [`/${parts[0] || ''}`, parts[1]];
+  return [`/${parts[0] || ''}`, parts[1], parts[2]];
 }

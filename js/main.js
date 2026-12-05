@@ -19,6 +19,7 @@ import { renderFinance } from './ui/finance.js';
 import { renderInbox } from './ui/inboxView.js';
 import { renderSeasonEnd, renderHistory } from './ui/seasonEnd.js';
 import { renderAwards } from './ui/awards.js';
+import { renderAcademy } from './ui/academy.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -45,7 +46,7 @@ for (const [tab, render] of Object.entries(GAME_SCREENS)) {
 route('/live', () => gameScreen('match', renderLive));
 route('/summary', () => gameScreen('match', renderSummary));
 route('/results', () => gameScreen('match', renderResults));
-route('/player', (playerId) => gameScreen('squad', () => renderPlayer(playerId)));
+route('/player', (playerId, section) => gameScreen('squad', () => renderPlayer(playerId, section)));
 route('/staff', (role) => gameScreen('club', () => renderStaff(role)));
 route('/offer', (id) => gameScreen('market', () => renderOffer(id)));
 route('/renew', (id) => gameScreen('squad', () => renderRenew(id)));
@@ -54,6 +55,7 @@ route('/awards', () => gameScreen('club', renderAwards));
 route('/career', () => gameScreen('club', () => renderHistory(getSession().game)));
 route('/finance', () => gameScreen('club', renderFinance));
 route('/inbox', () => gameScreen('club', () => [renderInbox()]));
+route('/academy', () => gameScreen('club', renderAcademy));
 
 window.__appStarted = true;
 requestPersistentStorage();

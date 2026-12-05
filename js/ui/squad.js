@@ -6,11 +6,13 @@ import { POSITIONS, POSITION_GROUPS, POSITION_SHORT, overall, ageOf, ratingBand 
 import { nationFlag } from '../../data/nations.js';
 import { formatMoney } from '../economy.js';
 import { valueOf } from '../transfers.js';
+import { growthText } from './playerGrowth.js';
 
 const SORTS = {
   position: ['Позиція', null],
   rating: ['Рейтинг', (p) => overall(p)],
   potential: ['Потенціал', (p) => p.pot],
+  growth: ['Ріст за сезон', (p) => overall(p) - (p.seasonOvr ?? overall(p))],
   age: ['Вік (молоді вгорі)', (p, year) => -ageOf(p, year)],
   form: ['Форма', (p) => p.form || 0],
   condition: ['Сили', (p) => p.condition ?? 100],
@@ -49,6 +51,7 @@ export function renderSquad() {
     squadSummary(game, year), controls,
     POSITION_GROUPS.map((group) => playerGroup(game, group.label, players.filter((p) => !p.youth && group.positions.includes(p.pos)), year)),
     playerGroup(game, 'Молодь (академія)', players.filter((p) => p.youth), year),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/academy') }, '🎓 Академія і день набору'),
   ];
 }
 
@@ -84,7 +87,8 @@ function playerRow(game, player, year) {
     h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
     h('span', { class: 'player-main' },
       h('strong', {}, player.name),
-      h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, detail, statusText(player)].filter(Boolean).join(' · '))),
+      h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, detail, statusText(player)].filter(Boolean).join(' · '),
+        growthText(player) ? ' · ' : '', growthText(player))),
     h('span', { class: `rating ${ratingBand(rating)}` }, rating));
 }
 

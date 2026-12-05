@@ -9,7 +9,7 @@ import { addFreeAgents, initAddedClub } from './season/init.js';
 import { setupSeasonCompetitions } from './cups/index.js';
 import { initAssociations } from './cups/europe.js';
 import { addMessage } from './inbox.js';
-import { squadAverage } from './players.js';
+import { squadAverage, overall } from './players.js';
 import { createRng } from './rng.js';
 
 export const MIGRATIONS = {
@@ -104,6 +104,13 @@ export const MIGRATIONS = {
   // v10: per-competition player stats (stats.split), contract reminder flag.
   9: (game) => {
     game.contractReminder = game.contractReminder ?? null;
+    return game;
+  },
+  // v11: player development (seasonOvr, focus, alt positions, retraining),
+  // youth intake day, youth chance setting.
+  10: (game) => {
+    for (const player of Object.values(game.players)) player.seasonOvr = player.seasonOvr ?? overall(player);
+    game.youthIntake = game.youthIntake || null;
     return game;
   },
 };

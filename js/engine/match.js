@@ -22,18 +22,20 @@ export function createMatch(game, fixture, seed) {
     fixture, rng, minute: 0, end: 90 + rng.int(2, 6), finished: false, events: [],
     year: game.season.startYear, autoUser: false, home: null, away: null,
   };
-  state.home = createSide(game, fixture.home, true);
-  state.away = createSide(game, fixture.away, false);
+  state.home = createSide(game, fixture.home, true, fixture.comp);
+  state.away = createSide(game, fixture.away, false, fixture.comp);
   refreshUnits(state, game);
   return state;
 }
 
-function createSide(game, clubId, isHome) {
+function createSide(game, clubId, isHome, compId) {
   const club = game.clubs[clubId];
   const tactics = { ...club.tactics };
   const players = club.playerIds.map((id) => game.players[id]);
   // The user's assistant can pick a fresh XI before every match (rotation).
-  const lineup = club.autoPick ? autoLineup(players, tactics.formation) : repairLineup(club.lineup, tactics.formation, players);
+  const lineup = club.autoPick || !club.lineup
+    ? autoLineup(players, tactics.formation, youthBonus(game, club, compId))
+    : repairLineup(club.lineup, tactics.formation, players);
   if (club.autoPick) club.lineup = lineup;
   const side = {
     clubId, isHome, tactics, user: clubId === game.userClubId,
@@ -45,6 +47,17 @@ function createSide(game, clubId, isHome) {
   };
   lineup.xi.forEach((id, slot) => { if (id) enterPitch(side, game.players[id], slot, 0); });
   return side;
+}
+
+// Rotation for youngsters (21 and under): AI coaches give them a chance in
+// domestic cups; the user sets it on the lineup screen.
+function youthBonus(game, club, compId) {
+  const level = club.id === game.userClubId ? (club.youthChance ?? 0) : 1;
+  const kind = game.leagues[compId] ? 'league' : game.competitions?.[compId]?.kind;
+  const factor = kind === 'cup' ? 1 + 0.06 * level : kind === 'league' && level >= 2 ? 1.03 : 1;
+  if (factor === 1) return null;
+  const year = game.season.startYear;
+  return (player) => (year - player.born <= 21 ? factor : 1);
 }
 
 function enterPitch(side, player, slot, minute) {

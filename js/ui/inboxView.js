@@ -18,7 +18,7 @@ export function renderInbox(type = null) {
 }
 
 function messageCard(game, message, paint) {
-  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨', contract: '📝' }[message.type] || '✉️';
+  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨', contract: '📝', academy: '🎓' }[message.type] || '✉️';
   return h('section', { class: message.read ? 'card message' : 'card message unread' },
     h('p', { class: 'muted small' }, `${icon} ${formatDate(message.date, true)}`),
     h('strong', {}, message.title),

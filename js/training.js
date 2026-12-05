@@ -1,6 +1,8 @@
 // Weekly club life: training growth and decline, tactic familiarity, morale.
-import { overall, weightedRating } from './players.js';
-import { starEffect, trainingQuality, youthQuality, tacticsQuality, motivationQuality } from './staff.js';
+import { overall, weightedRating, POSITION_NAMES } from './players.js';
+import { starEffect, tacticsQuality, motivationQuality } from './staff.js';
+import { growthFactors, weeklyGain, retrainStep } from './development.js';
+import { addMessage } from './inbox.js';
 
 export const TRAINING_FOCUS = [
   { id: 'balanced', label: 'Баланс', weights: null },
@@ -23,7 +25,6 @@ const POSITION_WEIGHTS = {
   RW: [1.6, 1.2, 1, 1.8, 0.2, 0.5], LW: [1.6, 1.2, 1, 1.8, 0.2, 0.5], ST: [1.2, 2.4, 0.6, 1.2, 0.1, 1],
 };
 const ATTRIBUTE_POINTS_PER_OVERALL = 4.5;
-const COACH_FOR = { GK: 'gk', CB: 'defense', RB: 'defense', LB: 'defense', DM: 'defense', CM: 'attack', AM: 'attack', RW: 'attack', LW: 'attack', ST: 'attack' };
 
 export function trainingSettings(club) {
   return club.training || { focus: 'balanced', intensity: 2 };
@@ -47,20 +48,10 @@ export function weeklyUpdate(game, rng) {
 }
 
 function developPlayer(game, club, player, { settings, intensity, year, rng }) {
-  const age = year - player.born;
-  const ovr = overall(player);
   // Gains are in overall points; one attribute point is worth ~0.22 overall.
-  let gain = 0;
-  if (age <= 21) gain = Math.max(0, player.pot - ovr) * 0.01;
-  else if (age <= 23) gain = Math.max(0, player.pot - ovr) * 0.008;
-  else if (age <= 28) gain = Math.max(0, player.pot - ovr) * 0.004;
-  else if (age >= 30) gain = -(age - 29) * 0.03;
-  if (gain > 0) {
-    if (settings.focus === 'rest') gain = 0;
-    const coach = trainingQuality(game, club.id, COACH_FOR[player.pos]);
-    const youth = age <= 21 ? 1 + starEffect(youthQuality(game, club.id)) * 0.3 : 1;
-    const minutesShare = Math.min(1, (player.stats.mins || 0) / Math.max(90, (club.played || 0) * 90));
-    gain *= (1 + starEffect(coach) * 0.35) * youth * (0.8 + 0.5 * minutesShare) * intensity.gain;
+  const gain = weeklyGain(growthFactors(game, club, player, year), intensity.gain, settings.focus === 'rest');
+  if (retrainStep(game, club, player, year) && club.id === game.userClubId) {
+    addMessage(game, { type: 'news', title: `${player.name}: нова позиція`, text: `${player.name} опанував позицію «${POSITION_NAMES[player.alt.at(-1)]}» і може грати там без втрат.`, data: { route: `/player/${player.id}/growth` } });
   }
   player.prog = (player.prog || 0) + gain * ATTRIBUTE_POINTS_PER_OVERALL;
   while (player.prog >= 1) {
@@ -74,7 +65,12 @@ function developPlayer(game, club, player, { settings, intensity, year, rng }) {
   }
 }
 
+// An individual plan sends most of the progress to the chosen attribute.
 function improve(player, settings, rng) {
+  if (player.focus != null && player.attrs[player.focus] < 99 && rng.chance(0.35)) {
+    player.attrs[player.focus] += 1;
+    return;
+  }
   const focus = TRAINING_FOCUS.find((item) => item.id === settings.focus);
   const base = POSITION_WEIGHTS[player.pos];
   const weights = base.map((weight, index) => (player.attrs[index] >= 99 ? 0 : weight * (focus && focus.weights ? focus.weights[index] : 1)));

@@ -37,6 +37,16 @@ export function fitFactor(playerPos, slotPos) {
   return RELATED[playerPos].includes(slotPos) ? 0.88 : 0.72;
 }
 
+// Fit of a particular player: learned positions count almost fully, a
+// position being retrained counts in proportion to the progress.
+export function playerFit(player, slotPos) {
+  if (player.pos === slotPos) return 1;
+  if (player.alt?.includes(slotPos)) return 0.98;
+  const base = fitFactor(player.pos, slotPos);
+  const retrain = player.retrain;
+  return retrain && retrain.pos === slotPos ? base + (0.98 - base) * (retrain.pct / 100) : base;
+}
+
 // Pitch coordinates (x 0–100 left→right, y 0–100 own goal→opponent goal) for
 // drawing; left-flank positions on the left, right-flank on the right.
 const SIDE = { LB: 0, LW: 0, RB: 2, RW: 2 };

@@ -103,6 +103,8 @@ export function academyIntake(game, rng, year) {
       const player = game.players[id];
       if (player.youth && ageIn(player, year) >= 19) player.youth = false;
     }
+    // The user's club picks its own graduates on youth intake day.
+    if (club.id === game.userClubId) continue;
     const quality = starEffect(youthQuality(game, club.id));
     const ctx = { ...squadContext(game, club, year), level: club.level - 3 + Math.round(quality * 4) };
     const count = club.background ? rng.int(1, 2) : rng.int(2, 3) + (quality > 0.3 ? 1 : 0);
@@ -110,7 +112,7 @@ export function academyIntake(game, rng, year) {
   }
 }
 
-function signNew(game, rng, club, data, year, years) {
+export function signNew(game, rng, club, data, year, years) {
   const id = `p${game.nextPlayerId}`;
   game.nextPlayerId += 1;
   const player = { id, ...data, clubId: club.id, loan: null, listed: false };
@@ -169,6 +171,7 @@ export function trimSquads(game, year) {
 export function resetPlayers(game) {
   for (const player of Object.values(game.players)) {
     player.stats = emptyStats();
+    player.seasonOvr = overall(player);
     player.yc = 0;
     player.condition = 100;
     player.form = Math.round((player.form || 0) * 0.4);
