@@ -85,6 +85,14 @@ export const MIGRATIONS = {
   // v8: season records — league history and awards, club honours, careers.
   7: (game) => {
     game.records = game.records || { leagues: {}, honours: {} };
+    // League-only stats start from the season's totals so far (best estimate).
+    for (const player of Object.values(game.players)) {
+      const s = player.stats;
+      if (!s || s.lgGoals !== undefined) continue;
+      s.lgApps = s.apps;
+      s.lgGoals = s.goals;
+      s.lgAssists = s.assists;
+    }
     return game;
   },
 };
