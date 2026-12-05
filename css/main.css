@@ -623,3 +623,19 @@ p { margin: 0 0 8px; }
 .squad-table td, .squad-table th { white-space: nowrap; padding: 8px 6px; }
 .squad-table .col-club { width: 100%; }
 .squad-table .rating { min-width: 34px; display: inline-block; }
+
+/* Side bar sub-links (wide screens only) */
+.side-sub { display: none; }
+@media (min-width: 900px) {
+  .tabbar { max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: thin; gap: 2px; padding-top: 16px; }
+  .side-sub { display: flex; flex-direction: column; gap: 1px; margin: 0 0 10px 34px; }
+  .side-link { text-align: left; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; min-height: 32px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-link:hover { background: var(--surface); color: var(--text); }
+  .side-link.active { color: var(--accent); background: var(--surface); font-weight: 600; }
+  .tab { min-height: 40px; }
+}
+@media (min-width: 1500px) {
+  .app-shell { max-width: 1480px; grid-template-columns: 250px minmax(0, 1fr); }
+  .content { max-width: 1100px; }
+  .content.grid { max-width: 1180px; }
+}
