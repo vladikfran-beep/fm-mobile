@@ -60,7 +60,7 @@ export function squadContext(game, club, startYear) {
 function addClub(world, rng, league, club, ctx) {
   const realSquad = SQUADS[club.id];
   const firstTeam = realSquad
-    ? realSquad.map((row) => playerFromData(rng, row))
+    ? realSquad.map((row) => playerFromData(rng, row, ctx.startYear))
     : generateFirstTeam(rng, ctx);
   const players = [...firstTeam, ...generateYouth(rng, ctx)];
   world.clubs[club.id] = {

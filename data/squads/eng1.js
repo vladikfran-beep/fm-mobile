@@ -1,0 +1,514 @@
+// Premier League 2025/26 first-team squads (after the summer 2025 window).
+export default {
+  ARS: `
+David Raya|ESP|GK|1995|86
+Kepa Arrizabalaga|ESP|GK|1994|79
+Tommy Setford|ENG|GK|2006|60|76
+William Saliba|FRA|CB|2001|87|90
+Gabriel Magalhães|BRA|CB|1997|86
+Cristhian Mosquera|ESP|CB|2004|76|85
+Piero Hincapié|ECU|CB|2002|81|86
+Jurriën Timber|NED|RB|2001|83|87
+Ben White|ENG|RB|1997|81
+Riccardo Calafiori|ITA|LB|2002|80|85
+Myles Lewis-Skelly|ENG|LB|2006|75|87
+Martín Zubimendi|ESP|DM|1999|85|87
+Declan Rice|ENG|CM|1999|87|89
+Christian Nørgaard|DEN|DM|1994|79
+Mikel Merino|ESP|CM|1996|83
+Martin Ødegaard|NOR|AM|1998|87
+Eberechi Eze|ENG|AM|1998|84
+Ethan Nwaneri|ENG|AM|2007|76|89
+Bukayo Saka|ENG|RW|2001|88|91
+Noni Madueke|ENG|RW|2002|79|84
+Gabriel Martinelli|BRA|LW|2001|82
+Leandro Trossard|BEL|LW|1994|81
+Viktor Gyökeres|SWE|ST|1998|87
+Kai Havertz|GER|ST|1999|83
+Gabriel Jesus|BRA|ST|1997|78
+Max Dowman|ENG|AM|2009|62|89`,
+  AVL: `
+Emiliano Martínez|ARG|GK|1992|85
+Marco Bizot|NED|GK|1991|72
+Joe Gauci|AUS|GK|2000|64
+Ezri Konsa|ENG|CB|1997|81
+Pau Torres|ESP|CB|1997|81
+Tyrone Mings|ENG|CB|1993|77
+Victor Lindelöf|SWE|CB|1994|76
+Matty Cash|POL|RB|1997|79
+Andrés García|ESP|RB|2003|72|80
+Lucas Digne|FRA|LB|1993|77
+Ian Maatsen|NED|LB|2002|77|82
+Boubacar Kamara|FRA|DM|1999|82
+Amadou Onana|BEL|DM|2001|81|85
+Lamare Bogarde|NED|DM|2004|68|80
+Youri Tielemans|BEL|CM|1997|82
+John McGinn|SCO|CM|1994|80
+Ross Barkley|ENG|CM|1993|74
+Morgan Rogers|ENG|AM|2002|81|87
+Harvey Elliott|ENG|AM|2003|76|83
+Emiliano Buendía|ARG|AM|1996|76
+Jadon Sancho|ENG|RW|2000|77
+Evann Guessand|CIV|RW|2001|76
+Donyell Malen|NED|LW|1999|78
+Ollie Watkins|ENG|ST|1995|82`,
+  BOU: `
+Đorđe Petrović|SRB|GK|1999|78
+Will Dennis|ENG|GK|2000|62
+Marcos Senesi|ARG|CB|1997|78
+Bafodé Diakité|FRA|CB|2001|76
+James Hill|ENG|CB|2002|70
+Veljko Milosavljević|SRB|CB|2007|66|83
+Adam Smith|ENG|RB|1991|73
+Álex Jiménez|ESP|RB|2005|72|82
+Adrien Truffert|FRA|LB|2001|77
+Julio Soler|ARG|LB|2005|68|79
+Tyler Adams|USA|DM|1999|78
+Lewis Cook|ENG|DM|1997|75
+Alex Scott|ENG|CM|2003|75|83
+Ryan Christie|SCO|CM|1995|74
+Hamed Traorè|CIV|CM|2000|73
+Marcus Tavernier|ENG|AM|1999|77
+Justin Kluivert|NED|AM|1999|80
+Antoine Semenyo|GHA|RW|2000|81
+Amine Adli|MAR|RW|2000|76
+David Brooks|WAL|LW|1997|73
+Ben Doak|SCO|RW|2005|72|83
+Evanilson|BRA|ST|1999|78
+Enes Ünal|TUR|ST|1997|74
+Eli Junior Kroupi|FRA|ST|2006|70|85`,
+  BRE: `
+Caoimhín Kelleher|IRL|GK|1998|80
+Hákon Valdimarsson|ISL|GK|2001|68
+Nathan Collins|IRL|CB|2001|78
+Ethan Pinnock|JAM|CB|1993|76
+Sepp van den Berg|NED|CB|2001|77
+Kristoffer Ajer|NOR|CB|1998|74
+Michael Kayode|ITA|RB|2004|73|80
+Aaron Hickey|SCO|RB|2002|73
+Rico Henry|ENG|LB|1997|74
+Keane Lewis-Potter|ENG|LB|2001|75
+Jordan Henderson|ENG|DM|1990|76
+Vitaly Janelt|GER|DM|1998|75
+Yehor Yarmolyuk|UKR|DM|2004|72|80
+Mathias Jensen|DEN|CM|1996|77
+Mikkel Damsgaard|DEN|CM|2000|78
+Frank Onyeka|NGA|CM|1998|73
+Fábio Carvalho|POR|AM|2002|72
+Antoni Milambo|NED|AM|2005|70|82
+Kevin Schade|GER|LW|2001|77
+Reiss Nelson|ENG|RW|1999|72
+Dango Ouattara|BFA|RW|2002|77
+Igor Thiago|BRA|ST|2001|77
+Gustavo Nunes|BRA|ST|2006|64|78`,
+  BHA: `
+Bart Verbruggen|NED|GK|2002|80|84
+Jason Steele|ENG|GK|1990|68
+Lewis Dunk|ENG|CB|1991|79
+Jan Paul van Hecke|NED|CB|2000|79
+Igor Julio|BRA|CB|1998|76
+Olivier Boscagli|FRA|CB|1997|76
+Diego Coppola|ITA|CB|2003|72|80
+Joël Veltman|NED|RB|1992|75
+Mats Wieffer|NED|RB|1999|77
+Ferdi Kadıoğlu|TUR|LB|1999|79
+Maxim De Cuyper|BEL|LB|2000|76
+Carlos Baleba|CMR|DM|2004|80|87
+Yasin Ayari|SWE|CM|2003|76|81
+Jack Hinshelwood|ENG|CM|2005|74|82
+James Milner|ENG|CM|1986|72
+Diego Gómez|PAR|CM|2003|76|82
+Georginio Rutter|FRA|AM|2002|78
+Brajan Gruda|GER|AM|2004|73|81
+Kaoru Mitoma|JPN|LW|1997|81
+Yankuba Minteh|GAM|RW|2004|76|83
+Solly March|ENG|RW|1994|74
+Tommy Watson|ENG|LW|2006|64|79
+Danny Welbeck|ENG|ST|1990|76
+Stefanos Tzimas|GRE|ST|2006|68|82
+Charalampos Kostoulas|GRE|ST|2007|68|84`,
+  BUR: `
+Martin Dúbravka|SVK|GK|1989|76
+Max Weiß|GER|GK|2004|68|77
+Maxime Estève|FRA|CB|2002|74|80
+Hjalmar Ekdal|SWE|CB|1998|71
+Axel Tuanzebe|COD|CB|1997|72
+Joe Worrall|ENG|CB|1997|71
+Bashir Humphreys|ENG|CB|2003|69
+Kyle Walker|ENG|RB|1990|79
+Connor Roberts|WAL|RB|1995|70
+Oliver Sonne|PER|RB|2000|68
+Quilindschy Hartman|NED|LB|2001|73
+Lucas Pires|BRA|LB|2001|68
+Josh Cullen|IRL|DM|1996|73
+Lesley Ugochukwu|FRA|DM|2004|73|80
+Florentino Luís|POR|DM|1999|76
+Josh Laurent|ENG|CM|1995|70
+Hannibal Mejbri|TUN|CM|2003|72
+Marcus Edwards|ENG|AM|1998|71
+Loum Tchaouna|FRA|RW|2003|73
+Jaidon Anthony|ENG|RW|1999|74
+Jacob Bruun Larsen|DEN|LW|1998|72
+Mike Trésor|BEL|LW|1999|72
+Lyle Foster|RSA|ST|2000|72
+Zian Flemming|NED|ST|1998|72
+Armando Broja|ALB|ST|2001|72
+Ashley Barnes|ENG|ST|1989|66`,
+  CHE: `
+Robert Sánchez|ESP|GK|1997|79
+Filip Jörgensen|DEN|GK|2002|74|80
+Gaga Slonina|USA|GK|2004|62|76
+Levi Colwill|ENG|CB|2003|82|87
+Wesley Fofana|FRA|CB|2000|80
+Trevoh Chalobah|ENG|CB|1999|79
+Tosin Adarabioyo|ENG|CB|1997|77
+Benoît Badiashile|FRA|CB|2001|77
+Josh Acheampong|ENG|CB|2006|68|82
+Reece James|ENG|RB|1999|83
+Malo Gusto|FRA|RB|2003|80|84
+Marc Cucurella|ESP|LB|1998|83
+Jorrel Hato|NED|LB|2006|76|87
+Moisés Caicedo|ECU|DM|2001|86|88
+Roméo Lavia|BEL|DM|2004|77|84
+Dário Essugo|POR|DM|2005|70|82
+Enzo Fernández|ARG|CM|2001|84|86
+Andrey Santos|BRA|CM|2004|76|84
+Cole Palmer|ENG|AM|2002|88|91
+Estêvão|BRA|RW|2007|77|91
+Pedro Neto|POR|RW|2000|82
+Jamie Gittens|ENG|LW|2004|78|85
+Alejandro Garnacho|ARG|LW|2004|79|86
+Mykhailo Mudryk|UKR|LW|2001|74
+João Pedro|BRA|ST|2001|82|85
+Liam Delap|ENG|ST|2003|77|84`,
+  CRY: `
+Dean Henderson|ENG|GK|1997|81
+Walter Benítez|ARG|GK|1993|74
+Marc Guéhi|ENG|CB|2000|83
+Maxence Lacroix|FRA|CB|2000|80
+Chris Richards|USA|CB|2000|76
+Jaydee Canvot|FRA|CB|2006|68|81
+Daniel Muñoz|COL|RB|1996|81
+Nathaniel Clyne|ENG|RB|1991|68
+Tyrick Mitchell|ENG|LB|1999|77
+Borna Sosa|CRO|LB|1998|72
+Adam Wharton|ENG|DM|2004|80|87
+Cheick Doucouré|MLI|DM|2000|75
+Jefferson Lerma|COL|CM|1994|77
+Will Hughes|ENG|CM|1995|73
+Daichi Kamada|JPN|CM|1996|76
+Ismaïla Sarr|SEN|RW|1998|80
+Yéremy Pino|ESP|RW|2002|78
+Justin Devenny|NIR|AM|2003|66|76
+Christantus Uche|NGA|AM|2003|72|80
+Romain Esse|ENG|LW|2005|68|80
+Jean-Philippe Mateta|FRA|ST|1997|80
+Eddie Nketiah|ENG|ST|1999|74
+Kaden Rodney|ENG|RB|2004|64`,
+  EVE: `
+Jordan Pickford|ENG|GK|1994|83
+Mark Travers|IRL|GK|1999|69
+James Tarkowski|ENG|CB|1992|79
+Jarrad Branthwaite|ENG|CB|2002|79|85
+Michael Keane|ENG|CB|1993|74
+Jake O'Brien|IRL|CB|2001|73
+Nathan Patterson|SCO|RB|2001|71
+Séamus Coleman|IRL|RB|1988|68
+Vitaliy Mykolenko|UKR|LB|1999|76
+Adam Aznou|MAR|LB|2006|66|80
+Idrissa Gueye|SEN|DM|1989|77
+James Garner|ENG|DM|2001|76
+Tim Iroegbunam|ENG|DM|2003|70|78
+Merlin Röhl|GER|CM|2002|70
+Carlos Alcaraz|ARG|CM|2002|72
+Harrison Armstrong|ENG|CM|2007|62|78
+Kiernan Dewsbury-Hall|ENG|AM|1998|76
+Jack Grealish|ENG|LW|1995|79
+Iliman Ndiaye|SEN|RW|2000|78
+Tyler Dibling|ENG|RW|2006|71|85
+Dwight McNeil|ENG|LW|1999|75
+Thierno Barry|FRA|ST|2002|75|81
+Beto|GNB|ST|1998|72`,
+  FUL: `
+Bernd Leno|GER|GK|1992|81
+Benjamin Lecomte|FRA|GK|1991|70
+Joachim Andersen|DEN|CB|1996|79
+Calvin Bassey|NGA|CB|1999|77
+Issa Diop|FRA|CB|1997|75
+Jorge Cuenca|ESP|CB|1999|73
+Kenny Tete|NED|RB|1995|76
+Timothy Castagne|BEL|RB|1995|76
+Antonee Robinson|USA|LB|1997|79
+Ryan Sessegnon|ENG|LB|2000|73
+Sander Berge|NOR|DM|1998|77
+Saša Lukić|SRB|DM|1996|76
+Tom Cairney|SCO|CM|1991|73
+Harrison Reed|ENG|CM|1995|71
+Joshua King|NOR|CM|2007|64|80
+Emile Smith Rowe|ENG|AM|2000|77
+Andreas Pereira|BRA|AM|1996|77
+Alex Iwobi|NGA|RW|1996|78
+Harry Wilson|WAL|RW|1997|76
+Samuel Chukwueze|NGA|RW|1999|76
+Kevin|BRA|LW|2003|74|80
+Adama Traoré|ESP|RW|1996|74
+Raúl Jiménez|MEX|ST|1991|77
+Rodrigo Muniz|BRA|ST|2001|75`,
+  LEE: `
+Lucas Perri|BRA|GK|1997|74
+Illan Meslier|FRA|GK|2000|72
+Karl Darlow|WAL|GK|1990|68
+Pascal Struijk|NED|CB|1999|74
+Joe Rodon|WAL|CB|1997|75
+Jaka Bijol|SVN|CB|1999|77
+Sebastiaan Bornauw|BEL|CB|1999|72
+Jayden Bogle|ENG|RB|2000|73
+James Justin|ENG|RB|1998|73
+Gabriel Gudmundsson|SWE|LB|1999|73
+Junior Firpo|ESP|LB|1996|72
+Ethan Ampadu|WAL|DM|2000|75
+Ilia Gruev|BUL|DM|2000|72
+Anton Stach|GER|CM|1998|76
+Sean Longstaff|ENG|CM|1997|74
+Ao Tanaka|JPN|CM|1998|74
+Brenden Aaronson|USA|AM|2000|73
+Facundo Buonanotte|ARG|AM|2004|72|80
+Wilfried Gnonto|ITA|RW|2003|73|79
+Daniel James|WAL|RW|1997|74
+Jack Harrison|ENG|LW|1996|72
+Noah Okafor|SUI|LW|2000|75
+Dominic Calvert-Lewin|ENG|ST|1997|75
+Lukas Nmecha|GER|ST|1998|72
+Joël Piroe|NED|ST|1999|72`,
+  LIV: `
+Alisson|BRA|GK|1992|89
+Giorgi Mamardashvili|GEO|GK|2000|83|87
+Freddie Woodman|ENG|GK|1997|65
+Virgil van Dijk|NED|CB|1991|89
+Ibrahima Konaté|FRA|CB|1999|85
+Joe Gomez|ENG|CB|1997|78
+Giovanni Leoni|ITA|CB|2006|72|86
+Jeremie Frimpong|NED|RB|2000|83
+Conor Bradley|NIR|RB|2003|77|84
+Milos Kerkez|HUN|LB|2003|81|86
+Andrew Robertson|SCO|LB|1994|82
+Ryan Gravenberch|NED|DM|2002|85|88
+Wataru Endo|JPN|DM|1993|76
+Alexis Mac Allister|ARG|CM|1998|87
+Dominik Szoboszlai|HUN|CM|2000|84
+Curtis Jones|ENG|CM|2001|79
+Trey Nyoni|ENG|CM|2007|66|84
+Florian Wirtz|GER|AM|2003|89|92
+Mohamed Salah|EGY|RW|1992|91
+Federico Chiesa|ITA|RW|1997|77
+Cody Gakpo|NED|LW|1999|84
+Rio Ngumoha|ENG|LW|2008|62|86
+Alexander Isak|SWE|ST|1999|88
+Hugo Ekitiké|FRA|ST|2002|83|87`,
+  MCI: `
+Gianluigi Donnarumma|ITA|GK|1999|89
+Stefan Ortega|GER|GK|1992|79
+James Trafford|ENG|GK|2002|77|83
+Rúben Dias|POR|CB|1997|87
+Joško Gvardiol|CRO|CB|2002|86|88
+John Stones|ENG|CB|1994|82
+Nathan Aké|NED|CB|1995|81
+Abdukodir Khusanov|UZB|CB|2004|76|85
+Rico Lewis|ENG|RB|2004|79|85
+Matheus Nunes|POR|RB|1998|80
+Rayan Aït-Nouri|ALG|LB|2001|82
+Nico O'Reilly|ENG|LB|2005|73|84
+Rodri|ESP|DM|1996|90
+Nico González|ESP|DM|2002|80
+Tijjani Reijnders|NED|CM|1998|85
+Bernardo Silva|POR|CM|1994|85
+Mateo Kovačić|CRO|CM|1994|83
+Phil Foden|ENG|AM|2000|85
+Rayan Cherki|FRA|AM|2003|82|88
+Savinho|BRA|RW|2004|81|87
+Oscar Bobb|NOR|RW|2003|74|82
+Jérémy Doku|BEL|LW|2002|82|85
+Omar Marmoush|EGY|LW|1999|84
+Erling Haaland|NOR|ST|2000|91`,
+  MUN: `
+Senne Lammens|BEL|GK|2002|77|84
+Altay Bayındır|TUR|GK|1998|73
+Tom Heaton|ENG|GK|1986|63
+Matthijs de Ligt|NED|CB|1999|82
+Lisandro Martínez|ARG|CB|1998|83
+Harry Maguire|ENG|CB|1993|78
+Leny Yoro|FRA|CB|2005|77|87
+Ayden Heaven|ENG|CB|2006|68|82
+Diogo Dalot|POR|RB|1999|80
+Noussair Mazraoui|MAR|RB|1997|79
+Luke Shaw|ENG|LB|1995|78
+Patrick Dorgu|DEN|LB|2004|76|83
+Tyrell Malacia|NED|LB|1999|72
+Casemiro|BRA|DM|1992|80
+Manuel Ugarte|URU|DM|2001|79
+Toby Collyer|ENG|DM|2004|66|76
+Kobbie Mainoo|ENG|CM|2005|78|87
+Bruno Fernandes|POR|AM|1994|87
+Mason Mount|ENG|AM|1999|78
+Amad Diallo|CIV|RW|2002|81|85
+Matheus Cunha|BRA|LW|1999|83
+Bryan Mbeumo|CMR|RW|1999|83
+Benjamin Šeško|SVN|ST|2003|80|87
+Joshua Zirkzee|NED|ST|2001|76
+Chido Obi|DEN|ST|2007|62|82`,
+  NEW: `
+Nick Pope|ENG|GK|1992|82
+Aaron Ramsdale|ENG|GK|1998|77
+John Ruddy|ENG|GK|1986|62
+Sven Botman|NED|CB|2000|80
+Fabian Schär|SUI|CB|1991|81
+Dan Burn|ENG|CB|1992|79
+Malick Thiaw|GER|CB|2001|79|83
+Jamaal Lascelles|ENG|CB|1993|72
+Kieran Trippier|ENG|RB|1990|79
+Tino Livramento|ENG|RB|2002|79|85
+Lewis Hall|ENG|LB|2004|79|85
+Sandro Tonali|ITA|DM|2000|85
+Bruno Guimarães|BRA|CM|1997|86
+Joelinton|BRA|CM|1996|81
+Joe Willock|ENG|CM|1999|75
+Jacob Ramsey|ENG|CM|2001|76
+Lewis Miley|ENG|CM|2006|72|84
+Jacob Murphy|ENG|RW|1995|78
+Anthony Elanga|SWE|RW|2002|80|83
+Harvey Barnes|ENG|LW|1997|78
+Anthony Gordon|ENG|LW|2001|82
+Nick Woltemade|GER|ST|2002|80|85
+Yoane Wissa|COD|ST|1996|80
+William Osula|DEN|ST|2003|70|78`,
+  NFO: `
+Matz Sels|BEL|GK|1992|81
+John Victor|BRA|GK|1996|70
+Angus Gunn|SCO|GK|1996|70
+Murillo|BRA|CB|2002|81|86
+Nikola Milenković|SRB|CB|1997|81
+Morato|BRA|CB|2001|74
+Willy Boly|CIV|CB|1991|72
+Jair Cunha|BRA|CB|2005|68|80
+Ola Aina|NGA|RB|1996|79
+Nicolò Savona|ITA|RB|2003|74|81
+Neco Williams|WAL|LB|2001|77
+Oleksandr Zinchenko|UKR|LB|1996|77
+Elliot Anderson|ENG|DM|2002|81|86
+Ibrahim Sangaré|CIV|DM|1997|77
+Douglas Luiz|BRA|CM|1998|78
+Nicolás Domínguez|ARG|CM|1998|76
+Ryan Yates|ENG|CM|1997|73
+James McAtee|ENG|AM|2002|75|81
+Morgan Gibbs-White|ENG|AM|2000|82
+Omari Hutchinson|ENG|RW|2003|76|82
+Callum Hudson-Odoi|ENG|LW|2000|77
+Dan Ndoye|SUI|RW|2000|79
+Dilane Bakwa|FRA|LW|2002|74
+Chris Wood|NZL|ST|1991|80
+Igor Jesus|BRA|ST|2001|76
+Arnaud Kalimuendo|FRA|ST|2002|76
+Taiwo Awoniyi|NGA|ST|1997|72`,
+  SUN: `
+Robin Roefs|NED|GK|2003|74|81
+Anthony Patterson|ENG|GK|2000|70
+Omar Alderete|PAR|CB|1996|76
+Nordi Mukiele|FRA|CB|1997|76
+Dan Ballard|NIR|CB|1999|72
+Luke O'Nien|ENG|CB|1994|69
+Trai Hume|NIR|RB|2002|72
+Lutsharel Geertruida|NED|RB|2000|75
+Reinildo Mandava|MOZ|LB|1994|76
+Arthur Masuaku|COD|LB|1993|72
+Dennis Cirkin|ENG|LB|2002|68
+Granit Xhaka|SUI|DM|1992|82
+Noah Sadiki|COD|DM|2004|73|81
+Habib Diarra|SEN|CM|2004|75|82
+Dan Neil|ENG|CM|2001|70
+Enzo Le Fée|FRA|CM|2000|75
+Chris Rigg|ENG|AM|2007|68|84
+Simon Adingra|CIV|LW|2002|75
+Chemsdine Talbi|MAR|RW|2005|72|81
+Bertrand Traoré|BFA|RW|1995|73
+Patrick Roberts|ENG|RW|1997|70
+Romaine Mundle|ENG|LW|2003|68
+Wilson Isidor|FRA|ST|2000|75
+Brian Brobbey|NED|ST|2002|76
+Eliezer Mayenda|ESP|ST|2005|70|80`,
+  TOT: `
+Guglielmo Vicario|ITA|GK|1996|83
+Antonín Kinský|CZE|GK|2003|70|80
+Brandon Austin|ENG|GK|1999|60
+Cristian Romero|ARG|CB|1998|85
+Micky van de Ven|NED|CB|2001|83|86
+Kevin Danso|AUT|CB|1998|77
+Radu Drăgușin|ROU|CB|2002|75|81
+Pedro Porro|ESP|RB|1999|83
+Djed Spence|ENG|RB|2000|76
+Destiny Udogie|ITA|LB|2002|80|84
+Ben Davies|WAL|LB|1993|74
+João Palhinha|POR|DM|1995|83
+Rodrigo Bentancur|URU|DM|1997|80
+Yves Bissouma|MLI|DM|1996|79
+Pape Matar Sarr|SEN|CM|2002|79|83
+Archie Gray|ENG|CM|2006|74|86
+Lucas Bergvall|SWE|CM|2006|75|87
+James Maddison|ENG|AM|1996|82
+Xavi Simons|NED|AM|2003|83|88
+Mohammed Kudus|GHA|RW|2000|82
+Dejan Kulusevski|SWE|RW|2000|82
+Brennan Johnson|WAL|RW|2001|79
+Wilson Odobert|FRA|LW|2004|72|80
+Mathys Tel|FRA|LW|2005|74|86
+Dominic Solanke|ENG|ST|1997|80
+Randal Kolo Muani|FRA|ST|1998|80
+Richarlison|BRA|ST|1997|77`,
+  WHU: `
+Alphonse Areola|FRA|GK|1993|78
+Mads Hermansen|DEN|GK|2000|76|81
+Max Kilman|ENG|CB|1997|77
+Konstantinos Mavropanos|GRE|CB|1997|76
+Jean-Clair Todibo|FRA|CB|1999|78
+Aaron Wan-Bissaka|ENG|RB|1997|78
+Kyle Walker-Peters|ENG|RB|1997|75
+El Hadji Malick Diouf|SEN|LB|2004|75|83
+Oliver Scarles|ENG|LB|2005|66|78
+Tomáš Souček|CZE|DM|1995|77
+Guido Rodríguez|ARG|DM|1994|76
+Soungoutou Magassa|FRA|DM|2003|71|80
+James Ward-Prowse|ENG|CM|1994|76
+Mateus Fernandes|POR|CM|2004|73|82
+Andy Irving|SCO|CM|2000|69
+Lucas Paquetá|BRA|AM|1997|81
+Jarrod Bowen|ENG|RW|1996|82
+Crysencio Summerville|NED|LW|2001|76
+Luis Guilherme|BRA|RW|2006|66|80
+Niclas Füllkrug|GER|ST|1993|77
+Callum Wilson|ENG|ST|1992|74
+Callum Marshall|NIR|ST|2004|64|76`,
+  WOL: `
+José Sá|POR|GK|1993|78
+Sam Johnstone|ENG|GK|1993|72
+Dan Bentley|ENG|GK|1993|66
+Toti Gomes|POR|CB|1999|75
+Santiago Bueno|URU|CB|1998|74
+Emmanuel Agbadou|CIV|CB|1997|75
+Yerson Mosquera|COL|CB|2001|74
+Ladislav Krejčí|CZE|CB|1999|75
+Matt Doherty|IRL|RB|1992|71
+Jackson Tchatchoua|CMR|RB|2001|72
+Pedro Lima|BRA|RB|2006|68|80
+Hugo Bueno|ESP|LB|2002|72
+David Møller Wolfe|NOR|LB|2002|70
+André|BRA|DM|2001|76|81
+João Gomes|BRA|DM|2001|78|82
+Jean-Ricner Bellegarde|FRA|CM|1998|74
+Marshall Munetsi|ZIM|CM|1996|73
+Fer López|ESP|AM|2004|70|82
+Jhon Arias|COL|RW|1997|77
+Rodrigo Gomes|POR|RW|2003|71|79
+Hwang Hee-chan|KOR|LW|1996|73
+Jørgen Strand Larsen|NOR|ST|2000|77
+Tolu Arokodare|NGA|ST|2000|73
+Saša Kalajdžić|AUT|ST|1997|70`,
+};

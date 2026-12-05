@@ -1,0 +1,469 @@
+// LaLiga 2025/26 first-team squads (after the summer 2025 window).
+export default {
+  ALA: `
+Antonio Sivera|ESP|GK|1996|75
+Raúl Fernández|ESP|GK|1988|68
+Facundo Garcés|ARG|CB|1999|73
+Nahuel Tenaglia|ARG|CB|1996|74
+Moussa Diarra|MLI|CB|2000|72
+Víctor Parada|ESP|CB|2002|70
+Jonny Otto|ESP|RB|1994|72
+Manu Sánchez|ESP|LB|2000|72
+Antonio Blanco|ESP|DM|2000|74
+Ander Guevara|ESP|DM|1997|74
+Jon Guridi|ESP|CM|1995|72
+Carlos Benavídez|URU|CM|1998|72
+Pablo Ibáñez|ESP|CM|1998|73
+Carles Aleñá|ESP|AM|1998|73
+Denis Suárez|ESP|AM|1994|73
+Carlos Vicente|ESP|RW|1999|74
+Abde Rebbach|ALG|LW|1998|70
+Calebe|BRA|LW|2000|70
+Toni Martínez|ESP|ST|1997|74
+Lucas Boyé|ARG|ST|1996|74
+Mariano Díaz|DOM|ST|1993|70`,
+  ATH: `
+Unai Simón|ESP|GK|1997|84
+Álex Padilla|MEX|GK|2003|70|78
+Dani Vivian|ESP|CB|1999|80
+Yeray Álvarez|ESP|CB|1995|77
+Aitor Paredes|ESP|CB|2000|77
+Unai Egiluz|ESP|CB|2002|70
+Óscar de Marcos|ESP|RB|1989|74
+Andoni Gorosabel|ESP|RB|1996|75
+Jesús Areso|ESP|RB|1999|74
+Yuri Berchiche|ESP|LB|1990|76
+Adama Boiro|ESP|LB|2002|70
+Mikel Jauregizar|ESP|DM|2003|77|84
+Beñat Prados|ESP|DM|2001|74
+Mikel Vesga|ESP|DM|1993|74
+Oihan Sancet|ESP|CM|2000|80|84
+Iñigo Ruiz de Galarreta|ESP|CM|1993|78
+Unai Gómez|ESP|CM|2003|72
+Álex Berenguer|ESP|AM|1995|76
+Iñaki Williams|GHA|RW|1994|80
+Robert Navarro|ESP|RW|2002|73
+Nico Williams|ESP|LW|2002|85|88
+Gorka Guruzeta|ESP|ST|1996|76
+Maroan Sannadi|MAR|ST|2001|70`,
+  ATM: `
+Jan Oblak|SVN|GK|1993|87
+Juan Musso|ARG|GK|1994|76
+José María Giménez|URU|CB|1995|81
+Robin Le Normand|ESP|CB|1996|81
+Dávid Hancko|SVK|CB|1997|81
+Clément Lenglet|FRA|CB|1995|76
+Marc Pubill|ESP|RB|2003|75|82
+Nahuel Molina|ARG|RB|1998|79
+Matteo Ruggeri|ITA|LB|2002|77
+Javi Galán|ESP|LB|1994|74
+Koke|ESP|DM|1992|80
+Pablo Barrios|ESP|DM|2003|80|86
+Johnny Cardoso|USA|DM|2001|77
+Conor Gallagher|ENG|CM|2000|81
+Álex Baena|ESP|CM|2001|83|86
+Rodrigo Mendoza|ESP|CM|2005|70|82
+Thiago Almada|ARG|AM|2001|80
+Antoine Griezmann|FRA|AM|1991|85
+Giuliano Simeone|ARG|RW|2002|78|83
+Nicolás González|ARG|RW|1998|80
+Giacomo Raspadori|ITA|LW|2000|78
+Julián Álvarez|ARG|ST|2000|87|89
+Alexander Sørloth|NOR|ST|1995|82`,
+  BAR: `
+Joan García|ESP|GK|2001|82|87
+Marc-André ter Stegen|GER|GK|1992|86
+Wojciech Szczęsny|POL|GK|1990|80
+Pau Cubarsí|ESP|CB|2007|82|91
+Ronald Araújo|URU|CB|1999|83
+Eric García|ESP|CB|2001|79
+Andreas Christensen|DEN|CB|1996|79
+Jules Koundé|FRA|RB|1998|85
+Alejandro Balde|ESP|LB|2003|82|87
+Gerard Martín|ESP|LB|2002|72
+Frenkie de Jong|NED|DM|1997|86
+Marc Casadó|ESP|DM|2003|76|82
+Marc Bernal|ESP|DM|2007|70|86
+Pedri|ESP|CM|2002|88|91
+Gavi|ESP|CM|2004|82|88
+Fermín López|ESP|CM|2003|80|85
+Dani Olmo|ESP|AM|1998|84
+Lamine Yamal|ESP|RW|2007|89|96
+Roony Bardghji|SWE|RW|2005|70|83
+Raphinha|BRA|LW|1996|88
+Marcus Rashford|ENG|LW|1997|80
+Robert Lewandowski|POL|ST|1988|87
+Ferran Torres|ESP|ST|2000|79`,
+  BET: `
+Pau López|ESP|GK|1994|78
+Álvaro Valles|ESP|GK|1997|76
+Adrián|ESP|GK|1987|70
+Diego Llorente|ESP|CB|1993|77
+Marc Bartra|ESP|CB|1991|76
+Natan|BRA|CB|2001|76
+Valentín Gómez|ARG|CB|2003|74|81
+Héctor Bellerín|ESP|RB|1995|75
+Aitor Ruibal|ESP|RB|1996|74
+Ricardo Rodríguez|SUI|LB|1992|76
+Junior Firpo|ESP|LB|1996|72
+Marc Roca|ESP|DM|1996|77
+Sofyan Amrabat|MAR|DM|1996|78
+Sergi Altimira|ESP|DM|2001|75
+Isco|ESP|AM|1992|82
+Giovani Lo Celso|ARG|CM|1996|80
+Pablo Fornals|ESP|CM|1996|77
+Nelson Deossa|COL|CM|2000|74
+Antony|BRA|RW|2000|80
+Rodrigo Riquelme|ESP|LW|2000|75
+Abde Ezzalzouli|MAR|LW|2001|79
+Cucho Hernández|COL|ST|1999|78
+Chimy Ávila|ARG|ST|1994|74
+Cédric Bakambu|COD|ST|1991|73`,
+  CEL: `
+Ionuț Radu|ROU|GK|1997|74
+Iván Villar|ESP|GK|1997|70
+Carl Starfelt|SWE|CB|1995|75
+Marcos Alonso|ESP|CB|1990|74
+Javi Rodríguez|ESP|CB|2003|72|79
+Carlos Domínguez|ESP|CB|2001|72
+Óscar Mingueza|ESP|RB|1999|77
+Javi Rueda|ESP|RB|2003|70
+Sergio Carreira|ESP|LB|2000|73
+Mihailo Ristić|SRB|LB|1995|72
+Ilaix Moriba|GUI|DM|2003|74|80
+Fran Beltrán|ESP|DM|1999|74
+Hugo Sotelo|ESP|CM|2003|72|79
+Damián Rodríguez|ESP|CM|2002|72
+Hugo Álvarez|ESP|AM|2003|74|81
+Franco Cervi|ARG|AM|1994|72
+Williot Swedberg|SWE|RW|2004|72|80
+Pablo Durán|ESP|RW|2001|72
+Bryan Zaragoza|ESP|LW|2001|75
+Iago Aspas|ESP|ST|1987|79
+Borja Iglesias|ESP|ST|1993|76
+Ferran Jutglà|ESP|ST|1999|74`,
+  ELC: `
+Iñaki Peña|ESP|GK|1999|74
+Matías Dituro|ARG|GK|1987|71
+Pedro Bigas|ESP|CB|1990|71
+David Affengruber|AUT|CB|2001|72
+Víctor Chust|ESP|CB|2000|72
+Bambo Diaby|SEN|CB|1997|70
+Álvaro Núñez|ESP|RB|2000|71
+Héctor Fort|ESP|RB|2006|70|81
+Adrià Pedrosa|ESP|LB|1998|73
+Léo Petrot|FRA|LB|1997|70
+Federico Redondo|ARG|DM|2003|72|79
+Marc Aguado|ESP|DM|2000|72
+Aleix Febas|ESP|CM|1996|72
+Martim Neto|POR|CM|2003|70|78
+Josan|ESP|AM|1989|70
+Germán Valera|ESP|AM|2002|70
+Grady Diangana|ENG|RW|1998|72
+Yago Santiago|ESP|RW|2003|68
+Tete Morente|ESP|LW|1996|71
+Rafa Mir|ESP|ST|1997|73
+André Silva|POR|ST|1995|75
+Álvaro Rodríguez|URU|ST|2004|70|79`,
+  ESP: `
+Marko Dmitrović|SRB|GK|1992|76
+Ángel Fortuño|ESP|GK|2001|66
+Leandro Cabrera|URU|CB|1991|74
+Fernando Calero|ESP|CB|1995|73
+Clemens Riedel|GER|CB|2003|70
+Miguel Rubio|ESP|CB|1998|70
+Omar El Hilali|MAR|RB|2003|73|79
+Rubén Sánchez|ESP|RB|2001|70
+Carlos Romero|ESP|LB|2001|74|79
+Pol Lozano|ESP|DM|1999|73
+Urko González|ESP|DM|2001|72
+Edu Expósito|ESP|CM|1996|74
+Ramón Terrats|ESP|CM|2000|72
+Charles Pickel|SUI|CM|1997|71
+Pere Milla|ESP|AM|1992|72
+Tyrhys Dolan|ENG|LW|2001|72
+Javi Puado|ESP|RW|1998|76
+Jofre Carreras|ESP|RW|2001|72
+Antoniu Roca|ESP|LW|2002|68
+Roberto Fernández|ESP|ST|2002|72|79
+Kike García|ESP|ST|1989|72`,
+  GET: `
+David Soria|ESP|GK|1993|79
+Jiří Letáček|CZE|GK|1999|70
+Djené|TOG|CB|1991|77
+Domingos Duarte|POR|CB|1995|75
+Abdel Abqar|MAR|CB|1999|73
+Juan Berrocal|ESP|CB|1999|72
+Juan Iglesias|ESP|RB|1998|73
+Allan Nyom|CMR|RB|1988|70
+Diego Rico|ESP|LB|1993|73
+Davinchi|ESP|LB|2006|66|78
+Mauro Arambarri|URU|DM|1995|77
+Luis Milla|ESP|DM|1994|76
+Mario Martín|ESP|CM|2004|70|78
+Yvan Neyou|CMR|CM|1997|72
+Javi Muñoz|ESP|CM|1995|70
+Carles Pérez|ESP|AM|1998|72
+Coba da Costa|POR|AM|2002|66
+Adrián Liso|ESP|RW|2005|70|80
+Abu Kamara|ENG|LW|2003|68
+Borja Mayoral|ESP|ST|1997|75
+Juanmi|ESP|ST|1993|72
+Álex Sancris|ESP|ST|2004|66`,
+  GIR: `
+Dominik Livaković|CRO|GK|1995|78
+Paulo Gazzaniga|ARG|GK|1992|76
+David López|ESP|CB|1989|74
+Daley Blind|NED|CB|1990|75
+Alejandro Francés|ESP|CB|2002|73
+Vitor Reis|BRA|CB|2006|68|84
+Arnau Martínez|ESP|RB|2003|75|80
+Hugo Rincón|ESP|RB|2003|70
+Álex Moreno|ESP|LB|1993|75
+Axel Witsel|BEL|DM|1989|77
+Jhon Solís|COL|DM|2004|72|80
+Yangel Herrera|VEN|CM|1998|77
+Iván Martín|ESP|CM|1999|75
+Thomas Lemar|FRA|CM|1995|74
+Donny van de Beek|NED|CM|1997|72
+Viktor Tsygankov|UKR|RW|1997|78
+Azzedine Ounahi|MAR|AM|2000|76
+Bryan Gil|ESP|LW|2001|74
+Joel Roca|ESP|LW|2005|68|79
+Portu|ESP|RW|1992|72
+Vladyslav Vanat|UKR|ST|2002|74|81
+Abel Ruiz|ESP|ST|2000|74
+Cristhian Stuani|URU|ST|1986|72`,
+  LEV: `
+Mathew Ryan|AUS|GK|1992|74
+Pablo Campos|ESP|GK|2001|66
+Adrián de la Fuente|ESP|CB|1999|70
+Unai Elgezabal|ESP|CB|1993|70
+Matías Moreno|ARG|CB|2003|70|78
+Alan Matturro|URU|CB|2004|68|78
+Jeremy Toljan|GER|RB|1994|70
+Diego Pampín|ESP|LB|2000|68
+Oriol Rey|ESP|DM|1998|70
+Unai Vencedor|ESP|DM|2000|72
+Kervin Arriaga|HON|DM|1998|72
+Pablo Martínez|ESP|CM|1998|72
+Jon Ander Olasagasti|ESP|CM|2000|70
+Carlos Álvarez|ESP|AM|2003|74|81
+Iván Romero|ESP|AM|2001|72
+Víctor García|ESP|RW|1997|68
+Kareem Tunde|NGA|RW|2002|66
+José Luis Morales|ESP|LW|1987|70
+Roger Brugué|ESP|LW|1996|70
+Etta Eyong|CMR|ST|2003|74|81
+Carlos Espí|ESP|ST|2005|68|79`,
+  MLL: `
+Leo Román|ESP|GK|2000|75
+Lucas Bergström|FIN|GK|2002|68
+Martin Valjent|SVK|CB|1995|76
+Antonio Raíllo|ESP|CB|1991|75
+Marash Kumbulla|ALB|CB|2000|73
+Siebe Van der Heyden|BEL|CB|1998|72
+Pablo Maffeo|ARG|RB|1997|76
+Mateu Morey|ESP|RB|2000|70
+Johan Mojica|COL|LB|1992|74
+Toni Lato|ESP|LB|1997|72
+Samú Costa|POR|DM|2000|76
+Omar Mascarell|ESP|DM|1993|72
+Manu Morlanes|ESP|CM|1999|74
+Sergi Darder|ESP|CM|1993|76
+Antonio Sánchez|ESP|CM|1997|72
+Pablo Torre|ESP|AM|2003|72|80
+Takuma Asano|JPN|RW|1994|72
+Jan Virgili|ESP|RW|2006|68|80
+Javi Llabrés|ESP|LW|2002|70
+Dani Rodríguez|ESP|LW|1988|72
+Vedat Muriqi|KOS|ST|1994|77
+Mateo Joseph|ESP|ST|2003|70|78
+Abdón Prats|ESP|ST|1992|70`,
+  OSA: `
+Sergio Herrera|ESP|GK|1993|77
+Aitor Fernández|ESP|GK|1991|73
+Alejandro Catena|ESP|CB|1994|76
+Enzo Boyomo|CMR|CB|2001|74
+Jorge Herrando|ESP|CB|2001|72
+Valentin Rosier|FRA|RB|1996|72
+Abel Bretones|ESP|LB|2000|73
+Juan Cruz|ESP|LB|1992|72
+Lucas Torró|ESP|DM|1994|75
+Jon Moncayola|ESP|DM|1998|75
+Iker Muñoz|ESP|CM|2002|72
+Aimar Oroz|ESP|CM|2001|76|81
+Asier Osambela|ESP|CM|2004|66
+Moi Gómez|ESP|AM|1994|74
+Kike Barja|ESP|LW|1997|70
+Rubén García|ESP|RW|1993|73
+Víctor Muñoz|ESP|LW|2003|72|80
+Ante Budimir|CRO|ST|1991|77
+Raúl García|ESP|ST|2000|72
+Unai García|ESP|CB|1992|71
+Iker Benito|ESP|RW|2002|68`,
+  OVI: `
+Aarón Escandell|ESP|GK|1995|72
+Horațiu Moldovan|ROU|GK|1998|70
+David Costas|ESP|CB|1995|70
+Dani Calvo|ESP|CB|1994|70
+Eric Bailly|CIV|CB|1994|72
+Lucas Ahijado|ESP|RB|1995|68
+Nacho Vidal|ESP|RB|1995|70
+Javi López|ESP|LB|2002|70
+Santi Cazorla|ESP|CM|1984|74
+Kwasi Sibo|GHA|DM|1998|70
+Alberto Reina|ESP|CM|1998|70
+Leander Dendoncker|BEL|DM|1995|73
+Luka Ilić|SRB|AM|1999|70
+Santiago Colombatto|ARG|CM|1997|72
+Ilyas Chaira|MAR|LW|2001|70
+Haissem Hassan|FRA|RW|2002|72
+Josip Brekalo|CRO|LW|1998|72
+Salomón Rondón|VEN|ST|1989|74
+Federico Viñas|URU|ST|1998|72
+Álex Forés|ESP|ST|2001|68`,
+  RAY: `
+Augusto Batalla|ARG|GK|1996|75
+Dani Cárdenas|ESP|GK|1997|70
+Florian Lejeune|FRA|CB|1991|76
+Abdul Mumin|GHA|CB|1998|73
+Luiz Felipe|ITA|CB|1997|74
+Andrei Rațiu|ROU|RB|1998|76
+Iván Balliu|ALB|RB|1992|72
+Pep Chavarría|ESP|LB|1998|74
+Alfonso Espino|URU|LB|1992|72
+Óscar Valentín|ESP|DM|1994|74
+Pathé Ciss|SEN|DM|1994|74
+Unai López|ESP|CM|1995|75
+Gerard Gumbau|ESP|CM|1994|72
+Óscar Trejo|ARG|AM|1988|72
+Isi Palazón|ESP|AM|1994|77
+Jorge de Frutos|ESP|RW|1997|76
+Fran Pérez|ESP|RW|2002|72
+Álvaro García|ESP|LW|1992|74
+Sergio Camello|ESP|ST|2001|74
+Alemão|BRA|ST|1998|72
+Randy Nteka|FRA|ST|1997|70`,
+  RMA: `
+Thibaut Courtois|BEL|GK|1992|89
+Andriy Lunin|UKR|GK|1999|79
+Fran González|ESP|GK|2005|62|78
+Antonio Rüdiger|GER|CB|1993|85
+Éder Militão|BRA|CB|1998|84
+Dean Huijsen|ESP|CB|2005|80|89
+David Alaba|AUT|CB|1992|80
+Raúl Asencio|ESP|CB|2003|76|83
+Trent Alexander-Arnold|ENG|RB|1998|86
+Dani Carvajal|ESP|RB|1992|84
+Álvaro Carreras|ESP|LB|2003|80|86
+Ferland Mendy|FRA|LB|1995|80
+Fran García|ESP|LB|1999|77
+Aurélien Tchouaméni|FRA|DM|2000|85
+Eduardo Camavinga|FRA|CM|2002|84|87
+Federico Valverde|URU|CM|1998|88
+Dani Ceballos|ESP|CM|1996|78
+Arda Güler|TUR|AM|2005|81|90
+Jude Bellingham|ENG|AM|2003|89|92
+Rodrygo|BRA|RW|2001|84
+Franco Mastantuono|ARG|RW|2007|74|90
+Brahim Díaz|MAR|RW|1999|81
+Vinícius Júnior|BRA|LW|2000|89
+Kylian Mbappé|FRA|ST|1998|91
+Endrick|BRA|ST|2006|76|89
+Gonzalo García|ESP|ST|2004|72|82`,
+  RSO: `
+Álex Remiro|ESP|GK|1995|82
+Unai Marrero|ESP|GK|2001|70
+Igor Zubeldia|ESP|CB|1997|79
+Duje Ćaleta-Car|CRO|CB|1996|75
+Jon Pacheco|ESP|CB|2001|74
+Jon Martín|ESP|CB|2006|70|84
+Jon Aramburu|VEN|RB|2002|75
+Hamari Traoré|MLI|RB|1992|73
+Sergio Gómez|ESP|LB|2000|76
+Aihen Muñoz|ESP|LB|1997|72
+Beñat Turrientes|ESP|DM|2002|74|80
+Jon Gorrotxategi|ESP|DM|2003|72
+Brais Méndez|ESP|CM|1997|79
+Carlos Soler|ESP|CM|1997|78
+Pablo Marín|ESP|CM|2003|72
+Arsen Zakharyan|RUS|AM|2003|75|82
+Takefusa Kubo|JPN|RW|2001|82
+Gonçalo Guedes|POR|RW|1996|76
+Ander Barrenetxea|ESP|LW|2001|78
+Mikel Oyarzabal|ESP|ST|1997|83
+Orri Óskarsson|ISL|ST|2004|74|82
+Umar Sadiq|NGA|ST|1997|72`,
+  SEV: `
+Ørjan Nyland|NOR|GK|1990|76
+Odysseas Vlachodimos|GRE|GK|1994|73
+Kike Salas|ESP|CB|2002|74
+Tanguy Nianzou|FRA|CB|2002|74
+Fábio Cardoso|POR|CB|1994|74
+César Azpilicueta|ESP|CB|1989|74
+Andrés Castrín|ARG|CB|2004|66
+José Ángel Carmona|ESP|RB|2002|75
+Juanlu Sánchez|ESP|RB|2003|75|80
+Gabriel Suazo|CHI|LB|1997|74
+Nemanja Gudelj|SRB|DM|1991|76
+Lucien Agoumé|FRA|DM|2002|74
+Batista Mendy|FRA|DM|2000|73
+Djibril Sow|SUI|CM|1997|76
+Alexis Sánchez|CHI|AM|1988|74
+Rubén Vargas|SUI|AM|1998|77
+Adnan Januzaj|BEL|RW|1995|72
+Chidera Ejuke|NGA|LW|1998|74
+Peque Fernández|ESP|LW|2002|72
+Isaac Romero|ESP|ST|2000|74
+Akor Adams|NGA|ST|2000|74
+Alfon González|ESP|ST|1999|72`,
+  VAL: `
+Julen Agirrezabala|ESP|GK|2000|74
+Stole Dimitrievski|MKD|GK|1993|74
+César Tárrega|ESP|CB|2002|76|81
+Mouctar Diakhaby|GUI|CB|1996|75
+José Copete|ESP|CB|1999|73
+Eray Cömert|SUI|CB|1998|71
+Dimitri Foulquier|FRA|RB|1993|72
+Thierry Correia|POR|RB|1999|72
+José Gayà|ESP|LB|1995|77
+Jesús Vázquez|ESP|LB|2003|72|79
+Pepelu|ESP|DM|1998|76
+Javi Guerra|ESP|CM|2003|77|84
+Baptiste Santamaria|FRA|DM|1995|74
+André Almeida|POR|CM|2000|75
+Filip Ugrinić|SUI|CM|1999|72
+Diego López|ESP|AM|2002|76|82
+Luis Rioja|ESP|LW|1993|74
+Arnaut Danjuma|NED|LW|1997|75
+Largie Ramazani|BEL|RW|2001|73
+Hugo Duro|ESP|ST|1999|75
+Lucas Beltrán|ARG|ST|2001|74
+Dani Raba|ESP|ST|1995|72`,
+  VIL: `
+Luiz Júnior|BRA|GK|2001|74
+Arnau Tenas|ESP|GK|2001|72
+Diego Conde|ESP|GK|1998|72
+Juan Foyth|ARG|CB|1998|78
+Renato Veiga|POR|CB|2003|77|83
+Rafa Marín|ESP|CB|2002|76|81
+Logan Costa|CPV|CB|2001|74
+Willy Kambwala|FRA|CB|2004|70|79
+Santiago Mouriño|URU|RB|2002|74
+Kiko Femenía|ESP|RB|1991|72
+Sergi Cardona|ESP|LB|1999|76
+Alfonso Pedraza|ESP|LB|1996|76
+Thomas Partey|GHA|DM|1993|80
+Santi Comesaña|ESP|DM|1996|77
+Pape Gueye|SEN|CM|1999|77
+Dani Parejo|ESP|CM|1989|78
+Alberto Moleiro|ESP|AM|2003|78|85
+Nicolas Pépé|CIV|RW|1995|78
+Tajon Buchanan|CAN|RW|1999|76
+Ilias Akhomach|MAR|LW|2004|73|80
+Ayoze Pérez|ESP|LW|1993|80
+Gerard Moreno|ESP|ST|1992|80
+Georges Mikautadze|GEO|ST|2000|78
+Tani Oluwaseyi|CAN|ST|2000|70`,
+};

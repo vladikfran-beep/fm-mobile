@@ -1,0 +1,456 @@
+// Serie A 2025/26 first-team squads (after the summer 2025 window).
+export default {
+  ATA: `
+Marco Carnesecchi|ITA|GK|2000|82|85
+Marco Sportiello|ITA|GK|1992|72
+Francesco Rossi|ITA|GK|1991|62
+Berat Djimsiti|ALB|CB|1993|78
+Isak Hien|SWE|CB|1999|78
+Odilon Kossounou|CIV|CB|2001|77
+Giorgio Scalvini|ITA|CB|2003|78|85
+Sead Kolašinac|BIH|CB|1993|76
+Honest Ahanor|ITA|CB|2008|66|85
+Raoul Bellanova|ITA|RB|2000|78
+Davide Zappacosta|ITA|RB|1992|76
+Nicola Zalewski|POL|LB|2002|76
+Lorenzo Bernasconi|ITA|LB|2003|70
+Marten de Roon|NED|DM|1991|79
+Éderson|BRA|DM|1999|82
+Mario Pašalić|CRO|CM|1995|78
+Yunus Musah|USA|CM|2002|76
+Charles De Ketelaere|BEL|AM|2001|82
+Lazar Samardžić|SRB|AM|2002|77
+Ademola Lookman|NGA|LW|1997|84
+Kamaldeen Sulemana|GHA|RW|2002|72
+Gianluca Scamacca|ITA|ST|1999|78
+Nikola Krstović|MNE|ST|2000|76
+Daniel Maldini|ITA|ST|2001|74`,
+  BOL: `
+Łukasz Skorupski|POL|GK|1991|78
+Federico Ravaglia|ITA|GK|1999|72
+Jhon Lucumí|COL|CB|1998|79
+Martin Erlić|CRO|CB|1998|74
+Nicolò Casale|ITA|CB|1998|74
+Torbjørn Heggem|NOR|CB|1999|74
+Emil Holm|SWE|RB|2000|77
+Nadir Zortea|ITA|RB|1999|74
+Lorenzo De Silvestri|ITA|RB|1988|72
+Juan Miranda|ESP|LB|2000|76
+Charalampos Lykogiannis|GRE|LB|1993|72
+Remo Freuler|SUI|DM|1992|79
+Nikola Moro|CRO|DM|1998|75
+Lewis Ferguson|SCO|CM|1999|79
+Tommaso Pobega|ITA|CM|1999|75
+Giovanni Fabbian|ITA|CM|2003|74|81
+Jens Odgaard|DEN|AM|1999|76
+Riccardo Orsolini|ITA|RW|1997|80
+Jonathan Rowe|ENG|LW|2003|74|80
+Federico Bernardeschi|ITA|RW|1994|75
+Benjamín Domínguez|ARG|LW|2003|72|80
+Santiago Castro|ARG|ST|2004|77|85
+Thijs Dallinga|NED|ST|2000|74
+Ciro Immobile|ITA|ST|1990|76`,
+  CAG: `
+Elia Caprile|ITA|GK|2001|75|80
+Alen Sherri|ALB|GK|1997|66
+Yerry Mina|COL|CB|1994|74
+Sebastiano Luperto|ITA|CB|1996|73
+Alberto Dossena|ITA|CB|1998|72
+Juan Rodríguez|URU|CB|2003|66
+Gabriele Zappa|ITA|RB|1999|72
+Marco Palestra|ITA|RB|2005|70|80
+Adam Obert|SVK|LB|2002|70
+Tommaso Augello|ITA|LB|1994|70
+Michel Adopo|FRA|DM|2000|72
+Matteo Prati|ITA|DM|2003|70
+Alessandro Deiola|ITA|CM|1995|70
+Gianluca Gaetano|ITA|CM|2000|74
+Marko Rog|CRO|CM|1995|70
+Michael Folorunsho|ITA|AM|1998|72
+Zito Luvumbo|ANG|RW|2002|72
+Mattia Felici|ITA|LW|2001|68
+Sebastiano Esposito|ITA|ST|2002|73
+Andrea Belotti|ITA|ST|1993|72
+Semih Kılıçsoy|TUR|ST|2005|70|80
+Leonardo Pavoletti|ITA|ST|1988|68`,
+  COM: `
+Jean Butez|FRA|GK|1995|77
+Mauro Vigorito|ITA|GK|1990|66
+Diego Carlos|BRA|CB|1993|76
+Marc-Oliver Kempf|GER|CB|1995|74
+Jacobo Ramón|ESP|CB|2005|72|82
+Edoardo Goldaniga|ITA|CB|1993|70
+Ivan Smolčić|CRO|RB|2000|72
+Mergim Vojvoda|KOS|RB|1995|71
+Álex Valle|ESP|LB|2004|72|80
+Alberto Moreno|ESP|LB|1992|72
+Máximo Perrone|ARG|DM|2003|76|82
+Sergi Roberto|ESP|DM|1992|74
+Lucas da Cunha|FRA|CM|2001|75
+Maxence Caqueret|FRA|CM|2000|76
+Martin Baturina|CRO|AM|2003|76|83
+Nico Paz|ARG|AM|2004|80|88
+Jesús Rodríguez|ESP|RW|2005|74|84
+Jayden Addai|NED|RW|2005|68|79
+Assane Diao|SEN|LW|2005|74|83
+Álvaro Morata|ESP|ST|1992|78
+Tasos Douvikas|GRE|ST|1999|74`,
+  CRE: `
+Emil Audero|ITA|GK|1997|73
+Marco Silvestri|ITA|GK|1991|70
+Federico Baschirotto|ITA|CB|1996|72
+Matteo Bianchetti|ITA|CB|1993|70
+Filippo Terracciano|ITA|CB|2003|70
+Mikayil Faye|SEN|CB|2004|70|78
+Tommaso Barbieri|ITA|RB|2002|68
+Giuseppe Pezzella|ITA|LB|1997|72
+Michele Collocolo|ITA|DM|1999|70
+Alberto Grassi|ITA|DM|1995|70
+Warren Bondo|FRA|CM|2003|72|79
+Martín Payero|ARG|CM|1998|72
+Franco Vázquez|ARG|AM|1989|72
+Jari Vandeputte|BEL|RW|1996|72
+Dennis Johnsen|NOR|LW|1998|70
+Jamie Vardy|ENG|ST|1987|74
+Federico Bonazzoli|ITA|ST|1997|72
+Antonio Sanabria|PAR|ST|1996|72
+Manuel De Luca|ITA|ST|1998|68
+David Okereke|NGA|RW|1997|70`,
+  FIO: `
+David de Gea|ESP|GK|1990|82
+Oliver Christensen|DEN|GK|1999|70
+Luca Lezzerini|ITA|GK|1995|64
+Luca Ranieri|ITA|CB|1999|76
+Marin Pongračić|CRO|CB|1997|76
+Pablo Marí|ESP|CB|1993|75
+Eman Košpo|BIH|CB|2007|64|80
+Dodô|BRA|RB|1998|79
+Niccolò Fortini|ITA|RB|2006|66|78
+Robin Gosens|GER|LB|1994|78
+Fabiano Parisi|ITA|LB|2000|74
+Nicolò Fagioli|ITA|DM|2001|77
+Hans Nicolussi Caviglia|ITA|DM|2000|74
+Simon Sohm|SUI|CM|2001|74
+Rolando Mandragora|ITA|CM|1997|77
+Cher Ndour|ITA|CM|2004|72|80
+Albert Guðmundsson|ISL|AM|1997|79
+Jacopo Fazzini|ITA|AM|2003|72
+Moise Kean|ITA|ST|2000|82
+Edin Džeko|BIH|ST|1986|76
+Roberto Piccoli|ITA|ST|2001|75`,
+  GEN: `
+Nicola Leali|ITA|GK|1993|72
+Benjamin Siegrist|SUI|GK|1992|70
+Johan Vásquez|MEX|CB|1998|76
+Leo Østigård|NOR|CB|1999|74
+Sebastian Otoa|DEN|CB|2004|68
+Alessandro Marcandalli|ITA|CB|2002|68
+Brooke Norton-Cuffy|ENG|RB|2004|72|80
+Stefano Sabelli|ITA|RB|1993|70
+Aarón Martín|ESP|LB|1997|74
+Morten Frendrup|DEN|DM|2001|76
+Milan Badelj|CRO|DM|1989|72
+Patrizio Masini|ITA|CM|2001|70
+Ruslan Malinovskyi|UKR|AM|1993|75
+Nicolae Stanciu|ROU|AM|1993|75
+Valentín Carboni|ARG|AM|2005|72|82
+Junior Messias|BRA|RW|1991|72
+Jeff Ekhator|ITA|ST|2006|66|80
+Caleb Ekuban|GHA|LW|1994|70
+Lorenzo Colombo|ITA|ST|2002|73
+Vitinha|POR|ST|2000|74
+Hugo Cuenca|PAR|LW|2004|66`,
+  INT: `
+Yann Sommer|SUI|GK|1988|86
+Josep Martínez|ESP|GK|1998|77
+Raffaele Di Gennaro|ITA|GK|1993|62
+Alessandro Bastoni|ITA|CB|1999|87
+Manuel Akanji|SUI|CB|1995|84
+Francesco Acerbi|ITA|CB|1988|81
+Stefan de Vrij|NED|CB|1992|81
+Yann Bisseck|GER|CB|2000|80
+Denzel Dumfries|NED|RB|1996|83
+Luis Henrique|BRA|RB|2001|76
+Matteo Darmian|ITA|RB|1989|77
+Federico Dimarco|ITA|LB|1997|85
+Carlos Augusto|BRA|LB|1999|78
+Hakan Çalhanoğlu|TUR|DM|1994|86
+Petar Sučić|CRO|CM|2003|76|84
+Nicolò Barella|ITA|CM|1997|87
+Henrikh Mkhitaryan|ARM|CM|1989|81
+Davide Frattesi|ITA|CM|1999|80
+Piotr Zieliński|POL|CM|1994|80
+Andy Diouf|FRA|AM|2003|75|81
+Lautaro Martínez|ARG|ST|1997|88
+Marcus Thuram|FRA|ST|1997|85
+Ange-Yoan Bonny|FRA|ST|2003|75|82
+Francesco Pio Esposito|ITA|ST|2005|72|85`,
+  JUV: `
+Michele Di Gregorio|ITA|GK|1997|82
+Mattia Perin|ITA|GK|1992|76
+Carlo Pinsoglio|ITA|GK|1990|62
+Gleison Bremer|BRA|CB|1997|85
+Pierre Kalulu|FRA|CB|2000|79
+Federico Gatti|ITA|CB|1998|78
+Lloyd Kelly|ENG|CB|1998|76
+Daniele Rugani|ITA|CB|1994|72
+João Mário|POR|RB|2000|74
+Andrea Cambiaso|ITA|LB|2000|81
+Juan Cabal|COL|LB|2001|74
+Manuel Locatelli|ITA|DM|1998|81
+Khéphren Thuram|FRA|CM|2001|81|84
+Teun Koopmeiners|NED|CM|1998|80
+Weston McKennie|USA|CM|1998|78
+Vasilije Adžić|MNE|CM|2006|68|82
+Kenan Yıldız|TUR|LW|2005|82|90
+Francisco Conceição|POR|RW|2002|79|84
+Edon Zhegrova|KOS|RW|1999|79
+Jonathan David|CAN|ST|2000|83
+Dušan Vlahović|SRB|ST|2000|82
+Loïs Openda|BEL|ST|2000|80
+Arkadiusz Milik|POL|ST|1994|74`,
+  LAZ: `
+Ivan Provedel|ITA|GK|1994|80
+Christos Mandas|GRE|GK|2001|75|81
+Alessio Romagnoli|ITA|CB|1995|79
+Mario Gila|ESP|CB|2000|78|82
+Samuel Gigot|FRA|CB|1993|72
+Oliver Provstgaard|DEN|CB|2003|70
+Adam Marušić|MNE|RB|1992|77
+Manuel Lazzari|ITA|RB|1993|74
+Elseid Hysaj|ALB|RB|1994|72
+Nuno Tavares|POR|LB|2000|78
+Luca Pellegrini|ITA|LB|1999|72
+Nicolò Rovella|ITA|DM|2001|79
+Toma Bašić|CRO|CM|1996|72
+Matteo Guendouzi|FRA|CM|1999|80
+Fisayo Dele-Bashiru|NGA|CM|2001|74
+Matías Vecino|URU|CM|1991|73
+Reda Belahyane|MAR|CM|2004|68
+Mattia Zaccagni|ITA|LW|1995|80
+Gustav Isaksen|DEN|RW|2001|76
+Pedro|ESP|RW|1987|74
+Tijjani Noslin|NED|ST|1999|72
+Matteo Cancellieri|ITA|LW|2002|72
+Taty Castellanos|ARG|ST|1998|77
+Boulaye Dia|SEN|ST|1996|76`,
+  LEC: `
+Wladimiro Falcone|ITA|GK|1995|77
+Christian Früchtl|GER|GK|2000|66
+Kialonda Gaspar|ANG|CB|1997|73
+Tiago Gabriel|POR|CB|2004|70|78
+Jamil Siebert|GER|CB|2002|68
+Danilo Veiga|POR|RB|2002|70
+Antonino Gallo|ITA|LB|2000|72
+Ylber Ramadani|ALB|DM|1996|72
+Mohamed Kaba|FRA|DM|2001|70
+Lassana Coulibaly|MLI|CM|1996|72
+Medon Berisha|ALB|CM|2003|68
+Hamza Rafia|TUN|AM|1999|70
+Riccardo Sottil|ITA|LW|1999|72
+Lameck Banda|ZAM|LW|2001|72
+Santiago Pierotti|ARG|RW|2001|70
+Konan N'Dri|CIV|RW|2000|70
+Nikola Štulić|SRB|ST|2001|72
+Francesco Camarda|ITA|ST|2008|68|86
+Rareș Burnete|ROU|ST|2004|64
+Corrie Ndaba|IRL|CB|1999|68`,
+  MIL: `
+Mike Maignan|FRA|GK|1995|87
+Pietro Terracciano|ITA|GK|1990|72
+Lorenzo Torriani|ITA|GK|2005|64|78
+Fikayo Tomori|ENG|CB|1997|80
+Strahinja Pavlović|SRB|CB|2001|78
+Matteo Gabbia|ITA|CB|1999|78
+Koni De Winter|BEL|CB|2002|76
+Alexis Saelemaekers|BEL|RB|1999|78
+Zachary Athekame|SUI|RB|2004|70|79
+Pervis Estupiñán|ECU|LB|1998|79
+Davide Bartesaghi|ITA|LB|2005|72|80
+Youssouf Fofana|FRA|DM|1999|80
+Samuele Ricci|ITA|DM|2001|78
+Ardon Jashari|SUI|DM|2002|77|83
+Luka Modrić|CRO|CM|1985|85
+Adrien Rabiot|FRA|CM|1995|83
+Ruben Loftus-Cheek|ENG|CM|1996|78
+Christopher Nkunku|FRA|AM|1997|81
+Christian Pulisic|USA|RW|1998|84
+Rafael Leão|POR|LW|1999|86
+Santiago Giménez|MEX|ST|2001|79`,
+  NAP: `
+Alex Meret|ITA|GK|1997|81
+Vanja Milinković-Savić|SRB|GK|1997|79
+Nikita Contini|ITA|GK|1996|62
+Alessandro Buongiorno|ITA|CB|1999|82
+Amir Rrahmani|KOS|CB|1994|81
+Sam Beukema|NED|CB|1998|79
+Juan Jesus|BRA|CB|1991|72
+Giovanni Di Lorenzo|ITA|RB|1993|83
+Pasquale Mazzocchi|ITA|RB|1995|72
+Mathías Olivera|URU|LB|1997|78
+Miguel Gutiérrez|ESP|LB|2001|78
+Leonardo Spinazzola|ITA|LB|1993|76
+Stanislav Lobotka|SVK|DM|1994|84
+Billy Gilmour|SCO|DM|2001|78
+Scott McTominay|SCO|CM|1996|84
+Frank Anguissa|CMR|CM|1995|82
+Kevin De Bruyne|BEL|AM|1991|86
+Eljif Elmas|MKD|AM|1999|76
+Matteo Politano|ITA|RW|1993|79
+David Neres|BRA|RW|1997|79
+Noa Lang|NED|LW|1999|79
+Romelu Lukaku|BEL|ST|1993|81
+Rasmus Højlund|DEN|ST|2003|79|85
+Lorenzo Lucca|ITA|ST|2000|76`,
+  PAR: `
+Zion Suzuki|JPN|GK|2002|76|83
+Edoardo Corvi|ITA|GK|2001|66
+Alessandro Circati|AUS|CB|2003|72|80
+Mariano Troilo|ARG|CB|2003|70
+Abdoulaye Ndiaye|SEN|CB|2002|70
+Botond Balogh|HUN|CB|2002|68
+Enrico Delprato|ITA|RB|1999|74
+Emanuele Valeri|ITA|LB|1998|72
+Adrián Bernabé|ESP|DM|2001|75
+Nahuel Estévez|ARG|DM|1995|70
+Mandela Keita|BEL|CM|2002|72
+Christian Ordóñez|ARG|CM|2004|68
+Hernani|BRA|CM|1994|70
+Oliver Sørensen|DEN|CM|2002|70
+Jacob Ondrejka|SWE|AM|2002|70
+Adrian Benedyczak|POL|RW|2000|70
+Pontus Almqvist|SWE|LW|1999|70
+Mateo Pellegrino|ARG|ST|2001|72
+Patrick Cutrone|ITA|ST|1998|72
+Milan Đurić|BIH|ST|1990|70`,
+  PIS: `
+Simone Scuffet|ITA|GK|1996|72
+Adrian Šemper|CRO|GK|1998|70
+Raúl Albiol|ESP|CB|1985|72
+Antonio Caracciolo|ITA|CB|1990|70
+Arturo Calabresi|ITA|CB|1996|70
+Simone Canestrelli|ITA|CB|2000|70
+Daniel Denoon|SUI|CB|2004|68
+Idrissa Touré|GER|RB|1998|70
+Samuele Angori|ITA|LB|2003|68
+Marius Marin|ROU|DM|1998|72
+Michel Aebischer|SUI|CM|1997|73
+Ebenezer Akinsanmiro|NGA|CM|2004|68
+Malthe Højholt|DEN|CM|2001|70
+Matteo Tramoni|FRA|AM|2000|72
+Mehdi Léris|ALG|RW|1998|70
+Juan Cuadrado|COL|RW|1988|72
+Gabriele Piccinini|ITA|CM|2001|68
+M'Bala Nzola|ANG|ST|1996|73
+Stefano Moreo|ITA|ST|1993|70
+Henrik Meister|DEN|ST|2003|68|78`,
+  ROM: `
+Mile Svilar|SRB|GK|1999|84
+Pierluigi Gollini|ITA|GK|1995|70
+Devis Vásquez|COL|GK|1998|68
+Gianluca Mancini|ITA|CB|1996|79
+Evan Ndicka|CIV|CB|1999|80
+Mario Hermoso|ESP|CB|1995|77
+Jan Ziółkowski|POL|CB|2005|68|80
+Zeki Çelik|TUR|RB|1997|75
+Wesley|BRA|RB|2003|76|83
+Angeliño|ESP|LB|1997|77
+Kostas Tsimikas|GRE|LB|1996|76
+Bryan Cristante|ITA|DM|1995|77
+Manu Koné|FRA|DM|2001|80|84
+Neil El Aynaoui|MAR|CM|2001|75|81
+Lorenzo Pellegrini|ITA|CM|1996|78
+Niccolò Pisilli|ITA|CM|2004|72|81
+Paulo Dybala|ARG|AM|1993|82
+Tommaso Baldanzi|ITA|AM|2003|73
+Matías Soulé|ARG|RW|2003|79|84
+Leon Bailey|JAM|RW|1997|77
+Stephan El Shaarawy|ITA|LW|1992|74
+Artem Dovbyk|UKR|ST|1997|80
+Evan Ferguson|IRL|ST|2004|74|81`,
+  SAS: `
+Arijanet Murić|KOS|GK|1998|74
+Stefano Turati|ITA|GK|2001|70
+Jay Idzes|INA|CB|2000|72
+Tarik Muharemović|BIH|CB|2003|72|79
+Sebastian Walukiewicz|POL|CB|2000|72
+Filippo Romagna|ITA|CB|1997|70
+Woyo Coulibaly|MLI|RB|1999|70
+Josh Doig|SCO|LB|2002|72
+Nemanja Matić|SRB|DM|1988|74
+Kristian Thorstvedt|NOR|CM|1999|74
+Daniel Boloca|ROU|DM|1998|72
+Aster Vranckx|BEL|CM|2002|72
+Luca Lipani|ITA|CM|2005|68
+Domenico Berardi|ITA|RW|1994|79
+Armand Laurienté|FRA|LW|1998|77
+Cristian Volpato|AUS|AM|2003|70
+Andrea Pinamonti|ITA|ST|1999|75
+Walid Cheddira|MAR|ST|1998|72
+Samuele Mulattieri|ITA|ST|2000|68
+Edoardo Pieragnolo|ITA|LB|2003|68`,
+  TOR: `
+Franco Israel|URU|GK|2000|74
+Alberto Paleari|ITA|GK|1992|70
+Saúl Coco|EQG|CB|1999|74
+Guillermo Maripán|CHI|CB|1994|75
+Ardian Ismajli|ALB|CB|1996|73
+Adam Masina|MAR|CB|1994|72
+Marcus Pedersen|NOR|RB|2000|72
+Valentino Lazaro|AUT|RB|1996|72
+Cristiano Biraghi|ITA|LB|1992|72
+Rafael Obrador|ESP|LB|2004|68
+Kristjan Asllani|ALB|DM|2002|74
+Ivan Ilić|SRB|CM|2001|76
+Gvidas Gineitis|LTU|CM|2004|72
+Cesare Casadei|ITA|CM|2003|74
+Adrien Tameze|FRA|CM|1994|72
+Nikola Vlašić|CRO|AM|1997|76
+Zakaria Aboukhlal|MAR|RW|2000|72
+Ché Adams|SCO|LW|1996|74
+Duván Zapata|COL|ST|1991|77
+Giovanni Simeone|ARG|ST|1995|74
+Cyril Ngonge|BEL|RW|2000|73`,
+  UDI: `
+Maduka Okoye|NGA|GK|1999|75
+Răzvan Sava|ROU|GK|2002|70
+Oumar Solet|FRA|CB|2000|76
+Thomas Kristensen|DEN|CB|2002|74
+Christian Kabasele|BEL|CB|1991|72
+Nicolò Bertola|ITA|CB|2003|70
+Kingsley Ehizibue|NED|RB|1995|72
+Hassane Kamara|CIV|LB|1994|73
+Jordan Zemura|ZIM|LB|1999|72
+Jesper Karlström|SWE|DM|1995|73
+Jakub Piotrowski|POL|CM|1997|72
+Sandi Lovrić|SVN|CM|1998|75
+Lennon Miller|SCO|CM|2006|70|82
+Arthur Atta|FRA|CM|2003|72
+Iker Bravo|ESP|AM|2005|70
+Alessandro Zanoli|ITA|RW|2000|70
+Nicolò Zaniolo|ITA|RW|1999|76
+Keinan Davis|ENG|ST|1998|74
+Adam Buksa|POL|ST|1996|72
+Vakoun Issouf Bayo|CIV|ST|1997|70`,
+  VER: `
+Lorenzo Montipò|ITA|GK|1996|74
+Simone Perilli|ITA|GK|1995|64
+Victor Nelsson|DEN|CB|1998|74
+Nicolás Valentini|ARG|CB|2001|72
+Unai Núñez|ESP|CB|1997|72
+Daniel Oyegoke|ENG|CB|2003|68
+Rafik Belghali|ALG|RB|2002|70
+Martin Frese|DEN|LB|1998|70
+Domagoj Bradarić|CRO|LB|1999|72
+Suat Serdar|GER|DM|1997|73
+Roberto Gagliardini|ITA|DM|1994|72
+Abdou Harroui|MAR|CM|1998|72
+Antoine Bernede|FRA|CM|1999|72
+Grigoris Kastanos|CYP|CM|1998|72
+Tomás Suslov|SVK|AM|2002|72
+Giovane|BRA|LW|2003|70
+Cheikh Niasse|SEN|CM|2000|70
+Amin Sarr|SWE|ST|2001|72
+Gift Orban|NGA|ST|2002|72
+Daniel Mosquera|COL|ST|1999|70`,
+};

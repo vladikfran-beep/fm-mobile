@@ -137,6 +137,26 @@ export const NATIONS = {
   MLT: nation('Мальта', 'mt'), GIB: nation('Гібралтар', 'gi'), EST: nation('Естонія', 'ee'),
   NIR: nation('Північна Ірландія', 'gb-nir'), GEO: nation('Грузія', 'ge'), LUX: nation('Люксембург', 'lu'),
   MNE: nation('Чорногорія', 'me'), SMR: nation('Сан-Марино', 'sm'),
+  // Nationalities of real players only (no generated players from these).
+  ECU: nation('Еквадор', 'ec'), AUS: nation('Австралія', 'au'), JAM: nation('Ямайка', 'jm'),
+  BFA: nation('Буркіна-Фасо', 'bf'), PAR: nation('Парагвай', 'py'), GAM: nation('Гамбія', 'gm'),
+  COD: nation('ДР Конго', 'cd'), PER: nation('Перу', 'pe'), TUN: nation('Туніс', 'tn'),
+  RSA: nation('ПАР', 'za'), GNB: nation('Гвінея-Бісау', 'gw'), MEX: nation('Мексика', 'mx'),
+  EGY: nation('Єгипет', 'eg'), UZB: nation('Узбекистан', 'uz'), NZL: nation('Нова Зеландія', 'nz'),
+  MOZ: nation('Мозамбік', 'mz'), ZIM: nation('Зімбабве', 'zw'), KOR: nation('Південна Корея', 'kr'),
+  CAN: nation('Канада', 'ca'), VEN: nation('Венесуела', 've'), CHI: nation('Чилі', 'cl'),
+  GUI: nation('Гвінея', 'gn'), GAB: nation('Габон', 'ga'), CPV: nation('Кабо-Верде', 'cv'),
+  ANG: nation('Ангола', 'ao'), TOG: nation('Того', 'tg'), BEN: nation('Бенін', 'bj'),
+  IRN: nation('Іран', 'ir'), CUW: nation('Кюрасао', 'cw'), SUR: nation('Суринам', 'sr'),
+  ZAM: nation('Замбія', 'zm'), KEN: nation('Кенія', 'ke'), CRC: nation('Коста-Рика', 'cr'),
+  PAN: nation('Панама', 'pa'), HON: nation('Гондурас', 'hn'), DOM: nation('Домініканська Республіка', 'do'),
+  EQG: nation('Екваторіальна Гвінея', 'gq'), SLE: nation('Сьєрра-Леоне', 'sl'), LBR: nation('Ліберія', 'lr'),
+  MTN: nation('Мавританія', 'mr'), COM: nation('Коморські острови', 'km'), CTA: nation('ЦАР', 'cf'),
+  BDI: nation('Бурунді', 'bi'), UGA: nation('Уганда', 'ug'), TAN: nation('Танзанія', 'tz'),
+  KSA: nation('Саудівська Аравія', 'sa'), QAT: nation('Катар', 'qa'), IRQ: nation('Ірак', 'iq'),
+  SYR: nation('Сирія', 'sy'), PHI: nation('Філіппіни', 'ph'), INA: nation('Індонезія', 'id'),
+  CHN: nation('Китай', 'cn'), BOL: nation('Болівія', 'bo'), HAI: nation('Гаїті', 'ht'),
+  RUS: nation('Росія', 'ru'), JOR: nation('Йорданія', 'jo'), GLP: nation('Гваделупа', 'gp'), MTQ: nation('Мартиніка', 'mq'), GUF: nation('Французька Гвіана', 'gf'),
 };
 
 // Nations without their own name pool borrow a neighbour's.

@@ -1,0 +1,377 @@
+// Ligue 1 2025/26 first-team squads (after the summer 2025 window).
+export default {
+  ANG: `
+Hervé Koffi|BFA|GK|1996|72
+Melvin Zinga|FRA|GK|2004|62
+Jordan Lefort|FRA|CB|1993|70
+Abdoulaye Bamba|CIV|CB|1990|68
+Emmanuel Biumla|COD|CB|1998|68
+Marius Courcoul|FRA|CB|2003|68
+Carlens Arcus|HAI|RB|1996|70
+Florent Hanin|FRA|LB|1990|68
+Haris Belkebla|ALG|DM|1994|72
+Zinedine Ould Khaled|FRA|DM|2000|70
+Pierrick Capelle|FRA|CM|1987|68
+Louis Mouton|FRA|CM|2002|68
+Himad Abdelli|ALG|AM|1999|74
+Farid El Melali|ALG|LW|1997|72
+Prosper Peter|NGA|RW|2005|68
+Jim Allevinah|GAB|LW|1995|70
+Sidiki Chérif|FRA|ST|2006|70|82
+Bamba Dieng|SEN|ST|2000|70
+Ibrahima Niane|SEN|ST|1999|68`,
+  ASM: `
+Lukáš Hrádecký|FIN|GK|1989|80
+Philipp Köhn|SUI|GK|1998|77
+Thilo Kehrer|GER|CB|1996|78
+Mohammed Salisu|GHA|CB|1999|77
+Eric Dier|ENG|CB|1994|76
+Christian Mawissa|FRA|CB|2005|72|81
+Vanderson|BRA|RB|2001|80
+Krépin Diatta|SEN|RB|1999|75
+Caio Henrique|BRA|LB|1997|78
+Kassoum Ouattara|BFA|LB|2004|70
+Denis Zakaria|SUI|DM|1996|81
+Lamine Camara|SEN|DM|2004|77|84
+Mamadou Coulibaly|FRA|DM|2004|70
+Aleksandr Golovin|RUS|CM|1996|78
+Paul Pogba|FRA|CM|1993|76
+Jordan Teze|NED|CM|1999|74
+Takumi Minamino|JPN|AM|1995|79
+Maghnes Akliouche|FRA|AM|2002|78|84
+Ansu Fati|ESP|LW|2002|74
+George Ilenikhena|NGA|RW|2006|70|82
+Folarin Balogun|USA|ST|2001|78
+Mika Biereth|DEN|ST|2003|75|81`,
+  AUX: `
+Donovan Léon|FRA|GK|1992|74
+Théo De Percin|FRA|GK|2001|68
+Jubal|BRA|CB|1993|72
+Sinaly Diomandé|CIV|CB|2001|72
+Clément Akpa|CIV|CB|2001|70
+Gabriel Osho|NGA|CB|1998|70
+Paul Joly|FRA|RB|2000|70
+Marvin Senaya|FRA|RB|2001|70
+Fredrik Oppegård|NOR|LB|2002|70
+Elisha Owusu|GHA|DM|1997|74
+Kévin Danois|FRA|DM|2004|70
+Florian Aye|FRA|CM|1997|70
+Oussama El Azzouzi|MAR|CM|2001|72
+Gaëtan Perrin|FRA|LW|1996|74
+Josué Casimir|FRA|RW|2001|70
+Romain Faivre|FRA|AM|1998|72
+Lassine Sinayoko|MLI|ST|1999|74
+Danny Namaso|FRA|ST|2000|68`,
+  BRE: `
+Radosław Majecki|POL|GK|1999|74
+Grégoire Coudert|FRA|GK|1999|72
+Brendan Chardonnet|FRA|CB|1994|74
+Soumaïla Coulibaly|FRA|CB|2003|72
+Julien Le Cardinal|FRA|CB|1997|70
+Kenny Lala|FRA|RB|1991|72
+Bradley Locko|FRA|LB|2002|72
+Hugo Magnetti|FRA|DM|1998|74
+Edimilson Fernandes|SUI|DM|1996|74
+Kamory Doumbia|MLI|CM|2003|74
+Joris Chotard|FRA|CM|2001|72
+Romain Del Castillo|FRA|AM|1996|76
+Eric Junior Dina Ebimbe|FRA|AM|2000|72
+Ibrahim Salah|MAR|LW|2001|72
+Mama Baldé|GNB|RW|1995|72
+Ludovic Ajorque|FRA|ST|1994|75
+Rémy Labeau Lascary|FRA|ST|2003|68
+Justin Bourgault|FRA|LW|2004|66`,
+  HAC: `
+Mathieu Gorgelin|FRA|GK|1990|70
+Lionel Mpasi|COD|GK|1994|70
+Arouna Sangante|SEN|CB|2002|72
+Gautier Lloris|FRA|CB|1995|70
+Étienne Youte Kinkoue|FRA|CB|2002|70
+Ayumu Seko|JPN|CB|2000|70
+Loïc Nego|HUN|RB|1991|70
+Christopher Operi|CIV|LB|1997|70
+Yanis Zouaoui|FRA|LB|2004|66
+Abdoulaye Touré|GUI|DM|1994|74
+Rassoul Ndiaye|SEN|DM|2001|72
+Yassine Kechta|MAR|CM|2002|70
+Daler Kuzyaev|RUS|CM|1993|72
+Issa Soumaré|SEN|AM|2000|70
+Godson Kyeremeh|FRA|RW|2000|70
+Felix Mambimbi|SUI|LW|2001|68
+André Ayew|GHA|RW|1989|72
+Ally Samatta|TAN|ST|1992|70
+Steve Ngoura|FRA|ST|2005|66`,
+  LIL: `
+Berke Özer|TUR|GK|2000|74
+Arnaud Bodart|BEL|GK|1998|70
+Alexsandro Ribeiro|BRA|CB|1999|78
+Chancel Mbemba|COD|CB|1994|76
+Aïssa Mandi|ALG|CB|1991|74
+Nathan Ngoy|BEL|CB|2003|72
+Thomas Meunier|BEL|RB|1991|74
+Tiago Santos|POR|RB|2002|74
+Romain Perraud|FRA|LB|1997|74
+Calvin Verdonk|NED|LB|1997|72
+Benjamin André|FRA|DM|1990|77
+Nabil Bentaleb|ALG|DM|1994|74
+Ngal'ayel Mukau|BEL|CM|2004|74|81
+Ayyoub Bouaddi|FRA|CM|2007|74|88
+André Gomes|POR|CM|1993|74
+Hákon Arnar Haraldsson|ISL|AM|2003|78|83
+Félix Correia|POR|RW|2001|74
+Osame Sahraoui|NOR|LW|2001|74
+Matías Fernández-Pardo|BEL|RW|2005|72|81
+Hamza Igamane|MAR|LW|2002|72
+Olivier Giroud|FRA|ST|1986|74
+Ethan Mbappé|FRA|CM|2006|66`,
+  LOR: `
+Yvon Mvogo|SUI|GK|1994|76
+Benjamin Leroy|FRA|GK|1989|66
+Montassar Talbi|TUN|CB|1998|74
+Nathaniel Adjei|GHA|CB|2002|70
+Bamo Meïté|CIV|CB|2001|70
+Formose Mendy|GNB|CB|2001|70
+Igor Silva|BRA|RB|1996|70
+Darlin Yongwa|CMR|LB|2000|70
+Laurent Abergel|FRA|DM|1993|74
+Bandiougou Fadiga|FRA|DM|2001|70
+Noah Cadiou|FRA|DM|2004|66
+Jean-Victor Makengo|FRA|CM|1998|72
+Arthur Avom|CMR|CM|2004|70
+Pablo Pagis|FRA|AM|2003|72
+Théo Le Bris|FRA|RW|2002|72
+Panos Katseris|GRE|RW|2001|70
+Joel Mvuka|NOR|LW|2002|70
+Aiyegun Tosin|BEN|LW|1998|72
+Mohamed Bamba|CIV|ST|2001|72
+Sambou Soumano|SEN|ST|2001|68`,
+  LYO: `
+Dominik Greif|SVK|GK|1997|74
+Rémy Descamps|FRA|GK|1996|68
+Moussa Niakhaté|SEN|CB|1996|78
+Clinton Mata|ANG|CB|1992|75
+Ainsley Maitland-Niles|ENG|CB|1997|73
+Hans Hateboer|NED|RB|1994|72
+Ruben Kluivert|NED|RB|2006|68
+Nicolás Tagliafico|ARG|LB|1992|77
+Abner Vinícius|BRA|LB|2000|74
+Tanner Tessmann|USA|DM|2001|75
+Orel Mangala|BEL|DM|1998|76
+Tyler Morton|ENG|DM|2002|72
+Corentin Tolisso|FRA|CM|1994|78
+Khalis Merah|FRA|CM|2006|66
+Pavel Šulc|CZE|AM|2000|75
+Adam Karabec|CZE|AM|2003|72
+Malick Fofana|BEL|LW|2005|78|86
+Ernest Nuamah|GHA|RW|2003|74
+Afonso Moreira|POR|LW|2005|70|80
+Martín Satriano|URU|ST|2001|74
+Enzo Molebe|FRA|ST|2008|64|82`,
+  MAR: `
+Gerónimo Rulli|ARG|GK|1992|81
+Jeffrey de Lange|NED|GK|1998|68
+Leonardo Balerdi|ARG|CB|1999|80
+Benjamin Pavard|FRA|CB|1996|80
+Nayef Aguerd|MAR|CB|1996|78
+CJ Egan-Riley|ENG|CB|2003|72
+Amir Murillo|PAN|RB|1996|75
+Facundo Medina|ARG|LB|1999|77
+Emerson Palmieri|ITA|LB|1994|75
+Pierre-Emile Højbjerg|DEN|DM|1995|81
+Geoffrey Kondogbia|CTA|DM|1993|76
+Arthur Vermeeren|BEL|CM|2005|74|83
+Angel Gomes|ENG|CM|2000|76
+Matt O'Riley|DEN|CM|2000|78
+Amine Gouiri|ALG|AM|2000|79
+Mason Greenwood|ENG|RW|2001|83
+Igor Paixão|BRA|LW|2000|79
+Timothy Weah|USA|RW|2000|77
+Pierre-Emerick Aubameyang|GAB|ST|1989|79
+Neal Maupay|FRA|ST|1996|72
+Robinio Vaz|FRA|ST|2007|66|81`,
+  MET: `
+Jonathan Fischer|DEN|GK|2000|70
+Pape Mamadou Sy|SEN|GK|1999|68
+Sadibou Sané|SEN|CB|2004|70
+Terry Yegbe|GHA|CB|2001|70
+Urie-Michel Mboula|FRA|CB|2004|66
+Ismaël Traoré|CIV|CB|1986|66
+Koffi Kouao|CIV|RB|1998|70
+Kévin Van Den Kerkhof|FRA|RB|1996|68
+Matthieu Udol|FRA|LB|1996|70
+Boubacar Traoré|MLI|DM|2001|70
+Jessy Deminguet|FRA|CM|1998|72
+Alpha Touré|FRA|CM|2006|66
+Ibou Sané|FRA|CM|2005|66
+Gauthier Hein|FRA|AM|1996|72
+Joel Asoro|SWE|RW|1999|68
+Cheikh Sabaly|SEN|RW|1999|70
+Giorgi Tsitaishvili|GEO|LW|2000|70
+Morgan Bokele|CMR|LW|2006|66
+Habib Diallo|SEN|ST|1995|74`,
+  NAN: `
+Anthony Lopes|POR|GK|1990|76
+Patrik Carlgren|SWE|GK|1992|70
+Jean-Charles Castelletto|CMR|CB|1995|74
+Chidozie Awaziem|NGA|CB|1997|72
+Tylel Tati|FRA|CB|2006|68
+Kelvin Amian|CMR|RB|1998|72
+Fabien Centonze|FRA|RB|1996|72
+Nicolas Cozza|FRA|LB|1999|72
+Francis Coquelin|FRA|DM|1991|72
+Johann Lepenant|FRA|DM|2002|72
+Louis Leroux|FRA|DM|2005|68
+Junior Mwanga|FRA|CM|2003|70
+Matthis Abline|FRA|AM|2003|76|82
+Bahereba Guirassy|FRA|AM|2004|68
+Sorba Thomas|WAL|RW|1999|72
+Ignatius Ganago|CMR|LW|1999|70
+Mostafa Mohamed|EGY|ST|1997|74
+Yassine Benhattab|FRA|ST|2001|68`,
+  NIC: `
+Yehvann Diouf|FRA|GK|1999|76
+Maxime Dupé|FRA|GK|1993|70
+Moïse Bombito|CAN|CB|2000|77
+Dante|BRA|CB|1983|72
+Mohamed Abdelmonem|EGY|CB|1999|74
+Antoine Mendy|FRA|CB|2004|72
+Juma Bah|SLE|CB|2006|70|80
+Jonathan Clauss|FRA|RB|1992|77
+Ali Abdi|TUN|LB|1993|72
+Mélvin Bard|FRA|LB|2000|74
+Hicham Boudaoui|ALG|DM|1999|76
+Charles Vanhoutte|BEL|DM|1998|74
+Youssouf Ndayishimiye|BDI|DM|1998|75
+Morgan Sanson|FRA|CM|1994|75
+Tanguy Ndombele|FRA|CM|1996|73
+Tom Louchet|FRA|CM|2003|70
+Sofiane Diop|MAR|AM|2000|78
+Jérémie Boga|CIV|LW|1997|76
+Mohamed-Ali Cho|FRA|RW|2004|72
+Terem Moffi|NGA|ST|1999|75
+Kevin Carlos|ESP|ST|2001|72
+Isak Jansson|SWE|RW|2002|70`,
+  PFC: `
+Kevin Trapp|GER|GK|1990|78
+Obed Nkambadio|FRA|GK|2003|68
+Moustapha Mbow|SEN|CB|2000|72
+Tuomas Ollila|FIN|CB|2000|70
+Otávio|BRA|CB|2002|72
+Thibault De Smet|BEL|RB|1998|70
+Nhoa Sangui|FRA|LB|2006|66
+Samir Chergui|FRA|LB|1999|68
+Pierre Lees-Melou|FRA|DM|1993|74
+Lohann Doucet|FRA|DM|2002|72
+Vincent Marchetti|FRA|CM|1997|70
+Maxime López|FRA|CM|1997|74
+Ilan Kebbal|ALG|AM|1998|75
+Mathieu Cafaro|FRA|RW|1997|70
+Willem Geubbels|FRA|LW|2001|70
+Moses Simon|NGA|LW|1995|76
+Jean-Philippe Krasso|CIV|ST|1997|72
+Alimami Gory|FRA|ST|1996|70`,
+  PSG: `
+Lucas Chevalier|FRA|GK|2001|82|87
+Matvey Safonov|RUS|GK|1999|77
+Marquinhos|BRA|CB|1994|86
+Willian Pacho|ECU|CB|2001|84|87
+Illia Zabarnyi|UKR|CB|2002|81|86
+Lucas Beraldo|BRA|CB|2003|77|83
+Achraf Hakimi|MAR|RB|1998|88
+Nuno Mendes|POR|LB|2002|87|89
+Lucas Hernández|FRA|LB|1996|81
+Vitinha|POR|DM|2000|88
+João Neves|POR|CM|2004|86|91
+Warren Zaïre-Emery|FRA|CM|2006|80|88
+Fabián Ruiz|ESP|CM|1996|85
+Lee Kang-in|KOR|AM|2001|79
+Senny Mayulu|FRA|CM|2006|72|85
+Désiré Doué|FRA|AM|2005|85|91
+Ousmane Dembélé|FRA|RW|1997|90
+Ibrahim Mbaye|FRA|RW|2008|66|85
+Khvicha Kvaratskhelia|GEO|LW|2001|87
+Bradley Barcola|FRA|LW|2002|83|87
+Gonçalo Ramos|POR|ST|2001|80
+Quentin Ndjantou|FRA|ST|2007|66|82`,
+  RCL: `
+Robin Risser|FRA|GK|2004|74|83
+Régis Gurtner|FRA|GK|1986|64
+Jonathan Gradit|FRA|CB|1992|74
+Malang Sarr|FRA|CB|1999|74
+Samson Baidoo|AUT|CB|2004|72|80
+Ismaëlo Ganiou|FRA|CB|2005|70
+Ruben Aguilar|FRA|RB|1993|72
+Saud Abdulhamid|KSA|RB|1999|72
+Deiver Machado|COL|LB|1993|74
+Jhoanner Chávez|ECU|LB|2002|74
+Adrien Thomasson|FRA|DM|1993|76
+Mamadou Sangaré|MLI|CM|2002|74
+Florian Thauvin|FRA|AM|1993|78
+Anass Zaroury|MAR|RW|2000|72
+Wesley Saïd|FRA|LW|1995|74
+Allan Saint-Maximin|FRA|LW|1997|75
+Odsonne Édouard|FRA|ST|1998|72
+Morgan Guilavogui|FRA|ST|1998|72`,
+  RCS: `
+Mike Penders|BEL|GK|2005|74|86
+Karl-Johan Johnsson|SWE|GK|1990|68
+Ismaël Doukouré|FRA|CB|2003|74
+Andrew Omobamidele|IRL|CB|2002|72
+Mamadou Sarr|FRA|CB|2005|72|82
+Lucas Høgsberg|DEN|CB|2006|68
+Guéla Doué|CIV|RB|2002|74
+Diego Moreira|BEL|LB|2004|75|81
+Ben Chilwell|ENG|LB|1996|75
+Valentín Barco|ARG|DM|2004|74|81
+Mathis Amougou|FRA|DM|2005|70
+Félix Lemaréchal|FRA|CM|2003|72
+Kendry Páez|ECU|AM|2007|72|87
+Sebastian Nanasi|SWE|AM|2002|74
+Samuel Amo-Ameyaw|ENG|RW|2006|68
+Julio Enciso|PAR|RW|2004|75|83
+Gessime Yassine|MAR|RW|2005|70
+Emanuel Emegha|NED|ST|2003|76|82
+Joaquín Panichelli|ARG|ST|2002|74
+Martial Godo|CIV|LW|2003|68`,
+  REN: `
+Brice Samba|FRA|GK|1994|81
+Mathys Silistrie|FRA|GK|2003|62
+Christopher Wooh|CMR|CB|2001|74
+Anthony Rouault|FRA|CB|2001|74
+Lilian Brassier|FRA|CB|1999|74
+Jérémy Jacquet|FRA|CB|2005|72|83
+Abdelhamid Aït Boudlal|MAR|CB|2006|68
+Przemysław Frankowski|POL|RB|1995|75
+Alidu Seidu|GHA|RB|2000|74
+Quentin Merlin|FRA|LB|2002|75
+Djaoui Cissé|FRA|DM|2004|74|81
+Seko Fofana|CIV|DM|1995|78
+Mahdi Camara|FRA|CM|1998|74
+Valentin Rongier|FRA|CM|1994|76
+Glen Kamara|FIN|CM|1995|74
+Ludovic Blas|FRA|AM|1997|76
+Sebastian Szymański|POL|AM|1999|78
+Mousa Al-Tamari|JOR|RW|1997|75
+Breel Embolo|SUI|ST|1997|77
+Esteban Lepaul|FRA|ST|2000|75
+Mohamed Kader Meïté|FRA|ST|2007|68|82`,
+  TFC: `
+Guillaume Restes|FRA|GK|2005|76|84
+Kjetil Haug|NOR|GK|1998|68
+Charlie Cresswell|ENG|CB|2002|74
+Rasmus Nicolaisen|DEN|CB|1997|73
+Mark McKenzie|USA|CB|1999|72
+Dayann Methalie|FRA|CB|2005|66
+Warren Kamanzi|NOR|RB|2001|72
+Djibril Sidibé|FRA|RB|1992|70
+Cristian Cásseres Jr.|VEN|DM|2000|74
+Vincent Sierro|SUI|DM|1995|74
+Abu Francis|GHA|CM|2001|70
+Yann Gboho|FRA|AM|2001|72
+Santiago Hidalgo|ARG|AM|2005|70
+Aron Dønnum|NOR|LW|1998|74
+Shavy Babicka|GAB|RW|2000|70
+Frank Magri|CMR|ST|1999|72
+Emersonn|BRA|ST|2005|68
+Rafik Messali|FRA|LB|2004|66`,
+};

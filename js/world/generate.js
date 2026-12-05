@@ -55,9 +55,14 @@ export function generateYouth(rng, ctx) {
 }
 
 // Real player row: [name, nat, pos, born, attrs, pot]
-export function playerFromData(rng, row) {
-  const [name, nat, pos, born, attrs, pot] = row;
-  return { name, nat, pos, born, attrs: [...attrs], pot, con: rng.int(8, 18), inj: rng.int(3, 15), youth: false };
+// Real player: [name, nat, pos, born, overall or [6 attributes], potential?].
+// With an overall only, the attributes follow the position's profile.
+export function playerFromData(rng, row, startYear) {
+  const [name, nat, pos, born, rating, pot] = row;
+  const attrs = Array.isArray(rating) ? [...rating] : buildAttributes(rng, pos, rating);
+  const ovr = Array.isArray(rating) ? Math.round(rating.reduce((sum, value) => sum + value, 0) / 6) : rating;
+  const potential = pot || Math.max(ovr, potentialFor(rng, ovr, startYear - born));
+  return { name, nat, pos, born, attrs, pot: potential, con: rng.int(8, 18), inj: rng.int(3, 15), youth: false };
 }
 
 // Unattached players of all levels for the free-agent market.

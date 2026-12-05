@@ -10,7 +10,7 @@ import { tacticsQuality, staffStars, starEffect } from '../staff.js';
 import { intensityOf } from '../training.js';
 
 const MAX_SUBS = 5;
-const SHOT_WEIGHT = { GK: 0, CB: 0.7, RB: 0.55, LB: 0.55, DM: 0.6, CM: 1.3, AM: 2.6, RW: 2.6, LW: 2.6, ST: 3.4 };
+const SHOT_WEIGHT = { GK: 0, CB: 0.75, RB: 0.6, LB: 0.6, DM: 0.65, CM: 1.5, AM: 2.6, RW: 2.6, LW: 2.6, ST: 2.6 };
 const PASS_WEIGHT = { GK: 0.1, CB: 0.5, RB: 1.8, LB: 1.8, DM: 1, CM: 2.5, AM: 4, RW: 3.5, LW: 3.5, ST: 1.5 };
 const CARD_WEIGHT = { GK: 0.3, CB: 1.4, RB: 1.2, LB: 1.2, DM: 1.5, CM: 1, AM: 0.8, RW: 0.7, LW: 0.7, ST: 0.8 };
 
@@ -109,9 +109,9 @@ function possessionShare(home, away) {
 
 function attack(state, game, att, def, possession) {
   const tempo = 1 + ((att.tactics.tempo + def.tactics.tempo) / 2 - 3) * 0.06;
-  const ratio = clamp(att.units.attack / Math.max(20, def.units.defence), 0.6, 1.6);
+  const ratio = clamp(att.units.attack / Math.max(20, def.units.defence), 0.65, 1.5);
   const venue = state.fixture.neutral ? 1 : att.isHome ? 1.07 : 0.95;
-  const chance = 0.116 * Math.pow(possession / 0.5, 0.6) * Math.pow(ratio, 1.5) * tempo * venue;
+  const chance = 0.132 * Math.pow(possession / 0.5, 0.6) * Math.pow(ratio, 1.2) * tempo * venue;
   if (state.rng.chance(chance)) shoot(state, game, att, def, ratio);
 }
 
@@ -120,11 +120,11 @@ function shoot(state, game, att, def, ratio) {
   const penalty = rng.chance(0.013);
   const shooter = penalty
     ? penaltyTaker(game, att)
-    : pick(rng, att.pitch, (e) => SHOT_WEIGHT[e.pos] * (game.players[e.id].attrs[1] / 70) ** 1.5);
+    : pick(rng, att.pitch, (e) => SHOT_WEIGHT[e.pos] * (game.players[e.id].attrs[1] / 70));
   if (!shooter) return;
   const xg = penalty ? 0.78 : Math.min(0.9, (0.02 + rng.next() ** 2.5 * 0.3) * ratio ** 0.35);
   const finishing = game.players[shooter.id].attrs[1];
-  const pGoal = xg * clamp(1 + (finishing - 72) / 90 - (def.units.keeper - 72) / 110, 0.6, 1.5);
+  const pGoal = xg * clamp(1 + (finishing - 72) / 120 - (def.units.keeper - 72) / 110, 0.6, 1.5);
   const pTarget = Math.max(pGoal, clamp(0.28 + xg * 0.9 + (finishing - 72) / 250, 0.15, 0.85));
   att.ps[shooter.id].shots += 1;
   att.stats.shots += 1;
