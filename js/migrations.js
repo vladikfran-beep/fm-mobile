@@ -135,4 +135,12 @@ export const MIGRATIONS = {
     game.scouting = game.scouting || { region: null, known: [], finds: [], lastReport: null };
     return game;
   },
+  // v15: captain and set-piece takers of the user's club; match summaries
+  // carry richer stats (box/outside shots, big chances, corners, fouls…).
+  14: (game) => {
+    const club = game.clubs[game.userClubId];
+    club.captain = club.captain || null;
+    club.setPieces = club.setPieces || null;
+    return game;
+  },
 };

@@ -1,6 +1,6 @@
 // Calendar auto-simulation card: pick how far to go, watch the days pass,
 // stop any time. The run pauses itself when the calendar is left.
-import { h, notifyError } from './dom.js';
+import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
 import { navigate } from '../router.js';
 import { getSession, persist } from '../state.js';
@@ -28,7 +28,7 @@ export function autosimCard() {
 function paint() {
   if (!card) return;
   const { game } = getSession();
-  card.replaceChildren(...(run.active ? runningView(game) : setupView(game)));
+  setChildren(card, ...[run.active ? runningView(game) : setupView(game)].flat(Infinity).filter(Boolean));
 }
 
 function chip(label, selected, onClick) {

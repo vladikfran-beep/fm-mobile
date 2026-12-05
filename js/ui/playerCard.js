@@ -1,5 +1,5 @@
 // Player card in sections, like FIFA: overview, statistics, contract, history.
-import { h, emptyState, infoRow, toast, notifyError, confirmButton } from './dom.js';
+import { h, emptyState, infoRow, toast, notifyError, confirmButton, setChildren } from './dom.js';
 import { careerCard, playerAwardsCard } from './history.js';
 import { icon } from './icons.js';
 import { clubBadge } from './theme.js';
@@ -27,7 +27,7 @@ export function renderPlayer(playerId, section) {
   const root = h('div', {});
   const paint = () => {
     lastSection = ui.section;
-    root.replaceChildren(
+    setChildren(root, 
       h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
       playerHero(game, player),
       h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {

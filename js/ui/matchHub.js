@@ -1,5 +1,5 @@
 // Match tab: next fixture, play live or quick, and the results of a day.
-import { h, notifyError } from './dom.js';
+import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
 import { compName, formPills, fixtureRow, roundLabel, firstLegText } from './common.js';
@@ -136,7 +136,7 @@ export function renderResults() {
   const own = (comp) => comp === userLeague || fixtures.some((f) => f.comp === comp && (f.home === game.userClubId || f.away === game.userClubId));
   comps.sort((a, b) => Number(own(b)) - Number(own(a)));
   const root = h('div', {});
-  const show = (comp) => root.replaceChildren(
+  const show = (comp) => setChildren(root, 
     h('h1', { class: 'page-title' }, `Результати · ${formatDateWithDay(game.lastDay)}`),
     h('select', { class: 'select', onChange: (event) => show(event.target.value) },
       comps.map((id) => h('option', { value: id, selected: id === comp }, compName(game, id)))),

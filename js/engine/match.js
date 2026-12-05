@@ -9,6 +9,7 @@ import { finishMatch } from './finish.js';
 import { tacticsQuality, staffStars, starEffect } from '../staff.js';
 import { intensityOf } from '../training.js';
 import { crowdBoost, expectedFill } from '../stadium.js';
+import { captainOf, captainBoost, penaltyTaker, freeKickTaker, freeKickSkill, giveTeamTalk } from './setPieces.js';
 
 const MAX_SUBS = 5;
 const SHOT_WEIGHT = { GK: 0, CB: 0.75, RB: 0.6, LB: 0.6, DM: 0.65, CM: 1.5, AM: 2.6, RW: 2.6, LW: 2.6, ST: 2.6 };
@@ -48,7 +49,8 @@ function createSide(game, clubId, isHome, compId) {
     pitch: [], bench: lineup.bench.filter((id) => game.players[id] && isAvailable(game.players[id])),
     subsLeft: MAX_SUBS, goals: 0, units: null, ps: {},
     injuryRisk: (1 - starEffect(staffStars(game, clubId, 'fitness')) * 0.2) * intensityOf(club).risk,
-    stats: { shots: 0, onTarget: 0, xg: 0, possession: 0, yellow: 0, red: 0 },
+    stats: { shots: 0, onTarget: 0, xg: 0, possession: 0, yellow: 0, red: 0, box: 0, outside: 0, big: 0, corners: 0, fouls: 0, offsides: 0, saves: 0 },
+    captain: captainOf(game, club, lineup.xi), setPieces: club.setPieces || null, talkBoost: 0,
   };
   lineup.xi.forEach((id, slot) => { if (id) enterPitch(side, game.players[id], slot, 0); });
   return side;
@@ -80,7 +82,8 @@ function teamFactor(game, side) {
   const club = game.clubs[side.clubId];
   const familiarity = 0.96 + 0.06 * ((club.familiarity ?? 70) / 100);
   const momentum = (club.recent || []).reduce((sum, r) => sum + (r === 'W' ? 1 : r === 'L' ? -1 : 0), 0);
-  return familiarity * (1 + momentum * 0.004) * (1 + (tacticsQuality(game, side.clubId) - 5) * 0.004);
+  return familiarity * (1 + momentum * 0.004) * (1 + (tacticsQuality(game, side.clubId) - 5) * 0.004)
+    * (1 + (side.talkBoost || 0) + captainBoost(game, side, game.season.startYear));
 }
 
 export function refreshUnits(state, game) {
@@ -138,28 +141,32 @@ function attack(state, game, att, def, possession) {
 function shoot(state, game, att, def, ratio) {
   const { rng } = state;
   const penalty = rng.chance(0.013);
-  const shooter = penalty
-    ? penaltyTaker(game, att)
-    : pick(rng, att.pitch, (e) => SHOT_WEIGHT[e.pos] * (game.players[e.id].attrs[1] / 70));
+  const freeKick = !penalty && rng.chance(0.06);
+  const shooter = penalty ? penaltyTaker(game, att)
+    : freeKick ? freeKickTaker(game, att)
+      : pick(rng, att.pitch, (e) => SHOT_WEIGHT[e.pos] * (game.players[e.id].attrs[1] / 70));
   if (!shooter) return;
-  const xg = penalty ? 0.78 : Math.min(0.9, (0.02 + rng.next() ** 2.5 * 0.3) * ratio ** 0.35);
-  const finishing = game.players[shooter.id].attrs[1];
+  const xg = penalty ? 0.78 : freeKick ? 0.07 : Math.min(0.9, (0.02 + rng.next() ** 2.5 * 0.3) * ratio ** 0.35);
+  const finishing = freeKick ? freeKickSkill(game.players[shooter.id].attrs) : game.players[shooter.id].attrs[1];
+  shotZone(att, xg, penalty);
   const pGoal = xg * clamp(1 + (finishing - 72) / 120 - (def.units.keeper - 72) / 110, 0.6, 1.5);
   const pTarget = Math.max(pGoal, clamp(0.28 + xg * 0.9 + (finishing - 72) / 250, 0.15, 0.85));
   att.ps[shooter.id].shots += 1;
   att.stats.shots += 1;
   att.stats.xg += xg;
   const roll = rng.next();
-  if (roll < pGoal) return goal(state, game, att, def, shooter, penalty);
+  if (roll < pGoal) return goal(state, game, att, def, shooter, penalty, freeKick);
+  if (!penalty && rng.chance(0.4)) att.stats.corners += 1;
   if (roll < pTarget) return save(state, game, att, def, shooter, penalty, xg);
   if (penalty) log(state, 'penmiss', att, shooter.id);
-  else keyPass(state, game, att, shooter.id, 0.45);
+  else if (!freeKick) keyPass(state, game, att, shooter.id, 0.45);
 }
 
-function penaltyTaker(game, att) {
-  const outfield = att.pitch.filter((e) => e.pos !== 'GK');
-  if (!outfield.length) return null;
-  return outfield.reduce((best, e) => (game.players[e.id].attrs[1] > game.players[best.id].attrs[1] ? e : best));
+// Shot map: inside / outside the box, big chances.
+function shotZone(att, xg, penalty) {
+  if (penalty || xg >= 0.07) att.stats.box += 1;
+  else att.stats.outside += 1;
+  if (penalty || xg >= 0.18) att.stats.big += 1;
 }
 
 function keyPass(state, game, att, shooterId, probability) {
@@ -169,21 +176,22 @@ function keyPass(state, game, att, shooterId, probability) {
   return passer;
 }
 
-function goal(state, game, att, def, shooter, penalty) {
+function goal(state, game, att, def, shooter, penalty, freeKick = false) {
   att.goals += 1;
   att.stats.onTarget += 1;
   att.ps[shooter.id].goals += 1;
   att.ps[shooter.id].onTarget += 1;
-  const passer = penalty ? null : keyPass(state, game, att, shooter.id, 0.75);
+  const passer = penalty || freeKick ? null : keyPass(state, game, att, shooter.id, 0.75);
   if (passer) att.ps[passer.id].assists += 1;
   for (const entry of def.pitch) def.ps[entry.id].conceded += 1;
-  log(state, 'goal', att, shooter.id, { assistId: passer ? passer.id : null, penalty });
+  log(state, 'goal', att, shooter.id, { assistId: passer ? passer.id : null, penalty, freeKick });
 }
 
 function save(state, game, att, def, shooter, penalty, xg) {
   att.stats.onTarget += 1;
   att.ps[shooter.id].onTarget += 1;
   const keeper = def.pitch.find((e) => e.pos === 'GK');
+  def.stats.saves += 1;
   if (keeper) {
     const s = def.ps[keeper.id];
     s.saves.push(xg);
@@ -197,6 +205,10 @@ function save(state, game, att, def, shooter, penalty, xg) {
 
 function discipline(state, game) {
   const { rng } = state;
+  for (const side of [state.home, state.away]) {
+    if (rng.chance(0.12)) side.stats.fouls += 1;
+    if (rng.chance(0.022)) side.stats.offsides += 1;
+  }
   const straightRed = rng.chance(0.0008);
   if (!straightRed && !rng.chance(0.042)) return;
   const side = rng.chance(0.5) ? state.home : state.away;
@@ -276,6 +288,12 @@ export function substitute(state, game, side, outId, inId) {
   log(state, 'sub', side, inId, { outId });
   refreshUnits(state, game);
   return true;
+}
+
+export function teamTalk(state, game, side, moment, talkId) {
+  const text = giveTeamTalk(state, game, side, moment, talkId);
+  refreshUnits(state, game);
+  return text;
 }
 
 export function changeTactics(state, game, side, patch) {

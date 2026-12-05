@@ -1,6 +1,6 @@
 // Academy: youth staff, youth intake day (scout reports, sign up to three),
 // academy players and youngsters in the first team.
-import { h, toast, notifyError } from './dom.js';
+import { h, toast, notifyError, setChildren } from './dom.js';
 import { stars } from './stars.js';
 import { icon } from './icons.js';
 import { getSession, persist, clubPlayers } from '../state.js';
@@ -16,7 +16,7 @@ import { growthText } from './playerGrowth.js';
 export function renderAcademy() {
   const { game } = getSession();
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
     overviewCard(game),
     intakeCard(game, paint),

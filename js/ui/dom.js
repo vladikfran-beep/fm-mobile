@@ -71,3 +71,9 @@ export function emptyState(iconName, title, text) {
     h('p', { class: 'muted' }, text),
   );
 }
+
+// replaceChildren that skips null / false entries and flattens arrays (a
+// bare null would otherwise be rendered as the text "null").
+export function setChildren(el, ...children) {
+  el.replaceChildren(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false));
+}

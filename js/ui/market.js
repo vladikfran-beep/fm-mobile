@@ -1,5 +1,5 @@
 // Transfer market tab: search, negotiations, incoming offers, free agents, contracts.
-import { h } from './dom.js';
+import { h, setChildren } from './dom.js';
 import { getSession, userClub } from '../state.js';
 import { navigate } from '../router.js';
 import { overall, ageOf, POSITION_SHORT, ratingBand } from '../players.js';
@@ -54,7 +54,7 @@ function select(options, value, onChange, label) {
 
 function searchView(game) {
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('div', { class: 'chip-row' }, POSITION_FILTERS.map(([id, label]) => h('button', {
       class: filters.pos === id ? 'chip selected' : 'chip',
       onClick: () => { filters.pos = id; paint(); },

@@ -1,6 +1,6 @@
 // Club finances: balance and budgets, revenue and costs of the season,
 // stadium and tickets, sponsor, training ground and academy.
-import { h, infoRow, toast, confirmButton, notifyError } from './dom.js';
+import { h, infoRow, toast, confirmButton, notifyError, setChildren } from './dom.js';
 import { icon } from './icons.js';
 import { stars } from './stars.js';
 import { getSession, userClub, persist } from '../state.js';
@@ -14,7 +14,7 @@ export function renderFinance() {
   const { game } = getSession();
   const club = userClub(game);
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('button', { class: 'btn btn-ghost', onClick: () => navigate('/club') }, icon('back', 20), 'До клубу'),
     h('h1', { class: 'page-title' }, 'Фінанси'),
     budgetCard(game, club),

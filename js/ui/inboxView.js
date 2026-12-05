@@ -1,6 +1,6 @@
 // Messages: offers for the user's players (with actions), news, board.
 import { navigate } from '../router.js';
-import { h, toast, notifyError } from './dom.js';
+import { h, toast, notifyError, setChildren } from './dom.js';
 import { getSession, persist } from '../state.js';
 import { respondToOffer } from '../transfers.js';
 import { createRng } from '../rng.js';
@@ -13,7 +13,7 @@ export function renderInbox(type = null) {
   for (const message of messages) if (message.type !== 'offer') message.read = true;
   if (!messages.length) return h('p', { class: 'muted center' }, type === 'offer' ? 'Пропозицій за твоїх гравців поки немає' : 'Повідомлень немає');
   const root = h('div', {});
-  const paint = () => root.replaceChildren(...messages.map((message) => messageCard(game, message, paint)));
+  const paint = () => setChildren(root, ...messages.map((message) => messageCard(game, message, paint)));
   paint();
   return root;
 }

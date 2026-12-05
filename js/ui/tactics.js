@@ -1,5 +1,5 @@
 // Squad tab sections: lineup on the pitch, tactics and training.
-import { h, notifyError } from './dom.js';
+import { h, notifyError, setChildren } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
 import { FORMATION_IDS, slotCoordinates, playerFit } from '../engine/formations.js';
@@ -9,6 +9,7 @@ import { TRAINING_FOCUS, INTENSITY, trainingSettings } from '../training.js';
 import { stars } from './stars.js';
 import { staffStars } from '../staff.js';
 import { shortName } from './common.js';
+import { captainOf, leadershipText, freeKickSkill } from '../engine/setPieces.js';
 import { renderSquad, renderSquadStats, renderContracts } from './squad.js';
 
 const SECTIONS = [['', 'Гравці'], ['stats', 'Статистика'], ['contracts', 'Контракти'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
@@ -40,7 +41,7 @@ function renderLineup() {
   club.lineup = repairLineup(club.lineup, club.tactics.formation, players);
   const ui = { selected: null };
   const root = h('div', {});
-  const paint = () => root.replaceChildren(...lineupView(game, club, players, ui, paint));
+  const paint = () => setChildren(root, ...lineupView(game, club, players, ui, paint).flat(Infinity).filter(Boolean));
   paint();
   return root;
 }
@@ -82,7 +83,28 @@ function lineupView(game, club, players, ui, paint) {
     }))),
     ui.selected ? candidateList(game, club, players, ui, paint, slots) : null,
     h('button', { class: 'btn btn-block', onClick: () => { club.lineup = autoLineup(players, club.tactics.formation); ui.selected = null; save(); paint(); } }, 'Підібрати автоматично'),
+    leadersCard(game, club, players, paint),
   ];
+}
+
+// Captain and set-piece takers ("Авто" = the best available).
+function leadersCard(game, club, players, paint) {
+  const xi = club.lineup?.xi || [];
+  const captain = captainOf(game, club, [...xi]);
+  const choose = (label, value, onChange, list) => h('label', { class: 'field' }, h('span', { class: 'muted small' }, label),
+    h('select', { class: 'select', 'aria-label': label, onChange: (event) => { onChange(event.target.value || null); save(); paint(); } },
+      h('option', { value: '' }, 'Авто'),
+      list.map((p) => h('option', { value: p.id, selected: p.id === value }, `${p.name} (${POSITION_SHORT[p.pos]})`))));
+  const outfield = [...players].filter((p) => p.pos !== 'GK').sort((a, b) => overall(b) - overall(a));
+  const setPieces = club.setPieces || {};
+  const setKey = (key) => (id) => { club.setPieces = { ...setPieces, [key]: id }; };
+  return h('section', { class: 'card' },
+    h('h2', {}, 'Капітан і стандарти'),
+    choose('Капітан', club.captain, (id) => { club.captain = id; }, [...players].sort((a, b) => overall(b) - overall(a))),
+    captain ? h('p', { class: 'muted small' }, `Зараз з пов\'язкою: ${game.players[captain].name} · лідерство ${leadershipText(game, captain)}. Досвідчений капітан додає команді до +1%.`) : null,
+    choose('Пенальті', setPieces.pen, setKey('pen'), [...outfield].sort((a, b) => b.attrs[1] - a.attrs[1])),
+    choose('Штрафні', setPieces.fk, setKey('fk'), [...outfield].sort((a, b) => freeKickSkill(b.attrs) - freeKickSkill(a.attrs))),
+    h('p', { class: 'muted small' }, 'Якщо обраного гравця немає на полі, б\'є найкращий з тих, хто грає.'));
 }
 
 function slotButton(game, playerId, pos, { style, selected, onClick }) {
@@ -138,7 +160,7 @@ function renderTactics() {
   const { game } = getSession();
   const club = userClub(game);
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('section', { class: 'card' },
       h('h2', {}, 'Схема'),
       h('div', { class: 'chip-row' }, FORMATION_IDS.map((id) => h('button', {
@@ -176,7 +198,7 @@ function renderTraining() {
   const club = userClub(game);
   club.training = trainingSettings(club);
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('section', { class: 'card' },
       h('h2', {}, 'Фокус тижня'),
       h('div', { class: 'chip-row' }, TRAINING_FOCUS.map((focus) => h('button', {

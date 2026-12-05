@@ -15,8 +15,8 @@ export function finishMatch(game, state) {
     home: home.clubId, away: away.clubId, score: [home.goals, away.goals],
     events: state.events, players: {}, motm: null,
     stats: {
-      home: { ...home.stats, possession: Math.round(homeShare * 100) },
-      away: { ...away.stats, possession: 100 - Math.round(homeShare * 100) },
+      home: { ...home.stats, possession: Math.round(homeShare * 100), passPct: passAccuracy(home, homeShare) },
+      away: { ...away.stats, possession: 100 - Math.round(homeShare * 100), passPct: passAccuracy(away, 1 - homeShare) },
     },
   };
   rateSide(game, state, home, away, homeShare, summary);
@@ -30,6 +30,12 @@ export function finishMatch(game, state) {
   summary.gate = homeGate(game, state.fixture);
   summary.pens = state.fixture.pens || null;
   return summary;
+}
+
+// Pass accuracy from the midfield's quality and the share of the ball.
+function passAccuracy(side, share) {
+  const midfield = side.units?.midfield ?? 65;
+  return Math.round(Math.min(93, Math.max(60, 76 + (midfield - 65) * 0.5 + (share - 0.5) * 20)));
 }
 
 function rateSide(game, state, side, opponent, share, summary) {

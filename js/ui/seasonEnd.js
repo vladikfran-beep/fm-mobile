@@ -1,6 +1,6 @@
 // End of season: the user's result, trophies, the board's verdict, expiring
 // contracts, job offers and the start of the next season; career history.
-import { h, notifyError, toast } from './dom.js';
+import { h, notifyError, toast, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
 import { getSession, persist } from '../state.js';
@@ -21,7 +21,7 @@ export function renderSeasonEnd() {
   if (!game.season.finished) return renderHistory(game);
   const review = seasonReview(game);
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     resultCard(game, review),
     boardCard(game, review),
     awardsCard(game, review.awards, `Нагороди: ${game.leagues[review.leagueId].name}`),

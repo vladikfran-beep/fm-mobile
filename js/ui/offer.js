@@ -1,6 +1,6 @@
 // Buying a player: offer to the club, then a contract offer to the player.
 // Also used for free agents (contract only) and renewing own contracts.
-import { h, notifyError, toast } from './dom.js';
+import { h, notifyError, toast, setChildren } from './dom.js';
 import { icon } from './icons.js';
 import { getSession, persist, userClub } from '../state.js';
 import { navigate } from '../router.js';
@@ -32,7 +32,7 @@ export function renderOffer(playerId) {
     message: '',
   };
   const root = h('div', {});
-  const paint = () => root.replaceChildren(...offerView(game, player, ui, paint));
+  const paint = () => setChildren(root, ...offerView(game, player, ui, paint).flat(Infinity).filter(Boolean));
   paint();
   return root;
 }
@@ -139,7 +139,7 @@ export function renderRenew(playerId) {
   const demand = renewalDemand(game, player);
   const ui = { wage: demand, years: 3, message: '' };
   const root = h('div', {});
-  const paint = () => root.replaceChildren(
+  const paint = () => setChildren(root, 
     h('button', { class: 'btn btn-ghost', onClick: () => navigate(`/player/${player.id}`) }, icon('back', 20), 'До гравця'),
     h('h1', { class: 'page-title' }, `Новий контракт: ${player.name}`),
     h('section', { class: 'card' },

@@ -1,12 +1,13 @@
 // Live match screen and the post-match report.
-import { h, notifyError } from './dom.js';
+import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
 import { shortName, compName, roundLabel, pensText, firstLegText } from './common.js';
 import { getSession, persist } from '../state.js';
 import { navigate, replaceRoute } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
 import { advanceTo, playOtherMatches, matchSeed } from '../season/day.js';
-import { createMatch, stepMinute, substitute, changeTactics, finishMatch } from '../engine/match.js';
+import { createMatch, stepMinute, substitute, changeTactics, finishMatch, teamTalk } from '../engine/match.js';
+import { TEAM_TALKS } from '../engine/setPieces.js';
 import { conditionAt } from '../engine/strength.js';
 import { POSITION_SHORT, matchRatingBand } from '../players.js';
 import { renderMatchHub } from './matchHub.js';
@@ -25,7 +26,7 @@ export function eventText(game, event) {
   const name = shortName(game.players[event.playerId]);
   const icons = { goal: '⚽', pensave: '🧤', penmiss: '❌', bigsave: '🧤', yellow: '🟨', red: '🟥', injury: '🚑', sub: '🔁' };
   const texts = {
-    goal: () => `${name}${event.penalty ? ' (пен.)' : ''}${event.assistId ? ` · пас ${shortName(game.players[event.assistId])}` : ''}`,
+    goal: () => `${name}${event.penalty ? ' (пен.)' : ''}${event.freeKick ? ' (штрафний)' : ''}${event.assistId ? ` · пас ${shortName(game.players[event.assistId])}` : ''}`,
     pensave: () => `${shortName(game.players[event.keeperId])} відбиває пенальті!`,
     penmiss: () => `${name} не реалізує пенальті`,
     bigsave: () => `Сейв: ${shortName(game.players[event.keeperId])}`,
@@ -60,15 +61,16 @@ function userSide(state, game) {
 
 function paint(game) {
   const { state } = live;
-  live.root.replaceChildren(
+  setChildren(live.root, ...[
     scoreboard(game, state),
+    talkCard(game, state),
     controls(game),
     h('div', { class: 'chip-row' }, [['events', 'Події'], ['stats', 'Статистика'], ['team', 'Склад і тактика']].map(([id, label]) => h('button', {
       class: live.panel === id ? 'chip selected' : 'chip',
       onClick: () => { live.panel = id; if (id === 'team') pause(); paint(game); },
     }, label))),
-    ...[live.panel === 'events' ? eventsPanel(game, state) : live.panel === 'stats' ? statsPanel(state) : teamPanel(game, state)].flat(),
-  );
+    live.panel === 'events' ? eventsPanel(game, state) : live.panel === 'stats' ? statsPanel(state) : teamPanel(game, state),
+  ].flat(Infinity).filter(Boolean));
 }
 
 function scoreboard(game, state) {
@@ -86,6 +88,20 @@ function scoreboard(game, state) {
   );
 }
 
+// Team talk before kick-off and at half-time (optional).
+function talkCard(game, state) {
+  const side = userSide(state, game);
+  const moment = state.minute === 0 ? 'pre' : state.minute === 45 && live.paused ? 'half' : null;
+  if (live.talkResult && (state.minute === 0 || state.minute === 45)) return h('p', { class: 'muted small center' }, `🗣️ ${live.talkResult}`);
+  if (!moment || side.talks?.[moment]) return null;
+  return h('section', { class: 'card' },
+    h('h2', {}, moment === 'pre' ? '🗣️ Настанова перед матчем' : '🗣️ Настанова на перерві'),
+    TEAM_TALKS[moment].map(([id, label]) => h('button', { class: 'btn btn-block answer-btn', onClick: () => {
+      live.talkResult = teamTalk(state, game, side, moment, id);
+      paint(game);
+    } }, h('strong', {}, label))));
+}
+
 function controls(game) {
   return h('div', { class: 'live-controls' },
     h('button', { class: 'btn btn-primary', onClick: () => (live.paused ? play(game) : pause()) }, live.paused ? '▶ Грати' : '⏸ Пауза'),
@@ -101,14 +117,23 @@ function eventsPanel(game, state) {
 }
 
 export function statsRows(home, away) {
+  const extra = (key) => (home[key] !== undefined ? [home[key], away[key]] : null);
   const rows = [
     ['Володіння, %', home.possessionPct, away.possessionPct],
+    ['xG', home.xg.toFixed(2), away.xg.toFixed(2)],
     ['Удари', home.shots, away.shots],
     ['У площину', home.onTarget, away.onTarget],
-    ['xG', home.xg.toFixed(2), away.xg.toFixed(2)],
+    ['Удари з штрафного майданчика', ...(extra('box') || [])],
+    ['Удари з-за меж штрафного', ...(extra('outside') || [])],
+    ['Гольові моменти', ...(extra('big') || [])],
+    ['Точність передач, %', ...(extra('passPct') || [])],
+    ['Сейви', ...(extra('saves') || [])],
+    ['Кутові', ...(extra('corners') || [])],
+    ['Фоли', ...(extra('fouls') || [])],
+    ['Офсайди', ...(extra('offsides') || [])],
     ['Жовті', home.yellow, away.yellow],
     ['Червоні', home.red, away.red],
-  ];
+  ].filter((row) => row[1] !== undefined);
   return h('section', { class: 'card' }, rows.map(([label, a, b]) => {
     const total = Number(a) + Number(b) || 1;
     return h('div', { class: 'stat-line' },
@@ -154,7 +179,7 @@ function pitchRow(game, state, side, entry) {
   const player = game.players[entry.id];
   const condition = Math.round(conditionAt(side, entry, state.minute));
   const s = side.ps[entry.id];
-  const marks = `${'⚽'.repeat(s.goals)}${s.yellow ? '🟨' : ''}`;
+  const marks = `${side.captain === entry.id ? '©' : ''}${'⚽'.repeat(s.goals)}${s.yellow ? '🟨' : ''}`;
   return h('button', {
     class: live.selected === entry.id ? 'player-row selected' : 'player-row',
     onClick: () => { live.selected = live.selected === entry.id ? null : entry.id; paint(game); },
@@ -196,6 +221,7 @@ function restartTimer(game) {
 }
 
 function tick(game) {
+  if (live) live.talkResult = null;
   if (!live || !live.root.isConnected) {
     if (live) { clearInterval(live.timer); live.timer = null; live.paused = true; }
     return;

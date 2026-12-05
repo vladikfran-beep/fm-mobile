@@ -1,6 +1,6 @@
 // Scouting: choose the region, sign youngsters the scout found, see the
 // region's best young talents.
-import { h, toast, notifyError } from './dom.js';
+import { h, toast, notifyError, setChildren } from './dom.js';
 import { stars } from './stars.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
@@ -13,7 +13,7 @@ import { REGIONS, scouting, setRegion, signFind, regionTalents } from '../scouti
 
 export function scoutView(game) {
   const root = h('div', {});
-  const paint = () => root.replaceChildren(regionCard(game, paint), findsCard(game, paint), talentsCard(game));
+  const paint = () => setChildren(root, regionCard(game, paint), findsCard(game, paint), talentsCard(game));
   paint();
   return root;
 }

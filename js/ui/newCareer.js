@@ -1,5 +1,5 @@
 // New career wizard: profile → manager stars → country → division → club.
-import { h, notifyError } from './dom.js';
+import { h, notifyError, setChildren } from './dom.js';
 import { icon } from './icons.js';
 import { clubBadge } from './theme.js';
 import { stars, starStepper } from './stars.js';
@@ -31,7 +31,7 @@ export function renderNewCareer(param) {
   const go = (step) => {
     const stepChanged = step !== state.step;
     state.step = step;
-    root.replaceChildren(...[STEPS[step](state, go)].flat(Infinity).filter(Boolean));
+    setChildren(root, ...[STEPS[step](state, go)].flat(Infinity).filter(Boolean));
     if (stepChanged) window.scrollTo(0, 0);
   };
   go(0);
