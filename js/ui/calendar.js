@@ -5,6 +5,7 @@ import { compName, resultFor, roundLabel, pensText } from './common.js';
 import { getSession } from '../state.js';
 import { clubFixtures } from '../season/season.js';
 import { formatDateWithDay } from '../season/dates.js';
+import { autosimCard } from './autosim.js';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 
@@ -20,6 +21,7 @@ export function renderCalendar() {
   }
   const played = fixtures.filter((f) => f.result).length;
   return [
+    autosimCard(),
     h('p', { class: 'muted small' }, `Зіграно ${played} з ${fixtures.length}`),
     [...groups.entries()].map(([key, list]) => h('section', { class: 'card card-flush' },
       h('h2', { class: 'card-title' }, `${MONTHS[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`),

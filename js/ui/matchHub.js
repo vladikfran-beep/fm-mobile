@@ -52,6 +52,7 @@ function nextMatchCard(game, fixture) {
     firstLegText(game, fixture) ? h('p', { class: 'small center' }, firstLegText(game, fixture)) : null,
     h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/live') }, liveInProgress(fixture.id) ? 'Повернутися до матчу' : 'Грати наживо'),
     h('button', { class: 'btn btn-block', onClick: (event) => quickPlay(event.currentTarget, fixture) }, 'Швидка симуляція'),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/calendar') }, 'Автосимуляція днів'),
   );
 }
 
@@ -60,6 +61,7 @@ function restDayCard(game, date) {
     h('h2', {}, 'Твій клуб не грає'),
     h('p', { class: 'muted' }, `Наступний ігровий день: ${formatDateWithDay(date)}`),
     h('button', { class: 'btn btn-primary btn-block', onClick: (event) => playDay(event.currentTarget, date) }, 'Продовжити'),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/calendar') }, 'Автосимуляція днів'),
   );
 }
 

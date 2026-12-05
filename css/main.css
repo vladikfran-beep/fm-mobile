@@ -521,3 +521,13 @@ p { margin: 0 0 8px; }
 }
 .update-banner span { flex: 1; }
 .update-banner .btn { min-height: 44px; padding: 0 12px; }
+
+/* Calendar auto-simulation */
+.autosim h2 { margin: 0 0 4px; }
+.autosim-date { font-size: 24px; font-weight: 800; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.autosim-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 0 0 8px; }
+.autosim-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
+.autosim-feed { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.autosim-row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.autosim-row .list-text { min-width: 0; }
+.autosim-row .list-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
