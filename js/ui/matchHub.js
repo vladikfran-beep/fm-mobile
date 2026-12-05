@@ -2,7 +2,8 @@
 import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
-import { compName, compLine, formPills, fixtureRow, roundLabel, firstLegText } from './common.js';
+import { compName, formPills, fixtureRow, roundLabel, firstLegText } from './common.js';
+import { compStrip } from './compBrand.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
 import { nextMatchDate, userFixtureOn, fixturesOn } from '../season/season.js';
@@ -73,7 +74,7 @@ function teamBlock(game, clubId) {
 function nextMatchCard(game, fixture) {
   const userHome = fixture.home === game.userClubId || fixture.home === game.userNationId;
   return h('section', { class: 'card next-match' },
-    h('p', { class: 'center' }, compLine(game, fixture.comp, `${compName(game, fixture.comp, false)} · ${roundLabel(fixture)}`)),
+    compStrip(game, fixture.comp, `${compName(game, fixture.comp, false)} · ${roundLabel(fixture)}`),
     h('p', { class: 'center' }, formatDateWithDay(fixture.date)),
     h('div', { class: 'vs-row' }, teamBlock(game, fixture.home), h('span', { class: 'vs' }, 'vs'), teamBlock(game, fixture.away)),
     h('p', { class: 'muted small center' }, fixture.neutral ? 'Нейтральне поле' : userHome ? 'Вдома' : 'На виїзді'),

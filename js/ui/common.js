@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { clubBadge } from './theme.js';
 import { compEmblem } from './emblems.js';
-import { brandOf, brandShort } from '../../data/brands.js';
+import { brandShort } from '../../data/brands.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 
 // Leagues get their country's flag, except next to their own emblem.
@@ -22,23 +22,6 @@ export function compShort(game, comp) {
 // A line naming a competition, led by its emblem.
 export function compLine(game, comp, text, className = 'muted small') {
   return h('span', { class: `${className} comp-line` }, compEmblem(comp, 16), h('span', {}, text));
-}
-
-// Header band of a league or cup page in the competition's colours.
-export function compBanner(game, compId) {
-  const brand = brandOf(compId);
-  const league = game.leagues[compId];
-  const comp = game.competitions?.[compId];
-  if (!brand || !(league || comp)) return null;
-  const country = COUNTRY_BY_ID[(league || comp).country];
-  const year = game.season.startYear;
-  const kind = league ? `${league.tier}-й дивізіон` : comp.kind === 'europe' ? 'Клубний турнір УЄФА' : compId.startsWith('super_') ? 'Суперкубок' : 'Кубок';
-  const where = country ? `${country.flag} ${country.name}` : 'Європа';
-  return h('section', { class: 'card comp-banner', style: { '--c1': brand.colors[0], '--c2': brand.colors[1] } },
-    compEmblem(compId, 54, { invert: true }),
-    h('div', { class: 'comp-banner-text' },
-      h('h2', {}, league ? league.name : comp.name),
-      h('p', { class: 'small' }, `${where} · ${kind} · ${year}/${String(year + 1).slice(2)}`)));
 }
 
 export function shortName(player) {

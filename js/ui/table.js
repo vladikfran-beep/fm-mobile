@@ -8,7 +8,8 @@ import { COUNTRIES } from '../../data/index.js';
 import { zonesFor } from '../season/zones.js';
 import { competitionView } from './competitions.js';
 import { leagueHistoryCard } from './history.js';
-import { formPills, compBanner } from './common.js';
+import { formPills } from './common.js';
+import { compBanner } from './compBrand.js';
 
 export function renderTable(leagueParam) {
   const { game } = getSession();

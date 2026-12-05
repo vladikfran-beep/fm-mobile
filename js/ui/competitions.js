@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { clubBadge } from './theme.js';
 import { navigate } from '../router.js';
 import { pensText } from './common.js';
+import { trophyCard } from './compBrand.js';
 import { formatDate } from '../season/dates.js';
 import { aggregate } from '../cups/knockout.js';
 import {
@@ -24,10 +25,7 @@ export function competitionView(game, compId) {
 }
 
 function winnerCard(game, comp) {
-  const club = game.clubs[comp.winner];
-  return h('section', { class: 'card club-hero' },
-    clubBadge(club, 64), h('h2', {}, `🏆 ${club.name}`),
-    comp.runnerUp ? h('p', { class: 'muted small' }, `Фіналіст: ${game.clubs[comp.runnerUp].name}`) : null);
+  return trophyCard(game, comp.id, { clubId: comp.winner, runnerUpId: comp.runnerUp, celebrate: comp.winner === game.userClubId });
 }
 
 function zoneOf(position) {

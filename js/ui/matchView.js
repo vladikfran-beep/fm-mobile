@@ -1,10 +1,11 @@
 // Live match screen and the post-match report.
 import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
-import { shortName, compName, compLine, roundLabel, pensText, firstLegText } from './common.js';
+import { shortName, compName, roundLabel, pensText, firstLegText } from './common.js';
+import { compStrip, trophyCard } from './compBrand.js';
 import { getSession, persist } from '../state.js';
 import { navigate, replaceRoute } from '../router.js';
-import { nextMatchDate, userFixtureOn } from '../season/season.js';
+import { nextMatchDate, userFixtureOn, standings } from '../season/season.js';
 import { advanceTo, playOtherMatches, matchSeed } from '../season/day.js';
 import { createMatch, stepMinute, substitute, changeTactics, finishMatch, teamTalk } from '../engine/match.js';
 import { TEAM_TALKS } from '../engine/setPieces.js';
@@ -92,18 +93,49 @@ if (typeof document !== 'undefined') {
   });
 }
 
+// Repeating CSS animations keep their phase although the screen is redrawn
+// every tick: the delay says how far into the cycle we already are.
+const phase = (since, cycle) => `-${(Date.now() - since) % cycle}ms`;
+
+function liveBadge(state) {
+  if (state.finished) return h('span', { class: 'live-badge done' }, 'Кінець');
+  if (live.paused) return h('span', { class: 'live-badge paused' }, state.minute === 0 ? 'Перед стартом' : state.minute === 45 ? 'Перерва' : 'Пауза');
+  return h('span', { class: 'live-badge' }, h('span', { class: 'live-dot', style: { 'animation-delay': phase(0, 1200) } }), 'LIVE');
+}
+
+// A goal lights up the scoreboard in the scorer's colours for a moment.
+function noteGoals(game, state) {
+  const total = state.home.goals + state.away.goals;
+  if (live.goalsSeen !== undefined && total > live.goalsSeen) {
+    const goal = [...state.events].reverse().find((event) => event.type === 'goal');
+    if (goal) live.flash = { side: goal.side, text: `${shortName(game.players[goal.playerId])} ${goal.minute}'`, start: Date.now() };
+  }
+  live.goalsSeen = total;
+}
+
+function goalBanner(game, state) {
+  const flash = live.flash;
+  if (!flash || Date.now() - flash.start > 2600) return null;
+  const club = game.clubs[state[flash.side].clubId];
+  return h('div', { class: 'goal-banner', style: { '--g1': club.colors[0], '--g2': club.colors[1], 'animation-delay': phase(flash.start, 100000) } },
+    h('strong', {}, 'ГОЛ!'), h('span', {}, `⚽ ${flash.text} · ${club.name}`));
+}
+
 function scoreboard(game, state) {
   const home = game.clubs[state.home.clubId];
   const away = game.clubs[state.away.clubId];
   const status = state.finished ? 'Кінець' : state.minute === 45 && live.paused ? 'Перерва' : `${state.minute}'`;
-  return h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
-    h('p', { class: 'center' }, compLine(game, state.fixture.comp, `${compName(game, state.fixture.comp, false)} · ${roundLabel(state.fixture)}`)),
+  noteGoals(game, state);
+  const banner = goalBanner(game, state);
+  return h('section', { class: `card scoreboard${banner ? ` goal-${live.flash.side}` : ''}`, style: { '--home': home.colors[0], '--away': away.colors[0] } },
+    compStrip(game, state.fixture.comp, `${compName(game, state.fixture.comp, false)} · ${roundLabel(state.fixture)}`, liveBadge(state)),
     firstLegText(game, state.fixture) ? h('p', { class: 'muted small center' }, firstLegText(game, state.fixture)) : null,
     h('div', { class: 'score-row' },
       h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
       h('div', { class: 'score-main' }, h('strong', {}, `${state.home.goals}:${state.away.goals}`), h('span', { class: 'minute' }, status)),
       h('div', { class: 'score-team' }, clubBadge(away, 44), h('span', {}, away.name)),
     ),
+    banner,
   );
 }
 
@@ -272,6 +304,22 @@ async function complete(game) {
   }
 }
 
+// Trophy won in this very match: a cup final, or the last league round with
+// the user's club on top.
+function celebration(game, summary) {
+  const comp = game.competitions?.[summary.comp];
+  const final = comp?.rounds[comp.rounds.length - 1];
+  if (comp?.winner === game.userClubId && final?.ties.some((tie) => tie.fixtures.includes(summary.fixtureId))) {
+    return trophyCard(game, comp.id, { clubId: comp.winner, runnerUpId: comp.runnerUp, celebrate: true });
+  }
+  const league = game.leagues[summary.comp];
+  if (!league) return null;
+  const ids = game.season.byComp[league.id] || [];
+  const last = ids.every((id) => game.season.fixtures[id].result) && ids.includes(summary.fixtureId);
+  const top = last && standings(game, league.id)[0].clubId === game.userClubId;
+  return top ? trophyCard(game, league.id, { clubId: game.userClubId, title: 'Чемпіон', celebrate: true }) : null;
+}
+
 const userHomeIn = (game, summary) => summary.home === game.userClubId || summary.home === game.userNationId;
 
 export function renderSummary() {
@@ -282,8 +330,9 @@ export function renderSummary() {
   const home = game.clubs[summary.home];
   const away = game.clubs[summary.away];
   return [
+    celebration(game, summary),
     h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
-      h('p', { class: 'center' }, compLine(game, summary.comp, compName(game, summary.comp, false))),
+      compStrip(game, summary.comp, compName(game, summary.comp, false), h('span', { class: 'live-badge done' }, 'Кінець')),
       h('div', { class: 'score-row' },
         h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
         h('div', { class: 'score-main' }, h('strong', {}, `${summary.score[0]}:${summary.score[1]}`),
