@@ -96,7 +96,7 @@ function scoreboard(game, state) {
   const home = game.clubs[state.home.clubId];
   const away = game.clubs[state.away.clubId];
   const status = state.finished ? 'Кінець' : state.minute === 45 && live.paused ? 'Перерва' : `${state.minute}'`;
-  return h('section', { class: 'card scoreboard' },
+  return h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
     h('p', { class: 'muted small center' }, `${compName(game, state.fixture.comp)} · ${roundLabel(state.fixture)}`),
     firstLegText(game, state.fixture) ? h('p', { class: 'muted small center' }, firstLegText(game, state.fixture)) : null,
     h('div', { class: 'score-row' },
@@ -282,7 +282,7 @@ export function renderSummary() {
   const home = game.clubs[summary.home];
   const away = game.clubs[summary.away];
   return [
-    h('section', { class: 'card scoreboard' },
+    h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
       h('p', { class: 'muted small center' }, compName(game, summary.comp)),
       h('div', { class: 'score-row' },
         h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),

@@ -2,7 +2,7 @@
 // readable on the dark background.
 import { h } from './dom.js';
 
-const DEFAULT_ACCENT = '#3ccf7e';
+const DEFAULT_ACCENT = '#47d17f';
 const MIN_ACCENT_LUMINANCE = 0.14;
 
 export function clubBadge(club, size = 40) {
@@ -14,13 +14,22 @@ export function clubBadge(club, size = 40) {
 }
 
 // White-shirted clubs (Real, Spurs, Dynamo) use their second colour instead.
+// The kit colours themselves are used for the stripes of the club band.
 export function applyClubAccent(colors) {
   const [primary, secondary] = colors;
   setAccent(readableAccent(luminance(primary) > 0.8 ? secondary : primary));
+  setKit(primary, secondary);
 }
 
 export function resetAccent() {
   setAccent(DEFAULT_ACCENT);
+  setKit('#1d6b47', '#f2f5ef');
+}
+
+function setKit(primary, secondary) {
+  const style = document.documentElement.style;
+  style.setProperty('--club1', primary);
+  style.setProperty('--club2', secondary);
 }
 
 function setAccent(color) {

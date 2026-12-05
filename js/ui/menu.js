@@ -11,10 +11,11 @@ export async function renderMenu() {
   clearSession();
   const slots = await listSlots();
   return h('main', { class: 'page' },
-    h('h1', {}, 'FM Mobile'),
-    h('p', { class: 'muted' }, 'Обери слот кар\'єри'),
+    h('header', { class: 'masthead' },
+      h('h1', { class: 'wordmark' }, 'FM Mobile'),
+      h('p', { class: 'muted' }, 'Футбольний менеджер: 19 ліг, єврокубки, збірні. Обери слот кар\'єри.')),
     slots.map((meta, index) => (meta ? filledSlot(index + 1, meta) : emptySlot(index + 1))),
-    h('p', { class: 'footer-note' }, `Версія ${APP_VERSION} · прапори: Twemoji (CC BY 4.0)`),
+    h('p', { class: 'footer-note' }, `Версія ${APP_VERSION} · шрифти Unbounded і Onest (OFL) · прапори Twemoji (CC BY 4.0)`),
   );
 }
 
@@ -31,7 +32,7 @@ function emptySlot(slot) {
 }
 
 function filledSlot(slot, meta) {
-  return h('section', { class: 'card' },
+  return h('section', { class: 'card slot-card', style: { '--c1': meta.clubColors[0], '--c2': meta.clubColors[1] } },
     h('div', { class: 'slot-head' },
       clubBadge({ short: meta.clubShort, colors: meta.clubColors }, 48),
       h('div', { class: 'slot-info' },

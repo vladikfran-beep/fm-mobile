@@ -14,12 +14,17 @@ export function setupOffline() {
     .catch((error) => console.info('Service worker not registered:', error.message));
 }
 
+// Fonts load only when a glyph needs them; cache them all for offline play.
+const FONTS = ['TwemojiCountryFlags.woff2',
+  ...[600, 800].flatMap((w) => ['latin', 'latin-ext', 'cyrillic'].map((s) => `unbounded-${s}-${w}-normal.woff2`)),
+  ...[400, 500, 600, 700].flatMap((w) => ['latin', 'latin-ext', 'cyrillic'].map((s) => `onest-${s}-${w}-normal.woff2`))];
+
 // Everything this page has loaded from its own site, plus the page itself.
 function loadedFiles() {
   const own = performance.getEntriesByType('resource').map((entry) => entry.name)
     .filter((url) => new URL(url).origin === window.location.origin && !url.endsWith('sw.js'));
   const base = new URL('./', window.location.href).href;
-  return [...new Set([base, `${base}manifest.webmanifest`, `${base}icons/apple-touch-icon.png`, `${base}fonts/TwemojiCountryFlags.woff2`, ...own])];
+  return [...new Set([base, `${base}manifest.webmanifest`, `${base}icons/apple-touch-icon.png`, ...FONTS.map((file) => `${base}fonts/${file}`), ...own])];
 }
 
 function showUpdateBanner() {
