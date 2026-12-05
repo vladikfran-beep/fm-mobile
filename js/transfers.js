@@ -70,16 +70,38 @@ export function payClause(game, playerId) {
   return { status: 'accepted' };
 }
 
-// Loans are for squad players and youngsters, not for a club's stars.
-export function requestLoan(game, playerId) {
+// Loans are for squad players and youngsters, not for a club's stars. With
+// an option to buy the club lets more players go (not its top five).
+export function requestLoan(game, playerId, withOption = false) {
   const player = game.players[playerId];
   if (!transferWindowOpen(game.date) || player.loan) return { status: 'closed' };
   const rank = clubRank(game, player);
   const age = year(game) - player.born;
-  if (rank <= 11 || (age > 24 && rank <= 16)) return { status: 'rejected' };
+  if (withOption ? rank <= 5 : rank <= 11 || (age > 24 && rank <= 16)) return { status: 'rejected' };
+  const option = withOption ? niceAmount(askingPrice(game, player) * 1.1) : null;
   game.negotiations = game.negotiations || {};
-  game.negotiations[playerId] = { stage: 'player', round: 1, fee: 0, loan: true, talks: 0 };
-  return { status: 'accepted' };
+  game.negotiations[playerId] = { stage: 'player', round: 1, fee: 0, loan: true, option, talks: 0 };
+  return { status: 'accepted', option };
+}
+
+// Exercising the option: the loan becomes a permanent transfer.
+export function buyOption(game, playerId) {
+  const player = game.players[playerId];
+  const club = game.clubs[game.userClubId];
+  const option = player.loan?.option;
+  if (!option || player.clubId !== club.id) return { status: 'invalid' };
+  if (option > club.finance.transferBudget) return { status: 'budget' };
+  const from = game.clubs[player.loan.from];
+  from.finance.balance += option;
+  from.finance.transferBudget += option * 0.7;
+  from.finance.season.transfersOut += option;
+  club.finance.balance -= option;
+  club.finance.transferBudget -= option;
+  club.finance.season.transfersIn += option;
+  logTransfer(game, player, from.id, club.id, option);
+  player.loan = null;
+  player.contract = { wage: player.contract?.wage || baseWage(player, club.wageScale || 1), until: contractYear(game) + 3 };
+  return { status: 'bought' };
 }
 
 // What the player wants to sign; may refuse a club far below his level.
@@ -115,7 +137,7 @@ export function offerContract(game, playerId, wage, years) {
     return { status: 'rejected', demand: demand.wage };
   }
   const contract = { wage, until: contractYear(game) + years };
-  if (deal?.loan) executeLoan(game, playerId, game.userClubId);
+  if (deal?.loan) executeLoan(game, playerId, game.userClubId, deal.option || null);
   else executeTransfer(game, playerId, game.userClubId, fee, contract);
   if (deal) delete game.negotiations[playerId];
   return { status: 'signed' };
@@ -138,6 +160,8 @@ export function executeTransfer(game, playerId, toClubId, fee, contract) {
   to.finance.balance -= fee;
   to.finance.transferBudget -= fee;
   to.finance.season.transfersIn += fee;
+  if (from && fee > 0) paySellOn(game, player, from, fee);
+  logTransfer(game, player, from?.id || null, toClubId, fee);
   player.clubId = toClubId;
   player.contract = contract;
   player.youth = false;
@@ -147,13 +171,36 @@ export function executeTransfer(game, playerId, toClubId, fee, contract) {
   if (to.id === game.userClubId) to.lineup = null;
 }
 
-function executeLoan(game, playerId, toClubId) {
+// A sell-on clause pays the former club a share of the next sale.
+function paySellOn(game, player, from, fee) {
+  const clause = player.sellOn;
+  if (!clause || clause.clubId === from.id || !game.clubs[clause.clubId]?.finance) return;
+  const share = niceAmount(fee * clause.pct);
+  const club = game.clubs[clause.clubId];
+  club.finance.balance += share;
+  club.finance.transferBudget += share * 0.7;
+  club.finance.season.transfersOut += share;
+  player.sellOn = null;
+  if (club.id === game.userClubId) {
+    addMessage(game, { type: 'news', title: 'Відсоток від перепродажу', text: `${player.name} перейшов за ${formatMoney(fee)} — твій клуб отримав ${formatMoney(share)}.` });
+  }
+}
+
+// Recent deals for the market news feed.
+function logTransfer(game, player, fromId, toId, fee, loan = false) {
+  game.transferLog = game.transferLog || [];
+  game.transferLog.unshift({ date: game.date, playerId: player.id, name: player.name, from: fromId, to: toId, fee, loan });
+  if (game.transferLog.length > 80) game.transferLog.length = 80;
+}
+
+function executeLoan(game, playerId, toClubId, option = null) {
   const player = game.players[playerId];
   const from = game.clubs[player.clubId];
   from.playerIds = from.playerIds.filter((id) => id !== playerId);
   if (from.lineup) from.lineup = null;
   game.clubs[toClubId].playerIds.push(playerId);
-  player.loan = { from: from.id, until: contractYear(game) + 1 };
+  logTransfer(game, player, from.id, toClubId, 0, true);
+  player.loan = { from: from.id, until: contractYear(game) + 1, option };
   player.clubId = toClubId;
   player.youth = false;
 }
@@ -215,10 +262,16 @@ export function weeklyTransfers(game, rng) {
   aiFreeAgents(game, rng);
 }
 
-function incomingOffers(game, rng) {
+// Deadline day: a last rush of deals and bids before the window shuts.
+export function deadlineRush(game, rng) {
+  incomingOffers(game, rng, 0.9);
+  aiTransfers(game, rng, 90);
+}
+
+function incomingOffers(game, rng, chance = null) {
   const club = game.clubs[game.userClubId];
   const listed = club.playerIds.filter((id) => game.players[id].listed);
-  if (!rng.chance(listed.length ? 0.6 : 0.25)) return;
+  if (!rng.chance(chance ?? (listed.length ? 0.6 : 0.25))) return;
   const pool = listed.length && rng.chance(0.7) ? listed : club.playerIds;
   const player = game.players[rng.pick(pool)];
   const value = valueOf(game, player);
@@ -234,7 +287,7 @@ function incomingOffers(game, rng) {
   });
 }
 
-// action: accept | reject | counter
+// action: accept | sellon (−10% now, 15% of the next sale) | reject | counter
 export function respondToOffer(game, message, action, rng) {
   const { playerId, clubId, fee } = message.data;
   const player = game.players[playerId];
@@ -249,7 +302,9 @@ export function respondToOffer(game, message, action, rng) {
     return { status: 'countered', fee: counter };
   }
   const buyer = game.clubs[clubId];
-  executeTransfer(game, playerId, clubId, fee, { wage: baseWage(player, buyer.wageScale || 1), until: year(game) + 4 });
+  const price = action === 'sellon' ? niceAmount(fee * 0.9) : fee;
+  executeTransfer(game, playerId, clubId, price, { wage: baseWage(player, buyer.wageScale || 1), until: year(game) + 4 });
+  if (action === 'sellon') player.sellOn = { clubId: game.userClubId, pct: 0.15 };
   message.resolved = true;
   return { status: 'sold' };
 }
@@ -259,10 +314,10 @@ function weakestStarterRating(game, club, pos) {
   return ratings.length ? ratings[Math.min(ratings.length - 1, pos === 'CB' || pos === 'CM' ? 1 : 0)] : 0;
 }
 
-function aiTransfers(game, rng) {
+function aiTransfers(game, rng, attempts = 60) {
   const clubs = Object.values(game.clubs).filter((club) => club.playerIds && club.id !== game.userClubId);
   const players = Object.values(game.players);
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     const buyer = rng.pick(clubs);
     if (buyer.playerIds.length >= MAX_SQUAD || buyer.finance.transferBudget <= 0) continue;
     const pos = rng.pick(['GK', 'CB', 'RB', 'LB', 'DM', 'CM', 'AM', 'RW', 'LW', 'ST']);

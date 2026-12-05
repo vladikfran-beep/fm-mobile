@@ -7,12 +7,16 @@ import { formatMoney, transferWindowOpen } from '../economy.js';
 import { valueOf } from '../transfers.js';
 import { nationFlag } from '../../data/nations.js';
 import { renderInbox } from './inboxView.js';
+import { scoutView } from './scouting.js';
+import { daysToDeadline } from '../deadline.js';
+import { REGIONS } from '../scouting.js';
+import { formatDate } from '../season/dates.js';
 
-const SECTIONS = [['', 'Пошук'], ['deals', 'Переговори'], ['offers', 'Вхідні'], ['free', 'Вільні агенти']];
+const SECTIONS = [['', 'Пошук'], ['deals', 'Переговори'], ['offers', 'Вхідні'], ['free', 'Вільні агенти'], ['scout', 'Скаутинг'], ['news', 'Трансфери']];
 const POSITION_FILTERS = [['all', 'Усі', null], ['gk', 'ВР', ['GK']], ['def', 'Захист', ['CB', 'RB', 'LB']], ['mid', 'Півзахист', ['DM', 'CM', 'AM']], ['att', 'Атака', ['RW', 'LW', 'ST']]];
 const PRICE_FILTERS = [[0, 'Будь-яка ціна'], [1e6, 'до €1 млн'], [5e6, 'до €5 млн'], [20e6, 'до €20 млн'], [50e6, 'до €50 млн']];
 const RATING_FILTERS = [[0, 'Будь-який рейтинг'], [60, '60+'], [65, '65+'], [70, '70+'], [75, '75+'], [80, '80+']];
-const SCOPE_FILTERS = [['league', 'Моя ліга'], ['country', 'Моя країна'], ['all', 'Уся Європа']];
+const SCOPE_FILTERS = [['league', 'Моя ліга'], ['country', 'Моя країна'], ['all', 'Уся Європа'], ['scout', 'Регіон скаута']];
 const AGE_FILTERS = [[99, 'Будь-який вік'], [21, 'до 21'], [25, 'до 25'], [29, 'до 29']];
 const MAX_RESULTS = 40;
 
@@ -21,7 +25,7 @@ const filters = { pos: 'all', price: 0, rating: 0, scope: 'all', age: 99 };
 export function renderMarket(section = '') {
   const { game } = getSession();
   if (section === 'contracts') { navigate('/squad/contracts'); return h('div', {}); }
-  const content = { deals: dealsList, offers: () => renderInbox('offer'), free: freeAgents }[section] || searchView;
+  const content = { deals: dealsList, offers: () => renderInbox('offer'), free: freeAgents, scout: scoutView, news: transferNews }[section] || searchView;
   return [
     windowBanner(game),
     h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
@@ -35,8 +39,9 @@ export function renderMarket(section = '') {
 function windowBanner(game) {
   const club = userClub(game);
   const open = transferWindowOpen(game.date);
+  const deadline = open ? daysToDeadline(game) : null;
   return h('section', { class: 'card market-banner' },
-    h('strong', {}, open ? 'Трансферне вікно відкрите' : 'Трансферне вікно закрите'),
+    h('strong', { class: deadline !== null ? 'warn' : '' }, deadline === 0 ? '⏰ Сьогодні дедлайн!' : deadline !== null ? `⏰ Дедлайн через ${deadline} дн.` : open ? 'Трансферне вікно відкрите' : 'Трансферне вікно закрите'),
     h('span', { class: 'muted small' }, open ? 'Літнє — до 1 вересня, зимове — січень' : 'Вільних агентів можна підписувати будь-коли'),
     h('span', { class: 'small' }, `Бюджет: ${formatMoney(club.finance.transferBudget)} · баланс ${formatMoney(club.finance.balance)}`),
   );
@@ -70,12 +75,15 @@ function search(game) {
   const club = userClub(game);
   const positions = POSITION_FILTERS.find(([id]) => id === filters.pos)[2];
   const year = game.season.startYear;
+  const region = game.scouting?.region;
+  const scouted = new Set(region ? REGIONS[region].nations : []);
   const results = [];
   for (const player of Object.values(game.players)) {
     if (!player.clubId || player.clubId === club.id) continue;
     const other = game.clubs[player.clubId];
     if (filters.scope === 'league' && other.leagueId !== club.leagueId) continue;
     if (filters.scope === 'country' && other.country !== club.country) continue;
+    if (filters.scope === 'scout' && !scouted.has(player.nat)) continue;
     if (positions && !positions.includes(player.pos)) continue;
     if (ageOf(player, year) > filters.age) continue;
     const ovr = overall(player);
@@ -112,3 +120,13 @@ function freeAgents(game) {
   return playerList(game, players, 'Вільних агентів немає');
 }
 
+
+// Latest deals around Europe (newest first).
+function transferNews(game) {
+  const log = game.transferLog || [];
+  if (!log.length) return h('p', { class: 'muted center' }, 'Трансферів ще не було.');
+  return h('section', { class: 'card card-flush' }, log.slice(0, 50).map((deal) => h('button', { class: 'player-row', onClick: () => navigate(`/player/${deal.playerId}`) },
+    h('span', { class: 'player-main' }, h('strong', {}, deal.name),
+      h('span', { class: 'muted small' }, `${game.clubs[deal.from]?.name || 'Вільний агент'} → ${game.clubs[deal.to]?.name || '—'} · ${formatDate(deal.date)}`)),
+    h('span', { class: 'small nowrap' }, deal.loan ? 'оренда' : deal.fee ? formatMoney(deal.fee) : 'вільний'))));
+}

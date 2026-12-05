@@ -146,8 +146,8 @@ p { margin: 0 0 8px; }
 .btn.armed { background: var(--bad); color: #fff; border-color: transparent; }
 .btn-ghost { background: none; border-color: transparent; padding-left: 0; color: var(--muted); }
 .btn-block { width: 100%; margin-top: 8px; }
-.btn-row { display: flex; gap: 8px; margin-top: 8px; }
-.btn-row > .btn { flex: 1; min-width: 0; padding: 0 8px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.btn-row > .btn { flex: 1 1 28%; min-width: 0; padding: 0 8px; }
 
 /* Badges */
 .badge {

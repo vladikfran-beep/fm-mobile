@@ -7,7 +7,7 @@ import { simulateMatch } from '../engine/match.js';
 
 // Inbox news worth stopping for: bids for the user's players, the board,
 // players asking for a talk, job offers.
-const STOP_TYPES = new Set(['offer', 'board', 'talk', 'job']);
+const STOP_TYPES = new Set(['offer', 'board', 'talk', 'job', 'deadline']);
 
 export const AUTOSIM_MODES = {
   match: { label: 'До мого матчу', days: null },

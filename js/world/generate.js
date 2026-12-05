@@ -115,3 +115,11 @@ function potentialFor(rng, ovr, age) {
   else if (age <= 28) headroom = rng.int(0, 3);
   return Math.min(94, ovr + headroom);
 }
+
+// A youngster found by the user's scouts abroad (nationality given).
+export function generateProspect(rng, { nat, level, startYear }) {
+  const age = rng.int(16, 18);
+  const pos = rng.pick(YOUTH_POSITIONS);
+  const ovr = clamp(level - rng.int(10, 20) + (age - 16) * 2, 38, 76);
+  return { name: randomName(rng, nat), nat, pos, born: startYear - age, attrs: buildAttributes(rng, pos, ovr), pot: Math.min(94, ovr + rng.int(16, 28)), con: rng.int(5, 18), inj: rng.int(3, 16), youth: true };
+}

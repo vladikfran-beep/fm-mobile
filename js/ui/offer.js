@@ -87,6 +87,12 @@ function clubStage(game, player, ui, paint, deal) {
       save();
       paint();
     } }, 'Попросити в оренду'),
+    h('button', { class: 'btn btn-block', onClick: () => {
+      const result = requestLoan(game, player.id, true);
+      ui.message = result.status === 'accepted' ? `Оренда з правом викупу за ${formatMoney(result.option)}. Домовся з гравцем.` : result.status === 'closed' ? 'Трансферне вікно закрите.' : 'Клуб не віддає ключового гравця навіть з правом викупу.';
+      save();
+      paint();
+    } }, 'Оренда з правом викупу'),
     h('p', { class: 'muted small' }, `Орієнтир клубу: ${formatMoney(askingPrice(game, player))}`),
   );
 }

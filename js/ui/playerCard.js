@@ -10,9 +10,10 @@ import { POSITION_SHORT, POSITION_NAMES, overall, ageOf, attributeNames, ratingB
 import { nationFlag, nationName } from '../../data/nations.js';
 import { staffStars } from '../staff.js';
 import { formatMoney, transferWindowOpen } from '../economy.js';
-import { valueOf, loanOut, releasePlayer } from '../transfers.js';
+import { valueOf, loanOut, releasePlayer, buyOption } from '../transfers.js';
 import { growthSection, growthText } from './playerGrowth.js';
 import { positionsText } from '../development.js';
+import { knownNation } from '../scouting.js';
 
 const SECTIONS = [['overview', 'Огляд'], ['stats', 'Статистика'], ['growth', 'Розвиток'], ['contract', 'Контракт'], ['history', 'Історія']];
 const CATEGORY_NAMES = { league: 'Ліга', cup: 'Кубки', europe: 'Єврокубки', nation: 'Збірна' };
@@ -142,6 +143,7 @@ function contractCard(game, player) {
     player.contract ? infoRow('Контракт до', `літа ${player.contract.until}`) : null,
     player.clause ? infoRow('Відступні', formatMoney(player.clause)) : null,
     player.loan ? infoRow('Оренда', `з ${game.clubs[player.loan.from]?.name || '—'} до літа ${player.loan.until}`) : null,
+    player.loan?.option ? infoRow('Право викупу', formatMoney(player.loan.option)) : null,
     player.listed ? infoRow('Статус', 'Виставлений на продаж') : null,
   ];
   if (!own) {
@@ -149,6 +151,7 @@ function contractCard(game, player) {
       h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate(`/offer/${player.id}`) }, player.clubId ? 'Трансфер' : 'Підписати'));
   }
   return h('section', { class: 'card info-list' }, rows,
+    player.loan?.option ? confirmButton(`Викупити за ${formatMoney(player.loan.option)}`, 'Підтвердити викуп', () => doBuyOption(game, player), 'btn-primary btn-block') : null,
     !player.loan ? h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate(`/renew/${player.id}`) }, 'Продовжити контракт') : null,
     !player.loan ? h('button', { class: 'btn btn-block', onClick: () => toggleListed(player) }, player.listed ? 'Зняти з продажу' : 'Виставити на продаж') : null,
     !player.loan && transferWindowOpen(game.date) ? confirmButton('Віддати в оренду', 'Точно в оренду?', () => doLoan(game, player), 'btn-block') : null,
@@ -159,6 +162,11 @@ async function afterChange(message, route) {
   toast(message);
   try { await persist(); } catch (error) { notifyError(error); }
   if (route) navigate(route);
+}
+
+export function doBuyOption(game, player) {
+  const result = buyOption(game, player.id);
+  afterChange(result.status === 'bought' ? `${player.name} тепер твій гравець` : 'Не вистачає трансферного бюджету', `/player/${player.id}`);
 }
 
 function toggleListed(player) {
@@ -189,7 +197,7 @@ function moraleText(morale) {
 // Other clubs' potential is only as accurate as the user's scout.
 export function potentialEstimate(game, player) {
   const real = ratingToHalfStars(player.pot);
-  if (player.clubId === game.userClubId) return real;
+  if (player.clubId === game.userClubId || knownNation(game, player.nat)) return real;
   const error = Math.round((10 - staffStars(game, game.userClubId, 'scout')) / 3);
   const hash = [...player.id].reduce((sum, char) => sum + char.charCodeAt(0) * 7, 0);
   const noise = error ? (hash % (2 * error + 1)) - error : 0;

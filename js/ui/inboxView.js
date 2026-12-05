@@ -19,7 +19,7 @@ export function renderInbox(type = null) {
 }
 
 function messageCard(game, message, paint) {
-  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨', contract: '📝', academy: '🎓', talk: '💬' }[message.type] || '✉️';
+  const icon = { offer: '💰', news: '📰', board: '🏛️', season: '🏆', job: '📨', contract: '📝', academy: '🎓', talk: '💬', deadline: '⏰' }[message.type] || '✉️';
   return h('section', { class: message.read ? 'card message' : 'card message unread' },
     h('p', { class: 'muted small' }, `${icon} ${formatDate(message.date, true)}`),
     h('strong', {}, message.title),
@@ -27,6 +27,7 @@ function messageCard(game, message, paint) {
     message.type === 'offer' && !message.resolved ? h('div', { class: 'btn-row' },
       h('button', { class: 'btn btn-primary', onClick: () => respond(game, message, 'accept', paint) }, 'Продати'),
       h('button', { class: 'btn', onClick: () => respond(game, message, 'counter', paint) }, '+20%'),
+      h('button', { class: 'btn', onClick: () => respond(game, message, 'sellon', paint) }, '−10% +15% перепр.'),
       h('button', { class: 'btn btn-danger', onClick: () => respond(game, message, 'reject', paint) }, 'Ні'),
     ) : null,
     message.type === 'job' && message.data?.mid && !message.resolved ? h('div', { class: 'btn-row' },

@@ -128,4 +128,11 @@ export const MIGRATIONS = {
     if (club.finance) { ground(game, club); facilities(club); }
     return game;
   },
+  // v14: scouting network, transfer news log, deadline day flags; loans may
+  // carry an option to buy, players a sell-on clause.
+  13: (game) => {
+    game.transferLog = game.transferLog || [];
+    game.scouting = game.scouting || { region: null, known: [], finds: [], lastReport: null };
+    return game;
+  },
 };

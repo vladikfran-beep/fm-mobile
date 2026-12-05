@@ -15,6 +15,8 @@ import { playerTalks, checkPromises } from '../talks.js';
 import { settlePress } from '../press.js';
 import { midSeasonOffer } from '../jobs.js';
 import { userFinances } from '../facilities.js';
+import { transferDeadline } from '../deadline.js';
+import { scoutWeek } from '../scouting.js';
 import { bestFormation } from '../engine/lineup.js';
 
 const DAILY_RECOVERY = 7;
@@ -28,6 +30,7 @@ export function advanceTo(game, date) {
   if (days > 0) passDays(game, days);
   game.date = date;
   runWeekly(game);
+  transferDeadline(game);
 }
 
 function passDays(game, days) {
@@ -64,6 +67,7 @@ function runWeekly(game) {
     checkPromises(game);
     settlePress(game);
     midSeasonOffer(game);
+    scoutWeek(game);
     aiFormations(game);
     game.nextWeekly = addDays(game.nextWeekly, 7);
   }
