@@ -139,7 +139,7 @@ export function renderRenew(playerId) {
   const demand = renewalDemand(game, player);
   const ui = { wage: demand, years: 3, message: '' };
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     h('button', { class: 'btn btn-ghost', onClick: () => navigate(`/player/${player.id}`) }, icon('back', 20), 'До гравця'),
     h('h1', { class: 'page-title' }, `Новий контракт: ${player.name}`),
     h('section', { class: 'card' },

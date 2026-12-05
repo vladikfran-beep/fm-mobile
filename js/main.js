@@ -22,6 +22,7 @@ import { renderAwards } from './ui/awards.js';
 import { renderAcademy } from './ui/academy.js';
 import { renderTalk } from './ui/talk.js';
 import { renderNation } from './ui/nation.js';
+import { renderCompare } from './ui/compare.js';
 
 const GAME_SCREENS = {
   club: renderClub,
@@ -60,6 +61,7 @@ route('/inbox', () => gameScreen('club', () => [renderInbox()]));
 route('/academy', () => gameScreen('club', renderAcademy));
 route('/talk', (id) => gameScreen('squad', () => renderTalk(id)));
 route('/nation', (param) => gameScreen('club', () => renderNation(param)));
+route('/compare', (a, b) => gameScreen('squad', () => renderCompare(a, b)));
 
 window.__appStarted = true;
 requestPersistentStorage();

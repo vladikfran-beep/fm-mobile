@@ -73,6 +73,7 @@ function drawGroups(rng, ranked, groupCount) {
 function addGroupFixtures(game, comp, group, dates, rng, neutral = false, prefix = '') {
   const rounds = roundRobin(group.teams, dates.length > 3 ? 2 : 1, rng);
   rounds.forEach((pairs, i) => {
+    if (!dates[i]) return;
     for (const [home, away] of pairs) {
       const fixture = addFixture(game.season, { comp: comp.id, round: `${prefix}Група ${group.name} · тур ${i + 1}`, date: dates[i], home, away, neutral, group: group.name });
       group.fixtures.push(fixture.id);
@@ -88,10 +89,20 @@ function createQualifiers(game, rng, kind) {
   for (const group of comp.groups) addGroupFixtures(game, comp, group, autumnDates(year), rng);
 }
 
+// Divisions of 16 (A, B, C): last edition's promotions and relegations
+// first, then strength; newcomers start in C.
+function nationsLeagueDivisions(game) {
+  const ranked = byLevel(game, UEFA).slice(0, 48);
+  const previous = game.intl.nl || {};
+  const order = { A: 0, B: 1, C: 2 };
+  const sorted = [...ranked].sort((a, b) => (order[previous[a]] ?? 2) - (order[previous[b]] ?? 2) || ranked.indexOf(a) - ranked.indexOf(b));
+  return Object.fromEntries(sorted.map((nat, i) => [nat, 'ABC'[Math.floor(i / 16)]]));
+}
+
 function createNationsLeague(game, rng) {
   const year = game.season.startYear;
   const ranked = byLevel(game, UEFA).slice(0, 48);
-  const nl = game.intl.nl || Object.fromEntries(ranked.map((nat, i) => [nat, 'ABC'[Math.floor(i / 16)]]));
+  const nl = nationsLeagueDivisions(game);
   game.intl.nl = nl;
   for (const division of 'ABC') {
     const teams = ranked.filter((nat) => nl[nat] === division).map(ntId);

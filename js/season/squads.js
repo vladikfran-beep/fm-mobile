@@ -7,6 +7,7 @@ import { squadContext } from '../world/build.js';
 import { baseWage, setClause } from '../economy.js';
 import { youthQuality, starEffect, addStaff } from '../staff.js';
 import { initPlayer, emptyStats } from './init.js';
+import { worldDrift } from './balance.js';
 
 const RETIRE = [[40, 1], [38, 0.7], [37, 0.5], [36, 0.35], [35, 0.2], [34, 0.1]];
 const COACH_ROLE = { GK: 'gk', CB: 'defense', RB: 'defense', LB: 'defense', DM: 'tactics', CM: 'tactics', AM: 'attack', RW: 'attack', LW: 'attack', ST: 'attack' };
@@ -106,7 +107,7 @@ export function academyIntake(game, rng, year) {
     // The user's club picks its own graduates on youth intake day.
     if (club.id === game.userClubId) continue;
     const quality = starEffect(youthQuality(game, club.id));
-    const ctx = { ...squadContext(game, club, year), level: club.level - 3 + Math.round(quality * 4) };
+    const ctx = { ...squadContext(game, club, year), level: club.level - 3 + Math.round(quality * 4 - worldDrift(game) * 2) };
     const count = club.background ? rng.int(1, 2) : rng.int(2, 3) + (quality > 0.3 ? 1 : 0);
     for (const fresh of generateYouth(rng, ctx).slice(0, count)) signNew(game, rng, club, fresh, year, 3);
   }
@@ -139,7 +140,7 @@ export function refillSquads(game, rng, year) {
         club.playerIds.push(agent.id);
         agent.contract = { wage: baseWage(agent, club.wageScale || 1), until: year + rng.int(1, 3) };
       } else {
-        const [data] = generateFreeAgents(rng, { ...squadContext(game, club, year), around: club.level - 5 }, 1);
+        const [data] = generateFreeAgents(rng, { ...squadContext(game, club, year), around: club.level - 5 - Math.round(worldDrift(game) * 2) }, 1);
         signNew(game, rng, club, data, year, rng.int(1, 3));
       }
       seniors += 1;

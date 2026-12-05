@@ -14,6 +14,7 @@ import { valueOf, loanOut, releasePlayer, buyOption } from '../transfers.js';
 import { growthSection, growthText } from './playerGrowth.js';
 import { positionsText } from '../development.js';
 import { knownNation } from '../scouting.js';
+import { compareButton } from './compare.js';
 
 const SECTIONS = [['overview', 'Огляд'], ['stats', 'Статистика'], ['growth', 'Розвиток'], ['contract', 'Контракт'], ['history', 'Історія']];
 const CATEGORY_NAMES = { league: 'Ліга', cup: 'Кубки', europe: 'Єврокубки', nation: 'Збірна' };
@@ -27,7 +28,7 @@ export function renderPlayer(playerId, section) {
   const root = h('div', {});
   const paint = () => {
     lastSection = ui.section;
-    setChildren(root, 
+    setChildren(root,
       h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
       playerHero(game, player),
       h('div', { class: 'chip-row' }, SECTIONS.map(([id, label]) => h('button', {
@@ -45,7 +46,7 @@ function sectionContent(game, player, section, paint) {
   if (section === 'stats') return [seasonTable(game, player), detailStats(player), lastRatings(player)];
   if (section === 'contract') return [contractCard(game, player)];
   if (section === 'history') return [playerAwardsCard(player), careerCard(game, player) || h('p', { class: 'muted center' }, 'Ще немає зіграних сезонів.')];
-  return [quickActions(game, player), conditionCard(game, player), attributesCard(player)];
+  return [quickActions(game, player), conditionCard(game, player), attributesCard(player), compareButton(game, player)];
 }
 
 function playerHero(game, player) {

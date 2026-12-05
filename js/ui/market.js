@@ -20,7 +20,10 @@ const SCOPE_FILTERS = [['league', 'Моя ліга'], ['country', 'Моя кра
 const AGE_FILTERS = [[99, 'Будь-який вік'], [21, 'до 21'], [25, 'до 25'], [29, 'до 29']];
 const MAX_RESULTS = 40;
 
-const filters = { pos: 'all', price: 0, rating: 0, scope: 'all', age: 99 };
+const filters = { pos: 'all', price: 0, rating: 0, scope: 'all', age: 99, name: '' };
+
+// Case- and accent-insensitive: "odegaard" finds Ødegaard, "jovic" — Jović.
+export const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ø/gi, 'o').replace(/æ/gi, 'ae').replace(/ß/g, 'ss').toLowerCase();
 
 export function renderMarket(section = '') {
   const { game } = getSession();
@@ -54,7 +57,12 @@ function select(options, value, onChange, label) {
 
 function searchView(game) {
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const results = h('div', {});
+  const refresh = () => setChildren(results, playerList(game, search(game), 'Нікого не знайдено — послаб фільтри'));
+  const nameInput = h('input', { class: 'input', type: 'search', placeholder: 'Пошук за ім\'ям (від 2 літер)', value: filters.name, 'aria-label': 'Пошук за ім\'ям',
+    onInput: (event) => { filters.name = event.target.value; refresh(); } });
+  const paint = () => { setChildren(root,
+    nameInput,
     h('div', { class: 'chip-row' }, POSITION_FILTERS.map(([id, label]) => h('button', {
       class: filters.pos === id ? 'chip selected' : 'chip',
       onClick: () => { filters.pos = id; paint(); },
@@ -65,8 +73,8 @@ function searchView(game) {
       select(RATING_FILTERS, filters.rating, (v) => { filters.rating = Number(v); paint(); }, 'Рейтинг'),
       select(AGE_FILTERS, filters.age, (v) => { filters.age = Number(v); paint(); }, 'Вік'),
     ),
-    playerList(game, search(game), 'Нікого не знайдено — послаб фільтри'),
-  );
+    results,
+  ); refresh(); };
   paint();
   return root;
 }
@@ -78,7 +86,13 @@ function search(game) {
   const region = game.scouting?.region;
   const scouted = new Set(region ? REGIONS[region].nations : []);
   const results = [];
+  const name = filters.name.trim().length >= 2 ? normalize(filters.name.trim()) : null;
   for (const player of Object.values(game.players)) {
+    if (name) {
+      if (player.nationalPool || !normalize(player.name).includes(name)) continue;
+      results.push({ player, ovr: overall(player) });
+      continue;
+    }
     if (!player.clubId || player.clubId === club.id) continue;
     const other = game.clubs[player.clubId];
     if (filters.scope === 'league' && other.leagueId !== club.leagueId) continue;
@@ -115,9 +129,21 @@ function dealsList(game) {
   return playerList(game, deals.map(([id]) => game.players[id]).filter(Boolean), '');
 }
 
+// Free agents with the same position chips as the search.
 function freeAgents(game) {
-  const players = (game.freeAgents || []).map((id) => game.players[id]).sort((a, b) => overall(b) - overall(a));
-  return playerList(game, players, 'Вільних агентів немає');
+  const root = h('div', {});
+  const paint = () => {
+    const positions = POSITION_FILTERS.find(([id]) => id === filters.pos)[2];
+    const players = (game.freeAgents || []).map((id) => game.players[id])
+      .filter((p) => p && (!positions || positions.includes(p.pos))).sort((a, b) => overall(b) - overall(a));
+    setChildren(root,
+      h('div', { class: 'chip-row' }, POSITION_FILTERS.map(([id, label]) => h('button', {
+        class: filters.pos === id ? 'chip selected' : 'chip', onClick: () => { filters.pos = id; paint(); },
+      }, label))),
+      playerList(game, players.slice(0, 60), 'Вільних агентів немає'));
+  };
+  paint();
+  return root;
 }
 
 

@@ -21,7 +21,7 @@ export function renderSeasonEnd() {
   if (!game.season.finished) return renderHistory(game);
   const review = seasonReview(game);
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     resultCard(game, review),
     boardCard(game, review),
     awardsCard(game, review.awards, `Нагороди: ${game.leagues[review.leagueId].name}`),

@@ -14,7 +14,7 @@ export function renderFinance() {
   const { game } = getSession();
   const club = userClub(game);
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     h('button', { class: 'btn btn-ghost', onClick: () => navigate('/club') }, icon('back', 20), 'До клубу'),
     h('h1', { class: 'page-title' }, 'Фінанси'),
     budgetCard(game, club),

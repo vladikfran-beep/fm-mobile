@@ -16,7 +16,7 @@ import { growthText } from './playerGrowth.js';
 export function renderAcademy() {
   const { game } = getSession();
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
     overviewCard(game),
     intakeCard(game, paint),

@@ -9,6 +9,7 @@ import { closeCoefficients, backgroundStandings } from '../cups/europe.js';
 import { setupSeasonCompetitions } from '../cups/index.js';
 import { clubRevenue, niceAmount, formatMoney, WAGE_BUDGET_SHARE } from '../economy.js';
 import { sponsorBonus, activeSponsor } from '../facilities.js';
+import { measureWorld } from './balance.js';
 import { addFreeAgents } from './init.js';
 import { addMessage } from '../inbox.js';
 import { recordSeason } from './records.js';
@@ -129,6 +130,7 @@ export function startNewSeason(game) {
 }
 
 function seasonSquads(game, rng, year) {
+  measureWorld(game);
   for (const player of Object.values(game.players)) reassessPotential(player, rng, year);
   game.retiredLast = retirePlayers(game, rng, year).filter((p) => p.clubId === game.userClubId).map((p) => p.name);
   game.freeAgents = (game.freeAgents || []).filter((id) => game.players[id]);

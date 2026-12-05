@@ -125,6 +125,24 @@ function readMeta(slot) {
   return transact([META], 'readonly', (tx) => tx.objectStore(META).get(slot));
 }
 
+// Saves are stored as gzip-compressed JSON (5–7× smaller) where the browser
+// supports CompressionStream; plain-object saves of older versions still load.
+const roundNumbers = (key, value) => (typeof value === 'number' && !Number.isInteger(value) ? Math.round(value * 1000) / 1000 : value);
+
+export async function packGame(game) {
+  const json = JSON.stringify(game, roundNumbers);
+  if (typeof CompressionStream === 'undefined') return { json };
+  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+  return { gz: await new Response(stream).arrayBuffer() };
+}
+
+export async function unpackGame(record) {
+  if (record.game) return record.game;
+  if (record.json) return JSON.parse(record.json);
+  const stream = new Blob([record.gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+}
+
 async function readRecord(slot) {
   let metaRequest;
   let gameRequest;
@@ -135,13 +153,14 @@ async function readRecord(slot) {
   const metaRecord = metaRequest.result;
   const gameRecord = gameRequest.result;
   if (!metaRecord || !gameRecord) return null;
-  return { slot, schemaVersion: metaRecord.schemaVersion, meta: metaRecord.meta, game: gameRecord.game };
+  return { slot, schemaVersion: metaRecord.schemaVersion, meta: metaRecord.meta, game: await unpackGame(gameRecord) };
 }
 
-function writeRecord({ slot, meta, game }) {
+async function writeRecord({ slot, meta, game }) {
+  const packed = await packGame(game);
   return transact([META, GAMES], 'readwrite', (tx) => {
     tx.objectStore(META).put({ slot, schemaVersion: SCHEMA_VERSION, meta });
-    tx.objectStore(GAMES).put({ slot, game });
+    tx.objectStore(GAMES).put({ slot, ...packed });
   });
 }
 
@@ -209,7 +228,7 @@ export async function prepareExport(slot) {
   const { schemaVersion, meta, game } = migrate(record);
   const payload = { app: APP_ID, exportedAt: new Date().toISOString(), schemaVersion, meta, game };
   const stamp = new Date().toISOString().slice(0, 10);
-  return new File([JSON.stringify(payload)], `fm-mobile-slot${slot}-${stamp}.json`, { type: 'application/json' });
+  return new File([JSON.stringify(payload, roundNumbers)], `fm-mobile-slot${slot}-${stamp}.json`, { type: 'application/json' });
 }
 
 // Step 2 of export: must be called directly from a tap, because iOS only

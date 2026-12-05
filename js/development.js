@@ -5,6 +5,7 @@ import { overall, POSITION_SHORT } from './players.js';
 import { fitFactor } from './engine/formations.js';
 import { starEffect, trainingQuality, youthQuality } from './staff.js';
 import { facilityBoost } from './facilities.js';
+import { worldDrift } from './season/balance.js';
 
 export const COACH_FOR = { GK: 'gk', CB: 'defense', RB: 'defense', LB: 'defense', DM: 'defense', CM: 'attack', AM: 'attack', RW: 'attack', LW: 'attack', ST: 'attack' };
 const WEEKS_PER_SEASON = 40;
@@ -16,15 +17,16 @@ export function growthFactors(game, club, player, year) {
   const age = year - player.born;
   const gap = Math.max(0, player.pot - overall(player));
   const rate = age <= 21 ? 0.01 : age <= 23 ? 0.008 : age <= 28 ? 0.004 : 0;
+  const drift = worldDrift(game);
   return {
     age,
     gap,
-    base: gap * rate,
+    base: gap * rate * Math.max(0.6, 1 - drift * 0.08),
     coach: (1 + starEffect(trainingQuality(game, club.id, COACH_FOR[player.pos])) * 0.35) * facilityBoost(club, 'training'),
     academy: age <= 21 ? (1 + starEffect(youthQuality(game, club.id)) * 0.3) * facilityBoost(club, 'academy') : 1,
     minutes: minutesFactor(club, player, age),
     plan: player.focus != null ? 1.1 : 1,
-    decline: age >= 30 ? -(age - 29) * 0.03 : 0,
+    decline: age >= 30 ? -(age - 29) * 0.03 * (1 + Math.max(0, drift) * 0.15) : 0,
   };
 }
 

@@ -160,7 +160,7 @@ function renderTactics() {
   const { game } = getSession();
   const club = userClub(game);
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     h('section', { class: 'card' },
       h('h2', {}, 'Схема'),
       h('div', { class: 'chip-row' }, FORMATION_IDS.map((id) => h('button', {
@@ -198,7 +198,7 @@ function renderTraining() {
   const club = userClub(game);
   club.training = trainingSettings(club);
   const root = h('div', {});
-  const paint = () => setChildren(root, 
+  const paint = () => setChildren(root,
     h('section', { class: 'card' },
       h('h2', {}, 'Фокус тижня'),
       h('div', { class: 'chip-row' }, TRAINING_FOCUS.map((focus) => h('button', {

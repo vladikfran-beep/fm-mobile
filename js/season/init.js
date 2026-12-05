@@ -9,6 +9,7 @@ import { generateFreeAgents } from '../world/generate.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 import { setupSeasonCompetitions } from '../cups/index.js';
 import { squadAverage, overall } from '../players.js';
+import { measureWorld } from './balance.js';
 
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
@@ -83,6 +84,7 @@ export function initCareerState(game) {
   game.lastMatch = null;
   game.lastDay = null;
   for (const club of Object.values(game.clubs)) club.squadAvg = squadAverage(game, club);
+  measureWorld(game);
   createLeagueFixtures(game);
   setupSeasonCompetitions(game);
   game.nextWeekly = null;
