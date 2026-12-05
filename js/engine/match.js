@@ -2,7 +2,7 @@
 // (live view, with substitutions and tactic changes in between) or run to the
 // end at once (every other match of the day).
 import { createRng } from '../rng.js';
-import { FORMATIONS } from './formations.js';
+import { formationSlots } from './formations.js';
 import { repairLineup, autoLineup, isAvailable, slotRating } from './lineup.js';
 import { sideUnits, conditionAt } from './strength.js';
 import { finishMatch } from './finish.js';
@@ -45,7 +45,7 @@ function createSide(game, clubId, isHome, compId) {
   if (club.autoPick) club.lineup = lineup;
   const side = {
     clubId, isHome, tactics, user: clubId === game.userClubId || clubId === game.userNationId,
-    slots: [...FORMATIONS[tactics.formation]],
+    slots: [...formationSlots(tactics.formation)],
     pitch: [], bench: lineup.bench.filter((id) => game.players[id] && isAvailable(game.players[id])),
     subsLeft: MAX_SUBS, goals: 0, units: null, ps: {},
     injuryRisk: (1 - starEffect(staffStars(game, clubId, 'fitness')) * 0.2) * intensityOf(club).risk,

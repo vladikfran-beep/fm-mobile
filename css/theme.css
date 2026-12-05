@@ -111,6 +111,15 @@ h2 { font-weight: 700; letter-spacing: 0; }
 .pick-head { display: flex; align-items: center; justify-content: space-between; padding-right: 8px; }
 .bench-card h2 { margin-bottom: 10px; }
 .bench-card .bench { margin-bottom: 0; }
+.spot {
+  position: absolute; transform: translate(-50%, 50%); width: 38px; height: 38px; border-radius: 50%; padding: 0;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28); background: rgba(0, 0, 0, 0.12); color: rgba(255, 255, 255, 0.45);
+  font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.spot.armed { border-color: var(--accent); color: var(--accent); background: rgba(71, 209, 127, 0.12); }
+.spot::before { content: ''; position: absolute; inset: -4px; }
+.pos-wrap { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; }
+.pos-extra { font-size: 10px; line-height: 1.1; color: var(--muted); white-space: nowrap; max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 899px) {
   .pick-panel {
     position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 20; max-width: 480px;

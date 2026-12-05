@@ -13,7 +13,7 @@ import { formatMoney, transferWindowOpen } from '../economy.js';
 import { valueOf, loanOut, releasePlayer, buyOption } from '../transfers.js';
 import { recallLoan } from '../loans.js';
 import { growthSection, growthText } from './playerGrowth.js';
-import { positionsText } from '../development.js';
+import { extraPositions } from '../engine/lineup.js';
 import { knownNation } from '../scouting.js';
 import { compareButton } from './compare.js';
 
@@ -92,7 +92,7 @@ function playerHero(game, player) {
     h('div', { class: `rating-big ${ratingBand(rating)}` }, h('strong', {}, rating), h('span', {}, POSITION_SHORT[player.pos])),
     h('div', { class: 'player-hero-text' },
       h('h1', {}, player.name),
-      h('p', { class: 'muted' }, POSITION_NAMES[player.pos], player.alt?.length ? ` · ${positionsText(player)}` : '', growthText(player) ? ' · ' : '', growthText(player)),
+      h('p', { class: 'muted' }, POSITION_NAMES[player.pos], extraPositions(player).length ? ` · також: ${extraPositions(player).map((pos) => POSITION_SHORT[pos]).join(', ')}` : '', growthText(player) ? ' · ' : '', growthText(player)),
       h('p', {}, `${nationFlag(player.nat)} ${nationName(player.nat)} · ${ageOf(player, game.season.startYear)} р.`),
       club ? h('p', { class: 'club-line' }, clubBadge(club, 22), club.name) : h('p', { class: 'muted' }, 'Вільний агент')));
 }

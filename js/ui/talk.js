@@ -1,9 +1,10 @@
 // Conversation with a player: his request and three possible answers.
 import { h, toast, notifyError, emptyState } from './dom.js';
+import { posBadge } from './common.js';
 import { icon } from './icons.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall, ageOf, ratingBand } from '../players.js';
+import { overall, ageOf, ratingBand } from '../players.js';
 import { formatMoney } from '../economy.js';
 import { minutesShare } from '../development.js';
 import { TALKS, answerTalk } from '../talks.js';
@@ -24,7 +25,7 @@ export function renderTalk(playerId) {
     h('button', { class: 'btn btn-ghost', onClick: () => history.back() }, icon('back', 20), 'Назад'),
     h('section', { class: 'card' },
       h('div', { class: 'prospect-head' },
-        h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+        posBadge(player),
         h('span', { class: 'player-main' }, h('strong', {}, player.name),
           h('span', { class: 'muted small' }, `${ageOf(player, game.season.startYear)} р. · ${Math.round(minutesShare(club, player) * 100)}% хв · мораль ${player.morale ?? 60}`)),
         h('span', { class: `rating ${ratingBand(overall(player))}` }, overall(player))),

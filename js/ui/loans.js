@@ -1,10 +1,11 @@
 // Squad → Оренди: players on loan at the user's club and the user's players
 // out on loan, who pays their wages and how the loan is going.
 import { h, toast, notifyError } from './dom.js';
+import { posBadge } from './common.js';
 import { clubBadge } from './theme.js';
 import { getSession, persist, userClub } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall } from '../players.js';
+import { overall } from '../players.js';
 import { formatMoney, transferWindowOpen } from '../economy.js';
 import { userLoans, loanStats, loanWage, recallLoan } from '../loans.js';
 import { doBuyOption } from './playerCard.js';
@@ -42,7 +43,7 @@ function loanRow(game, player, { other, payer, action }) {
       clubBadge(other, 32),
       h('span', { class: 'player-main' },
         h('strong', {}, player.name),
-        h('span', { class: 'muted small' }, h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]), ` ${overall(player)} `, growthTag(player),
+        h('span', { class: 'muted small' }, posBadge(player), ` ${overall(player)} `, growthTag(player),
           ` · ${other.short} · до літа ${player.loan.until}`),
         h('span', { class: 'small' }, `${formatMoney(loanWage(player))}/тиж · `, h('span', { class: mine ? 'loan-pay mine' : 'loan-pay' }, mine ? 'платиш ти' : `платить ${payer.short}`)),
         h('span', { class: 'muted small' }, loanNumbers(player)))),

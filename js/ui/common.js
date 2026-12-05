@@ -3,6 +3,8 @@ import { h } from './dom.js';
 import { clubBadge } from './theme.js';
 import { compEmblem } from './emblems.js';
 import { brandShort } from '../../data/brands.js';
+import { POSITION_SHORT } from '../players.js';
+import { extraPositions } from '../engine/lineup.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 
 // Leagues get their country's flag, except next to their own emblem.
@@ -22,6 +24,20 @@ export function compShort(game, comp) {
 // A line naming a competition, led by its emblem.
 export function compLine(game, comp, text, className = 'muted small') {
   return h('span', { class: `${className} comp-line` }, compEmblem(comp, 16), h('span', {}, text));
+}
+
+// "ЦП (АП, ОП)": the position and, in brackets, where he can also play.
+export function posText(player) {
+  const extra = extraPositions(player);
+  return extra.length ? `${POSITION_SHORT[player.pos]} (${extra.map((pos) => POSITION_SHORT[pos]).join(', ')})` : POSITION_SHORT[player.pos];
+}
+
+// Position badge with the extra positions under it.
+export function posBadge(player) {
+  const extra = extraPositions(player);
+  return h('span', { class: 'pos-wrap' },
+    h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+    extra.length ? h('span', { class: 'pos-extra' }, `(${extra.map((pos) => POSITION_SHORT[pos]).join(', ')})`) : null);
 }
 
 export function shortName(player) {

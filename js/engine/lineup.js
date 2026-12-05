@@ -1,6 +1,6 @@
 // Picking a starting XI and bench for a formation.
-import { FORMATIONS, playerFit } from './formations.js';
-import { weightedRating } from '../players.js';
+import { FORMATIONS, formationSlots, playerFit } from './formations.js';
+import { weightedRating, POSITIONS } from '../players.js';
 
 export const BENCH_SIZE = 9;
 
@@ -10,6 +10,20 @@ export function isAvailable(player) {
 
 export function slotRating(player, slotPos) {
   return weightedRating(slotPos, player.attrs) * playerFit(player, slotPos);
+}
+
+// Other positions where the player is nearly as good (rating at most
+// `maxDrop` lower), best first: shown in brackets next to his position.
+export function extraPositions(player, maxDrop = 3) {
+  if (!player?.attrs) return [];
+  const natural = Math.round(slotRating(player, player.pos));
+  return POSITIONS
+    .filter((pos) => pos !== player.pos && pos !== 'GK' && player.pos !== 'GK')
+    .map((pos) => [pos, Math.round(slotRating(player, pos))])
+    .filter(([, rating]) => rating >= natural - maxDrop)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([pos]) => pos);
 }
 
 // Tired or out-of-form players are less likely to be picked.
@@ -86,7 +100,7 @@ function pickBench(rest, keep = []) {
 
 // `bonus(player)` optionally favours some players (youth rotation).
 export function autoLineup(players, formationId, bonus = null) {
-  const slots = FORMATIONS[formationId];
+  const slots = formationSlots(formationId);
   const pool = players.filter(isAvailable);
   const xi = new Array(slots.length).fill(null);
   const used = new Set();
@@ -97,7 +111,7 @@ export function autoLineup(players, formationId, bonus = null) {
 // Keeps the user's choices where possible and fills gaps left by injuries,
 // suspensions or transfers.
 export function repairLineup(lineup, formationId, players) {
-  const slots = FORMATIONS[formationId];
+  const slots = formationSlots(formationId);
   if (!lineup || !lineup.xi || lineup.xi.length !== slots.length) return autoLineup(players, formationId);
   const pool = players.filter(isAvailable);
   const available = new Set(pool.map((player) => player.id));
@@ -113,8 +127,9 @@ export function bestFormation(players, current = null) {
   const byId = new Map(players.map((p) => [p.id, p]));
   let best = current;
   let bestScore = -1;
-  for (const formationId of Object.keys(FORMATIONS)) {
-    const slots = FORMATIONS[formationId];
+  const candidates = [...Object.keys(FORMATIONS), ...(current && !FORMATIONS[current] ? [current] : [])];
+  for (const formationId of candidates) {
+    const slots = formationSlots(formationId);
     const xi = new Array(slots.length).fill(null);
     fillSlots(xi, slots, players, new Set());
     const score = xi.reduce((sum, id, i) => sum + (id ? slotRating(byId.get(id), slots[i]) : 0), 0) + (formationId === current ? 2 : 0);

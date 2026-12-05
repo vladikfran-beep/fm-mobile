@@ -1,11 +1,12 @@
 // Player comparison, FIFA-style: pick a player, open another one, compare
 // ratings, attributes, value and this season's numbers side by side.
 import { h, toast, emptyState } from './dom.js';
+import { posText } from './common.js';
 import { icon } from './icons.js';
 import { clubBadge } from './theme.js';
 import { getSession } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall, ageOf, attributeNames, ratingBand } from '../players.js';
+import { overall, ageOf, attributeNames, ratingBand } from '../players.js';
 import { formatMoney } from '../economy.js';
 import { valueOf } from '../transfers.js';
 import { potentialEstimate } from './playerCard.js';
@@ -56,7 +57,7 @@ function head(game, player) {
   return h('button', { class: 'compare-player', onClick: () => navigate(`/player/${player.id}`) },
     h('span', { class: `rating ${ratingBand(overall(player))}` }, overall(player)),
     h('strong', {}, player.name),
-    h('span', { class: 'muted small' }, `${POSITION_SHORT[player.pos]} · ${ageOf(player, game.season.startYear)} р.`),
+    h('span', { class: 'muted small' }, `${posText(player)} · ${ageOf(player, game.season.startYear)} р.`),
     club ? h('span', { class: 'club-line small' }, clubBadge(club, 20), club.name) : h('span', { class: 'muted small' }, 'без клубу'));
 }
 

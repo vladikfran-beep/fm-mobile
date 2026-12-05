@@ -1,10 +1,11 @@
 // Scouting: choose the region, sign youngsters the scout found, see the
 // region's best young talents.
 import { h, toast, notifyError, setChildren } from './dom.js';
+import { posBadge } from './common.js';
 import { stars } from './stars.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
+import { overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
 import { nationFlag, nationName } from '../../data/nations.js';
 import { formatMoney } from '../economy.js';
 import { formatDate } from '../season/dates.js';
@@ -47,7 +48,7 @@ function findsCard(game, paint) {
     h('h2', { class: 'card-title' }, `Знахідки скаута · ${finds.length}`),
     finds.map((find) => h('div', { class: 'prospect' },
       h('div', { class: 'prospect-head' },
-        h('span', { class: 'pos-badge' }, POSITION_SHORT[find.pos]),
+        posBadge(find),
         h('span', { class: 'player-main' }, h('strong', {}, find.name),
           h('span', { class: 'muted small' }, `${nationFlag(find.nat)} ${nationName(find.nat)} · ${ageOf(find, year)} р.`)),
         h('span', { class: `rating ${ratingBand(overall(find))}` }, overall(find))),
@@ -68,7 +69,7 @@ function talentsCard(game) {
   return h('section', { class: 'card card-flush' },
     h('h2', { class: 'card-title' }, 'Найкращі молоді таланти регіону'),
     regionTalents(game, region).map((p) => h('button', { class: 'player-row', onClick: () => navigate(`/player/${p.id}`) },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[p.pos]),
+      posBadge(p),
       h('span', { class: 'player-main' }, h('strong', {}, `${nationFlag(p.nat)} ${p.name}`),
         h('span', { class: 'muted small' }, `${game.clubs[p.clubId].name} · ${ageOf(p, year)} р. · пот. ★${String(ratingToHalfStars(p.pot) / 2).replace('.', ',')}`)),
       h('span', { class: `rating ${ratingBand(overall(p))}` }, overall(p)))));

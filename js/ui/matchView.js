@@ -1,7 +1,7 @@
 // Live match screen and the post-match report.
 import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
-import { shortName, compName, roundLabel, pensText, firstLegText } from './common.js';
+import { shortName, compName, roundLabel, pensText, firstLegText, posBadge } from './common.js';
 import { compStrip, trophyCard } from './compBrand.js';
 import { getSession, persist } from '../state.js';
 import { navigate, replaceRoute } from '../router.js';
@@ -235,7 +235,7 @@ function pitchRow(game, state, side, entry) {
     class: live.selected === entry.id ? 'player-row selected' : 'player-row',
     onClick: () => { live.selected = live.selected === entry.id ? null : entry.id; paint(game); },
   },
-  h('span', { class: 'pos-badge' }, POSITION_SHORT[entry.pos]),
+  posBadge(entry),
   h('span', { class: 'player-main' }, h('strong', {}, `${player.name} ${marks}`), h('span', { class: 'muted small' }, `Сили: ${condition}%`)),
   h('span', { class: `cond-dot ${condition >= 75 ? 'r-top' : condition >= 60 ? 'r-mid' : 'r-low'}` }));
 }
@@ -249,7 +249,7 @@ function benchList(game, state, side) {
       return h('button', {
         class: 'player-row',
         onClick: () => { substitute(state, game, side, live.selected, id); live.selected = null; paint(game); },
-      }, h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]), h('span', { class: 'player-main' }, h('strong', {}, player.name)));
+      }, posBadge(player), h('span', { class: 'player-main' }, h('strong', {}, player.name)));
     }));
 }
 

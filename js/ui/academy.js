@@ -1,11 +1,12 @@
 // Academy: youth staff, youth intake day (scout reports, sign up to three),
 // academy players and youngsters in the first team.
 import { h, toast, notifyError, setChildren } from './dom.js';
+import { posBadge } from './common.js';
 import { stars } from './stars.js';
 import { icon } from './icons.js';
 import { getSession, persist, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
+import { overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
 import { nationFlag } from '../../data/nations.js';
 import { youthQuality } from '../staff.js';
 import { formatDate } from '../season/dates.js';
@@ -63,7 +64,7 @@ function prospectRow(game, candidate, paint) {
   };
   return h('div', { class: 'prospect' },
     h('div', { class: 'prospect-head' },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[candidate.pos]),
+      posBadge(candidate),
       h('span', { class: 'player-main' }, h('strong', {}, candidate.name),
         h('span', { class: 'muted small' }, `${nationFlag(candidate.nat)} ${ageOf(candidate, game.season.startYear)} р. · сильне: ${strength}`)),
       h('span', { class: `rating ${ratingBand(rating)}` }, rating)),
@@ -97,7 +98,7 @@ const starText = (half) => String(half / 2).replace('.', ',');
 function youthRow(game, player, year, detail) {
   const rating = overall(player);
   return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}/growth`) },
-    h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+    posBadge(player),
     h('span', { class: 'player-main' }, h('strong', {}, player.name),
       h('span', { class: 'muted small' }, `${nationFlag(player.nat)} ${detail} · пот. ★${starText(ratingToHalfStars(player.pot))}`, growthText(player) ? ' · ' : '', growthText(player))),
     h('span', { class: `rating ${ratingBand(rating)}` }, rating));

@@ -1,8 +1,9 @@
 // Squad tab views: players (sort and filter), season statistics, contracts.
 import { h } from './dom.js';
+import { posBadge } from './common.js';
 import { getSession, clubPlayers, userClub } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITIONS, POSITION_GROUPS, POSITION_SHORT, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
+import { POSITIONS, POSITION_GROUPS, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
 import { nationFlag } from '../../data/nations.js';
 import { formatMoney } from '../economy.js';
 import { valueOf } from '../transfers.js';
@@ -73,7 +74,7 @@ function squadTable(game, players, year) {
     h('table', { class: 'table squad-table' },
       h('thead', {}, h('tr', {}, head.map((label, i) => h('th', { class: i === 1 ? 'col-club' : '' }, label)))),
       h('tbody', {}, players.map((p) => h('tr', { class: 'clickable', onClick: () => navigate(`/player/${p.id}`) },
-        h('td', {}, h('span', { class: 'pos-badge' }, POSITION_SHORT[p.pos])),
+        h('td', {}, posBadge(p)),
         h('td', { class: 'col-club' }, h('span', { class: 'club-cell' }, `${nationFlag(p.nat)} `, h('strong', {}, p.name), growthText(p) ? ' ' : '', growthText(p),
           statusText(p) ? h('span', { class: 'muted small' }, ` ${statusText(p)}`) : null)),
         h('td', {}, ageOf(p, year)),
@@ -116,7 +117,7 @@ function playerRow(game, player, year) {
   const rating = overall(player);
   const detail = sortDetail(game, player, year);
   return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
-    h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+    posBadge(player),
     h('span', { class: 'player-main' },
       h('strong', {}, player.name),
       h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, detail, statusText(player)].filter(Boolean).join(' · '),
@@ -161,7 +162,7 @@ export function renderSquadStats() {
         h('thead', {}, h('tr', {}, h('th', { class: 'col-club' }, 'Гравець'), h('th', { class: 'col-num' }, 'М'),
           h('th', { class: 'col-num' }, 'Г'), h('th', { class: 'col-num' }, 'А'), h('th', { class: 'col-coef' }, 'Оц.'))),
         h('tbody', {}, rows.map((row) => h('tr', { onClick: () => navigate(`/player/${row.player.id}`) },
-          h('td', { class: 'col-club' }, h('div', { class: 'club-cell' }, h('span', { class: 'pos-badge' }, POSITION_SHORT[row.player.pos]),
+          h('td', { class: 'col-club' }, h('div', { class: 'club-cell' }, posBadge(row.player),
             h('span', { class: 'name' }, row.player.name))),
           h('td', {}, row.apps), h('td', {}, row.goals), h('td', {}, row.assists),
           h('td', { class: 'col-coef' }, row.rating.toFixed(2).replace('.', ','))))))) : h('p', { class: 'muted center' }, 'Ще немає зіграних матчів.'),
@@ -199,7 +200,7 @@ export function renderContracts() {
 function contractRow(player) {
   return h('div', { class: 'player-row contract-row' },
     h('button', { class: 'contract-main', onClick: () => navigate(`/player/${player.id}`) },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      posBadge(player),
       h('span', { class: 'player-main' }, h('strong', {}, player.name),
         h('span', { class: 'muted small' }, `${overall(player)} · ${formatMoney(player.contract.wage)}/тиж · до ${player.contract.until}`))),
     h('button', { class: 'btn-inline', onClick: () => navigate(`/renew/${player.id}`) }, 'Продовжити'));

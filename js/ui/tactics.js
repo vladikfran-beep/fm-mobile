@@ -2,7 +2,7 @@
 import { h, notifyError, setChildren } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
-import { FORMATION_IDS } from '../engine/formations.js';
+import { FORMATION_IDS, isCustomFormation, formationName } from '../engine/formations.js';
 import { autoLineup, bestFormation } from '../engine/lineup.js';
 import { TRAINING_FOCUS, INTENSITY, trainingSettings } from '../training.js';
 import { stars } from './stars.js';
@@ -50,7 +50,8 @@ function renderTactics() {
       h('div', { class: 'chip-row' }, FORMATION_IDS.map((id) => h('button', {
         class: club.tactics.formation === id ? 'chip selected' : 'chip',
         onClick: () => changeFormation(game, club, id, paint),
-      }, id))),
+      }, id)), isCustomFormation(club.tactics.formation) ? h('button', { class: 'chip selected' }, `Своя ${formationName(club.tactics.formation)}`) : null),
+      h('p', { class: 'muted small' }, 'Свою схему складають на екрані «На матч»: перетягни гравця на вільну позицію на полі.'),
       suggestion(game, club, paint),
       h('p', { class: 'muted small' }, `Злагодженість: ${Math.round(club.familiarity ?? 70)}%. Нова схема знижує її, тренування й асистент з тактики піднімають.`),
       h('div', { class: 'stat-bar' }, h('span', { style: { '--share': `${Math.round(club.familiarity ?? 70)}%` } })),

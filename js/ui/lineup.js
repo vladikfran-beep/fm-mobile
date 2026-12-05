@@ -5,10 +5,10 @@
 // right of the pitch; on a phone the choice of player opens from the bottom.
 import { h, notifyError, setChildren } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
-import { slotCoordinates, playerFit } from '../engine/formations.js';
+import { slotCoordinates, playerFit, SPOTS, SPOT_IDS, moveSpot, formationName, isCustomFormation } from '../engine/formations.js';
 import { repairLineup, autoLineup, isAvailable, slotRating, BENCH_SIZE } from '../engine/lineup.js';
 import { POSITION_SHORT, POSITIONS, overall, ratingBand } from '../players.js';
-import { shortName } from './common.js';
+import { shortName, posBadge } from './common.js';
 import { captainOf, leadershipText, freeKickSkill } from '../engine/setPieces.js';
 import { draggable, dragJustEnded } from './drag.js';
 
@@ -41,7 +41,8 @@ function revealSelected(root) {
   if (gap > 0) window.scrollBy({ top: gap, behavior: 'smooth' });
 }
 
-// Keys: "xi:3", "bench:2" (places) and "p:<id>" (a player outside the squad).
+// Keys: "xi:3", "bench:2" (places), "p:<id>" (a player outside the squad)
+// and "spot:DMC" (a free position on the pitch to move an XI player to).
 function playerAt(lineup, key) {
   const [kind, value] = key.split(':');
   if (kind === 'p') return value;
@@ -62,7 +63,20 @@ function place(lineup, key, playerId) {
   lineup.bench = lineup.bench.filter(Boolean);
 }
 
+// An XI player moved to a free position: the shape changes (a little
+// familiarity is lost, as with any change of formation).
+function moveToSpot(club, from, spot) {
+  if (!from.startsWith('xi:')) return false;
+  const formation = moveSpot(club.tactics.formation, Number(from.slice(3)), spot);
+  if (formation === club.tactics.formation) return false;
+  club.tactics.formation = formation;
+  club.familiarity = Math.max(30, (club.familiarity ?? 70) - 5);
+  save();
+  return true;
+}
+
 function move(club, from, to) {
+  if (to.startsWith('spot:')) return moveToSpot(club, from, to.slice(5));
   const playerId = playerAt(club.lineup, from);
   if (!playerId || from === to || to.startsWith('p:')) return false;
   place(club.lineup, to, playerId);
@@ -75,6 +89,7 @@ function tapPlace(club, ui, paint, key) {
   if (dragJustEnded()) return;
   const selected = ui.selected;
   if (selected === key) ui.selected = null;
+  else if (key.startsWith('spot:')) { if (selected) move(club, selected, key); ui.selected = null; }
   else if (selected && (playerAt(club.lineup, selected) || selected.startsWith('p:'))) { move(club, selected, key); ui.selected = null; }
   else ui.selected = key;
   paint();
@@ -92,8 +107,10 @@ function lineupView(game, club, players, ui, paint) {
   return [
     h('div', { class: 'lineup-layout' },
       h('div', { class: 'lineup-main' },
-        h('p', { class: 'muted small lineup-hint' }, `Схема ${club.tactics.formation}. Торкнись позиції — побачиш, хто там найсильніший. Затисни гравця й перетягни, щоб поміняти.`),
-        h('div', { class: 'pitch' }, slots.map((s, index) => slot(`xi:${index}`, s.pos, { left: `${s.x}%`, bottom: `${s.y}%` }))),
+        h('p', { class: 'muted small lineup-hint' }, `Схема ${formationName(club.tactics.formation)}${isCustomFormation(club.tactics.formation) ? ' (своя)' : ''}. Торкнись позиції — побачиш, хто там найсильніший. Затисни гравця й перетягни на іншого або на вільне коло на полі, щоб змінити його позицію.`),
+        h('div', { class: 'pitch' },
+          freeSpots(slots, ui, (key) => tapPlace(club, ui, paint, key)),
+          slots.map((s, index) => slot(`xi:${index}`, s.pos, { left: `${s.x}%`, bottom: `${s.y}%` }))),
         strengthCard(game, club, players, slots, paint)),
       h('div', { class: 'lineup-side' },
         h('section', { class: 'card bench-card' },
@@ -103,6 +120,17 @@ function lineupView(game, club, players, ui, paint) {
         assistantCard(game, club, players, ui, paint),
         leadersCard(game, club, players, paint))),
   ];
+}
+
+// Free positions on the pitch (as in Football Manager): drop or tap an XI
+// player there to change his position and the shape.
+function freeSpots(slots, ui, onTap) {
+  const taken = new Set(slots.map((s) => s.spot));
+  const armed = ui.selected?.startsWith('xi:') && ui.selected !== 'xi:0';
+  return SPOT_IDS.filter((id) => id !== 'GK' && !taken.has(id)).map((id) => h('button', {
+    class: `spot${armed ? ' armed' : ''}`, 'data-drop': `spot:${id}`, 'aria-label': `Позиція ${POSITION_SHORT[SPOTS[id].pos]}`,
+    style: { left: `${SPOTS[id].x}%`, bottom: `${SPOTS[id].y}%` }, onClick: () => onTap(`spot:${id}`),
+  }, POSITION_SHORT[SPOTS[id].pos]));
 }
 
 function slotButton(game, playerId, pos, { style, selected, onClick }) {
@@ -151,7 +179,7 @@ function pickPanel(game, club, players, ui, paint, slots, onDrop) {
         class: playerAt(club.lineup, key) === player.id ? 'player-row current' : 'player-row', disabled: !isAvailable(player),
         onClick: () => { place(club.lineup, key, player.id); club.autoPick = false; ui.selected = null; save(); paint(); },
       },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      posBadge(player),
       h('span', { class: 'player-main' }, h('strong', {}, player.name),
         h('span', { class: 'muted small' }, [pos ? fitText(player, pos) : '', statusText(club, player)].filter(Boolean).join(' · '))),
       pos && here < natural ? h('span', { class: 'fit-drop' }, `${natural} →`) : null,
@@ -173,7 +201,7 @@ function reservesCard(game, club, players, ui, paint, onDrop) {
         class: ui.selected === key ? 'player-row selected' : 'player-row', disabled: !isAvailable(player),
         onClick: () => { if (dragJustEnded()) return; ui.selected = ui.selected === key ? null : key; paint(); },
       },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      posBadge(player),
       h('span', { class: 'player-main' }, h('strong', {}, player.name), h('span', { class: 'muted small' }, statusText(club, player))),
       h('span', { class: `rating ${ratingBand(overall(player))}` }, overall(player)));
       if (isAvailable(player)) { row.dataset.drag = key; draggable(row, onDrop); }

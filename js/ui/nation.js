@@ -6,13 +6,13 @@ import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
-import { POSITION_SHORT, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
+import { overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
 import { formatDate } from '../season/dates.js';
 import { FORMATION_IDS } from '../engine/formations.js';
 import { nationVacancies, takeNation, leaveNation, togglePick, resetPicks } from '../nations/career.js';
 import { eligiblePlayers } from '../nations/teams.js';
 import { groupTable } from '../nations/competitions.js';
-import { fixtureRow, compName } from './common.js';
+import { fixtureRow, compName, posBadge } from './common.js';
 
 export function renderNation(param) {
   const { game } = getSession();
@@ -83,7 +83,7 @@ function squadCard(game, team, paint) {
     h('h2', { class: 'card-title' }, `Склад на збір · ${selected.size}`),
     h('p', { class: 'muted small card-note' }, team.picks ? 'Твій вибір (до 26 гравців). Травмованих замінить асистент.' : 'Обирає асистент: найкращі гравці за позиціями. Торкнись, щоб змінити.'),
     players.map((p) => h('button', { class: selected.has(p.id) ? 'player-row selected' : 'player-row', onClick: () => { togglePick(game, team, p.id); save(paint); } },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[p.pos]),
+      posBadge(p),
       h('span', { class: 'player-main' }, h('strong', {}, `${selected.has(p.id) ? '✓ ' : ''}${p.name}`),
         h('span', { class: 'muted small' }, `${p.clubId ? game.clubs[p.clubId].name : 'без клубу'} · ${ageOf(p, year)} р.${p.injury ? ' · 🚑' : ''}${p.caps ? ` · ${p.caps} матч.` : ''}`)),
       h('span', { class: `rating ${ratingBand(overall(p))}` }, overall(p)))),

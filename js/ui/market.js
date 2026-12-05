@@ -1,8 +1,9 @@
 // Transfer market tab: search, negotiations, incoming offers, free agents, contracts.
 import { h, setChildren } from './dom.js';
+import { posBadge } from './common.js';
 import { getSession, userClub } from '../state.js';
 import { navigate } from '../router.js';
-import { overall, ageOf, POSITION_SHORT, ratingBand } from '../players.js';
+import { overall, ageOf, ratingBand } from '../players.js';
 import { formatMoney, transferWindowOpen } from '../economy.js';
 import { valueOf } from '../transfers.js';
 import { nationFlag } from '../../data/nations.js';
@@ -115,7 +116,7 @@ export function playerList(game, players, emptyText) {
     const rating = overall(player);
     const club = player.clubId ? game.clubs[player.clubId].name : 'Вільний агент';
     return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      posBadge(player),
       h('span', { class: 'player-main' },
         h('strong', {}, `${nationFlag(player.nat)} ${player.name}`),
         h('span', { class: 'muted small' }, `${club} · ${ageOf(player, year)} р. · ${formatMoney(valueOf(game, player))}`)),

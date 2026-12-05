@@ -1,6 +1,7 @@
 // End of season: the user's result, trophies, the board's verdict, expiring
 // contracts, job offers and the start of the next season; career history.
 import { h, notifyError, toast, setChildren } from './dom.js';
+import { posBadge } from './common.js';
 import { clubBadge } from './theme.js';
 import { stars } from './stars.js';
 import { getSession, persist } from '../state.js';
@@ -11,7 +12,7 @@ import { standings } from '../season/season.js';
 import { formatDate } from '../season/dates.js';
 import { formatMoney } from '../economy.js';
 import { formatSeason } from '../format.js';
-import { ratingToHalfStars, overall, POSITION_SHORT } from '../players.js';
+import { ratingToHalfStars, overall } from '../players.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 import { awardsCard } from './history.js';
 import { worldAwardsCard } from './awards.js';
@@ -88,7 +89,7 @@ function contractsCard(game) {
     h('h2', { class: 'card-title' }, 'Контракти, що закінчуються'),
     h('p', { class: 'muted small card-note' }, 'Хто не продовжить — піде вільним агентом з початком нового сезону.'),
     expiring.sort((a, b) => overall(b) - overall(a)).map((player) => h('button', { class: 'player-row', onClick: () => navigate(`/renew/${player.id}`) },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
+      posBadge(player),
       h('span', { class: 'player-main' }, h('strong', {}, player.name), h('span', { class: 'muted small' }, `${year - player.born} р. · рейтинг ${overall(player)}`)),
       h('span', { class: 'btn-inline' }, 'Продовжити'))));
 }
