@@ -8,6 +8,7 @@ import { initFinances, initClubFinance } from '../economy.js';
 import { generateFreeAgents } from '../world/generate.js';
 import { COUNTRY_BY_ID } from '../../data/index.js';
 import { setupSeasonCompetitions } from '../cups/index.js';
+import { squadAverage } from '../players.js';
 
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
@@ -32,10 +33,10 @@ export function defaultTactics(rng) {
 
 const FREE_AGENTS = 80;
 
-export function addFreeAgents(game, rng) {
+export function addFreeAgents(game, rng, count = FREE_AGENTS) {
   game.freeAgents = game.freeAgents || [];
   const countries = Object.values(COUNTRY_BY_ID);
-  for (let i = 0; i < FREE_AGENTS; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     const country = rng.pick(countries);
     const ctx = { country, foreign: Object.entries(country.foreign), tier: 1, level: 60, startYear: game.season.startYear };
     const [player] = generateFreeAgents(rng, ctx, 1);
@@ -80,6 +81,7 @@ export function initCareerState(game) {
   game.season = emptySeason(game.season.startYear);
   game.lastMatch = null;
   game.lastDay = null;
+  for (const club of Object.values(game.clubs)) club.squadAvg = squadAverage(game, club);
   createLeagueFixtures(game);
   setupSeasonCompetitions(game);
   game.nextWeekly = null;

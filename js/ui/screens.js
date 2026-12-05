@@ -41,6 +41,7 @@ export function renderClub() {
     clubOfficeCard(game, club),
     managerCard(game),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/staff') }, 'Персонал'),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/career') }, 'Кар\'єра менеджера'),
     h('button', { class: 'btn btn-block', onClick: saveNow }, 'Зберегти зараз'),
   ];
 }

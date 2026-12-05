@@ -9,6 +9,7 @@ import { addFreeAgents, initAddedClub } from './season/init.js';
 import { setupSeasonCompetitions } from './cups/index.js';
 import { initAssociations } from './cups/europe.js';
 import { addMessage } from './inbox.js';
+import { squadAverage } from './players.js';
 import { createRng } from './rng.js';
 
 export const MIGRATIONS = {
@@ -72,6 +73,13 @@ export const MIGRATIONS = {
         setupSeasonCompetitions(game);
       }
     }
+    return game;
+  },
+  // v7: off-season — club strength baseline, career history, manager trophies.
+  6: (game) => {
+    for (const club of Object.values(game.clubs)) if (club.squadAvg === undefined) club.squadAvg = squadAverage(game, club);
+    game.history = game.history || [];
+    game.manager.trophies = game.manager.trophies || [];
     return game;
   },
 };

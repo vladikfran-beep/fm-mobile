@@ -10,6 +10,8 @@ const MIN_SQUAD = 20;
 const MAX_SQUAD = 34;
 
 const year = (game) => game.season.startYear;
+// Contracts signed after the last match of a season start with the next one.
+const contractYear = (game) => game.season.startYear + (game.season.finished ? 1 : 0);
 export const valueOf = (game, player) => playerValue(player, year(game));
 
 function clubRank(game, player) {
@@ -112,7 +114,7 @@ export function offerContract(game, playerId, wage, years) {
     }
     return { status: 'rejected', demand: demand.wage };
   }
-  const contract = { wage, until: year(game) + years };
+  const contract = { wage, until: contractYear(game) + years };
   if (deal?.loan) executeLoan(game, playerId, game.userClubId);
   else executeTransfer(game, playerId, game.userClubId, fee, contract);
   if (deal) delete game.negotiations[playerId];
@@ -151,7 +153,7 @@ function executeLoan(game, playerId, toClubId) {
   from.playerIds = from.playerIds.filter((id) => id !== playerId);
   if (from.lineup) from.lineup = null;
   game.clubs[toClubId].playerIds.push(playerId);
-  player.loan = { from: from.id, until: year(game) + 1 };
+  player.loan = { from: from.id, until: contractYear(game) + 1 };
   player.clubId = toClubId;
   player.youth = false;
 }
@@ -181,7 +183,7 @@ export function renewalDemand(game, player) {
 export function renewContract(game, playerId, wage, years) {
   const player = game.players[playerId];
   if (wage < renewalDemand(game, player)) return { status: 'rejected' };
-  player.contract = { wage, until: year(game) + years };
+  player.contract = { wage, until: contractYear(game) + years };
   return { status: 'signed' };
 }
 

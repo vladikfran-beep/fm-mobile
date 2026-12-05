@@ -54,7 +54,7 @@ function developPlayer(game, club, player, { settings, intensity, year, rng }) {
   if (age <= 21) gain = Math.max(0, player.pot - ovr) * 0.01;
   else if (age <= 23) gain = Math.max(0, player.pot - ovr) * 0.008;
   else if (age <= 28) gain = Math.max(0, player.pot - ovr) * 0.004;
-  else if (age >= 31) gain = -(age - 30) * 0.02;
+  else if (age >= 30) gain = -(age - 29) * 0.03;
   if (gain > 0) {
     if (settings.focus === 'rest') gain = 0;
     const coach = trainingQuality(game, club.id, COACH_FOR[player.pos]);

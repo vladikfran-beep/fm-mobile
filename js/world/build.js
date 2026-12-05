@@ -46,6 +46,17 @@ export function addBackgroundClubs(world, rng, startYear) {
   }
 }
 
+// Generation context of an existing club (youth intake, emergency signings).
+export function squadContext(game, club, startYear) {
+  if (club.background) {
+    const country = { id: club.country, domestic: { 1: 0.7 }, foreign: {} };
+    return { country, foreign: BACKGROUND_FOREIGN, tier: 1, level: club.level, startYear, compact: true };
+  }
+  const country = COUNTRY_BY_ID[club.country];
+  const tier = game.leagues[club.leagueId]?.tier || 1;
+  return { country, foreign: Object.entries(country.foreign), tier, level: club.level, startYear };
+}
+
 function addClub(world, rng, league, club, ctx) {
   const realSquad = SQUADS[club.id];
   const firstTeam = realSquad

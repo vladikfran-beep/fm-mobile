@@ -42,7 +42,7 @@ function leagueSelect(game, selected) {
       option('uefa', 'Коефіцієнти УЄФА')) : null,
     COUNTRIES.map((country) => h('optgroup', { label: `${country.flag} ${country.name}` },
       country.leagueIds.filter((id) => game.leagues[id]).map((id) => option(id, game.leagues[id].name)),
-      comps.filter((comp) => comp.kind === 'cup' && comp.country === country.id).map((comp) => option(comp.id, comp.name)))));
+      comps.filter((comp) => comp.kind !== 'europe' && comp.country === country.id).map((comp) => option(comp.id, comp.name)))));
 }
 
 function tableRow(game, row, position, zone) {

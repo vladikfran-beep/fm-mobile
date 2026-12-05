@@ -64,7 +64,7 @@ export function playerFromData(rng, row) {
 export function generateFreeAgents(rng, ctx, count) {
   return Array.from({ length: count }, () => {
     const pos = rng.pick(FIRST_TEAM)[0];
-    const ovr = rng.int(48, 74);
+    const ovr = ctx.around ? clamp(ctx.around + rng.int(-4, 3), 35, 90) : rng.int(48, 74);
     return generatePlayer(rng, ctx, { pos, ovr, age: rng.int(21, 34), youth: false });
   });
 }

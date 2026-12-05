@@ -12,7 +12,7 @@ const REVENUE = {
   ukr1: [6, 64], ukr2: [1, 55],
 };
 const WAGE_SHARE = 0.6;
-const WAGE_BUDGET_SHARE = 0.68;
+export const WAGE_BUDGET_SHARE = 0.68;
 
 const M = 1e6;
 

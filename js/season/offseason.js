@@ -1,0 +1,160 @@
+// Between seasons: history and honours, promotion and relegation, UEFA
+// coefficients, squads (retirements, contracts, academy), club strength and
+// finances, the manager's new job if any, then the new season's fixtures.
+import { createRng } from '../rng.js';
+import { squadAverage } from '../players.js';
+import { standings, emptySeason, createLeagueFixtures } from './season.js';
+import { seasonReview, leagueMoves } from './review.js';
+import { closeCoefficients, backgroundStandings } from '../cups/europe.js';
+import { setupSeasonCompetitions } from '../cups/index.js';
+import { clubRevenue, niceAmount, WAGE_BUDGET_SHARE } from '../economy.js';
+import { addFreeAgents } from './init.js';
+import { addMessage } from '../inbox.js';
+import { formatSeason } from '../format.js';
+import {
+  reassessPotential, retirePlayers, returnLoans, expireContracts, academyIntake, refillSquads, trimSquads, resetPlayers,
+} from './squads.js';
+
+function topDivisionOrder(game) {
+  const order = {};
+  for (const league of Object.values(game.leagues)) {
+    if (league.tier === 1) order[league.country] = standings(game, league.id).map((row) => row.clubId);
+  }
+  return order;
+}
+
+function buildLastSeason(game, rng) {
+  const order = topDivisionOrder(game);
+  const comps = game.competitions || {};
+  const last = { champions: {}, runnersUp: {}, cupWinners: {}, cupRunnersUp: {}, europe: {}, standings: { ...backgroundStandings(game, rng), ...order } };
+  for (const [code, clubs] of Object.entries(order)) {
+    last.champions[code] = clubs[0];
+    last.runnersUp[code] = clubs[1];
+    const cup = comps[`cup_${code}`];
+    if (cup?.winner) { last.cupWinners[code] = cup.winner; last.cupRunnersUp[code] = cup.runnerUp; }
+  }
+  for (const id of ['ucl', 'uel', 'uecl']) if (comps[id]?.winner) last.europe[id] = comps[id].winner;
+  return last;
+}
+
+function applyMoves(game, { up, down }) {
+  for (const [clubId, leagueId] of [...up, ...down]) {
+    const club = game.clubs[clubId];
+    const from = game.leagues[club.leagueId];
+    from.clubIds = from.clubIds.filter((id) => id !== clubId);
+    game.leagues[leagueId].clubIds.push(clubId);
+    club.leagueId = leagueId;
+  }
+}
+
+// Merit money for the final position, new strength, revenue and budgets.
+function updateClubs(game, merit, relegated) {
+  for (const club of Object.values(game.clubs)) {
+    const now = squadAverage(game, club);
+    club.level = Math.max(40, Math.min(92, Math.round(club.level + now - (club.squadAvg ?? now))));
+    club.squadAvg = now;
+    club.lineup = null;
+    club.recent = [];
+    club.played = 0;
+    const finance = club.finance;
+    if (!finance) continue;
+    finance.balance += (merit.get(club.id) || 0) * finance.revenue;
+    const revenue = clubRevenue(club);
+    finance.revenue = relegated.has(club.id) ? Math.max(revenue, finance.revenue * 0.6) : revenue;
+    finance.wageBudget = niceAmount((finance.revenue * WAGE_BUDGET_SHARE) / 52);
+    finance.transferBudget = niceAmount(Math.max(0, Math.min(finance.balance * 0.5 + finance.revenue * 0.1, finance.revenue * 0.6)));
+    finance.season = { income: 0, wages: 0, transfersIn: 0, transfersOut: 0, prizes: 0 };
+  }
+}
+
+function meritShares(game) {
+  const merit = new Map();
+  for (const league of Object.values(game.leagues)) {
+    const table = standings(game, league.id);
+    table.forEach((row, i) => merit.set(row.clubId, 0.08 * (1 - i / Math.max(1, table.length - 1))));
+  }
+  return merit;
+}
+
+function updateManager(game, review) {
+  const { manager } = game;
+  manager.reputation = Math.max(0, Math.min(100, manager.reputation + review.repDelta));
+  manager.trophies = [...(manager.trophies || []), ...review.trophies.map((name) => ({ year: review.year, name, clubId: review.clubId }))];
+  game.history = [...(game.history || []), {
+    year: review.year, clubId: review.clubId, leagueId: review.leagueId, position: review.position, points: review.points,
+    trophies: review.trophies, promoted: review.promoted, relegated: review.relegated,
+  }];
+  if (review.newClubId) {
+    game.clubs[game.userClubId].autoPick = false;
+    game.userClubId = review.newClubId;
+    game.clubs[review.newClubId].autoPick = true;
+  }
+}
+
+export function canStartNewSeason(game) {
+  const review = seasonReview(game);
+  return game.season.finished && (!review.sacked || Boolean(review.newClubId));
+}
+
+export function startNewSeason(game) {
+  if (!canStartNewSeason(game)) return false;
+  const review = seasonReview(game);
+  const next = game.season.startYear + 1;
+  const rng = createRng(`${game.careerId}-offseason-${next}`);
+  const moves = leagueMoves(game);
+  const merit = meritShares(game);
+  game.lastSeason = buildLastSeason(game, rng);
+  closeCoefficients(game);
+  applyMoves(game, moves);
+  updateManager(game, review);
+  seasonSquads(game, rng, next);
+  updateClubs(game, merit, new Set(moves.down.keys()));
+  game.season = emptySeason(next);
+  createLeagueFixtures(game);
+  setupSeasonCompetitions(game);
+  resetCareerFlags(game);
+  newSeasonMessage(game, moves, next);
+  return true;
+}
+
+function seasonSquads(game, rng, year) {
+  for (const player of Object.values(game.players)) reassessPotential(player, rng, year);
+  game.retiredLast = retirePlayers(game, rng, year).filter((p) => p.clubId === game.userClubId).map((p) => p.name);
+  game.freeAgents = (game.freeAgents || []).filter((id) => game.players[id]);
+  returnLoans(game);
+  game.leftLast = expireContracts(game, rng, year);
+  academyIntake(game, rng, year);
+  trimSquads(game, year);
+  if (game.freeAgents.length < 80) addFreeAgents(game, rng, 80 - game.freeAgents.length);
+  refillSquads(game, rng, year);
+  resetPlayers(game);
+  trimStaffPool(game);
+}
+
+// Retired players keep joining the coach market: keep its best 100.
+function trimStaffPool(game) {
+  const pool = game.staffPool.map((id) => game.staff[id]).sort((a, b) => b.stars - a.stars);
+  for (const coach of pool.slice(100)) delete game.staff[coach.id];
+  game.staffPool = pool.slice(0, 100).map((coach) => coach.id);
+}
+
+function resetCareerFlags(game) {
+  game.lastMatch = null;
+  game.lastDay = null;
+  game.nextWeekly = null;
+  game.negotiations = {};
+  game.boardWarnings = 0;
+  game.lastBoardWarning = null;
+  for (const message of game.inbox || []) if (message.type === 'offer') message.resolved = true;
+}
+
+function newSeasonMessage(game, moves, year) {
+  const club = game.clubs[game.userClubId];
+  const lines = [`Сезон ${formatSeason(year)} стартує. Твій клуб: ${club.name}, ${game.leagues[club.leagueId].name}.`];
+  if (game.retiredLast.length) lines.push(`Завершили кар'єру: ${game.retiredLast.join(', ')}.`);
+  if (game.leftLast.length) lines.push(`Пішли після завершення контракту: ${game.leftLast.join(', ')}.`);
+  const country = club.country;
+  const ups = [...moves.up.keys()].filter((id) => game.clubs[id].country === country).map((id) => game.clubs[id].name);
+  if (ups.length) lines.push(`Підвищилися в класі: ${ups.join(', ')}.`);
+  addMessage(game, { type: 'season', title: 'Новий сезон', text: lines.join(' ') });
+}

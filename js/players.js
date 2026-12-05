@@ -74,3 +74,9 @@ export function matchRatingBand(rating) {
 export function ratingToHalfStars(rating) {
   return Math.min(10, Math.max(1, Math.round((rating - 45) / 4)));
 }
+
+// Average of a club's best 16 senior players: club strength follows it between seasons.
+export function squadAverage(game, club) {
+  const ratings = club.playerIds.map((id) => game.players[id]).filter((p) => !p.youth).map(overall).sort((a, b) => b - a).slice(0, 16);
+  return ratings.length ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length : club.level;
+}

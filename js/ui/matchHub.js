@@ -14,11 +14,10 @@ import { liveInProgress } from './matchView.js';
 
 export function renderMatchHub() {
   const { game } = getSession();
-  if (game.season.finished) return seasonOverCard(game);
-  const date = nextMatchDate(game);
+  const date = game.season.finished ? null : nextMatchDate(game);
   const fixture = date ? userFixtureOn(game, date) : null;
   return [
-    fixture ? nextMatchCard(game, fixture) : restDayCard(game, date),
+    game.season.finished ? seasonOverCard(game) : fixture ? nextMatchCard(game, fixture) : restDayCard(game, date),
     game.lastMatch ? h('button', { class: 'btn btn-block', onClick: () => navigate('/summary') }, 'Звіт про останній матч') : null,
     game.lastDay ? h('button', { class: 'btn btn-block', onClick: () => navigate('/results') }, 'Результати останнього туру') : null,
   ];
@@ -27,8 +26,9 @@ export function renderMatchHub() {
 function seasonOverCard(game) {
   return h('section', { class: 'card empty' },
     h('h2', {}, 'Сезон завершено'),
-    h('p', { class: 'muted' }, 'Підсумки — у вкладці «Таблиця». Новий сезон з\'явиться з міжсезонням.'),
-    h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/table') }, 'До таблиці'),
+    h('p', { class: 'muted' }, 'Підсумки, контракти, пропозиції роботи та старт нового сезону.'),
+    h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/season') }, 'Підсумки сезону'),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/table') }, 'До таблиці'),
   );
 }
 

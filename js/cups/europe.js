@@ -83,6 +83,7 @@ function allocate(game, rng) {
     return true;
   };
   const next = (code) => domesticOrder(game, code).find((id) => !taken.has(id));
+  const untaken = (code, count) => domesticOrder(game, code).filter((id) => !taken.has(id)).slice(0, count);
   const holders = game.lastSeason.europe;
   take('ucl', holders.ucl);
   take('ucl', holders.uel);
@@ -95,9 +96,11 @@ function allocate(game, rng) {
   take('uel', holders.uecl);
   ranking.slice(0, 6).forEach((code) => take('uel', cupWinner(game, code)) || take('uel', next(code)));
   ranking.slice(0, 5).forEach((code) => take('uel', next(code)));
-  fill(game, rng, lists.uel, taken, ranking.slice(0, 20).flatMap((code) => [cupWinner(game, code), next(code)]));
+  fill(game, rng, lists.uel, taken, ranking.slice(0, 30).flatMap((code) => [cupWinner(game, code), ...untaken(code, 2)]));
   ranking.slice(0, 5).forEach((code) => take('uecl', next(code)));
-  fill(game, rng, lists.uecl, taken, ranking.flatMap((code) => [next(code), domesticOrder(game, code).filter((id) => !taken.has(id))[1]]));
+  fill(game, rng, lists.uecl, taken, ranking.flatMap((code) => untaken(code, 3)));
+  // A draw needs exactly 36 clubs: top up from anywhere if candidates ran out.
+  for (const list of Object.values(lists)) fill(game, rng, list, taken, ranking.flatMap((code) => untaken(code, 99)));
   return lists;
 }
 

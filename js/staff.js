@@ -20,10 +20,10 @@ const POOL_SIZE = 64;
 const POOL_NATIONS = ['ENG', 'ESP', 'ITA', 'GER', 'FRA', 'POR', 'NED', 'BEL', 'UKR', 'BRA', 'ARG', 'SCO', 'TUR', 'CRO', 'SRB'];
 const clampStars = (value) => Math.min(10, Math.max(1, value));
 
-function addStaff(game, rng, { role, stars, nat, clubId }) {
+export function addStaff(game, rng, { role, stars, nat, clubId, name = null, age = null }) {
   const id = `s${game.nextStaffId}`;
   game.nextStaffId += 1;
-  game.staff[id] = { id, name: randomName(rng, nat), nat, role, stars, age: rng.int(32, 66), clubId };
+  game.staff[id] = { id, name: name || randomName(rng, nat), nat, role, stars, age: age || rng.int(32, 66), clubId };
   return id;
 }
 

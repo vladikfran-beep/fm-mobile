@@ -508,3 +508,7 @@ p { margin: 0 0 8px; }
 .text-good { color: #3ccf7e; }
 .text-bad { color: #ef5a5a; }
 .table .col-coef { width: 62px; text-align: right; padding-right: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Season end */
+.card-note { padding: 0 16px 10px; margin: 0; }
+.btn-inline { flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--accent); }

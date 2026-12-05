@@ -5,6 +5,7 @@ import { createRng } from '../rng.js';
 import { addDays } from '../season/dates.js';
 import { setupDomesticCups, progressDomestic } from './domestic.js';
 import { initAssociations, setupEurope, processEuropeanDay, progressEurope, europeTable } from './europe.js';
+import { setupPlayoffs, progressPlayoff } from '../season/playoffs.js';
 
 export function setupSeasonCompetitions(game) {
   const rng = createRng(`${game.careerId}-comps-${game.season.startYear}`);
@@ -21,8 +22,10 @@ export function progressCompetitions(game, date) {
   processEuropeanDay(game, date);
   for (const comp of Object.values(game.competitions)) {
     if (comp.kind === 'europe') progressEurope(game, comp, rng);
+    else if (comp.kind === 'playoff') progressPlayoff(game, comp, rng);
     else progressDomestic(game, comp, rng);
   }
+  setupPlayoffs(game);
 }
 
 // Competitions a club takes part in this season (for the calendar and tables).
