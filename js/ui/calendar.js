@@ -1,0 +1,44 @@
+// The user's club fixtures for the season, grouped by month.
+import { h } from './dom.js';
+import { clubBadge } from './theme.js';
+import { compName, resultFor } from './common.js';
+import { getSession } from '../state.js';
+import { clubFixtures } from '../season/season.js';
+import { formatDateWithDay } from '../season/dates.js';
+
+const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+
+export function renderCalendar() {
+  const { game } = getSession();
+  const clubId = game.userClubId;
+  const fixtures = clubFixtures(game, clubId).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const groups = new Map();
+  for (const fixture of fixtures) {
+    const key = fixture.date.slice(0, 7);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(fixture);
+  }
+  const played = fixtures.filter((f) => f.result).length;
+  return [
+    h('p', { class: 'muted small' }, `Зіграно ${played} з ${fixtures.length}`),
+    [...groups.entries()].map(([key, list]) => h('section', { class: 'card card-flush' },
+      h('h2', { class: 'card-title' }, `${MONTHS[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`),
+      list.map((fixture) => calendarRow(game, fixture, clubId)))),
+  ];
+}
+
+function calendarRow(game, fixture, clubId) {
+  const home = fixture.home === clubId;
+  const opponent = game.clubs[home ? fixture.away : fixture.home];
+  const result = resultFor(fixture, clubId);
+  const score = fixture.result ? (home ? `${fixture.result[0]}:${fixture.result[1]}` : `${fixture.result[1]}:${fixture.result[0]}`) : '';
+  return h('div', { class: 'cal-row' },
+    h('span', { class: 'cal-date muted small' }, formatDateWithDay(fixture.date)),
+    h('span', { class: 'cal-main' },
+      clubBadge(opponent, 26),
+      h('span', { class: 'list-text' },
+        h('strong', {}, opponent.name),
+        h('span', { class: 'muted small' }, `${home ? 'Вдома' : 'Виїзд'} · ${compName(game, fixture.comp)}`))),
+    result ? h('span', { class: `pill pill-${result} pill-score` }, score) : h('span', { class: 'muted small' }, '—'),
+  );
+}

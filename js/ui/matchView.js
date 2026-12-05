@@ -1,0 +1,266 @@
+// Live match screen and the post-match report.
+import { h, notifyError } from './dom.js';
+import { clubBadge } from './theme.js';
+import { shortName, compName } from './common.js';
+import { getSession, persist } from '../state.js';
+import { navigate, replaceRoute } from '../router.js';
+import { nextMatchDate, userFixtureOn } from '../season/season.js';
+import { advanceTo, playOtherMatches, matchSeed } from '../season/day.js';
+import { createMatch, stepMinute, substitute, changeTactics, finishMatch } from '../engine/match.js';
+import { conditionAt } from '../engine/strength.js';
+import { POSITION_SHORT, matchRatingBand } from '../players.js';
+import { renderMatchHub } from './matchHub.js';
+
+const TICK_MS = 330;
+const MENTALITY = [[2, 'Оборона'], [3, 'Баланс'], [4, 'Атака'], [5, 'Ва-банк']];
+const PRESSING = [[2, 'Низький'], [3, 'Середній'], [4, 'Високий']];
+
+let live = null;
+
+export function liveInProgress(fixtureId) {
+  return Boolean(live && live.fixtureId === fixtureId && live.state.minute > 0);
+}
+
+export function eventText(game, event) {
+  const name = shortName(game.players[event.playerId]);
+  const icons = { goal: '⚽', pensave: '🧤', penmiss: '❌', bigsave: '🧤', yellow: '🟨', red: '🟥', injury: '🚑', sub: '🔁' };
+  const texts = {
+    goal: () => `${name}${event.penalty ? ' (пен.)' : ''}${event.assistId ? ` · пас ${shortName(game.players[event.assistId])}` : ''}`,
+    pensave: () => `${shortName(game.players[event.keeperId])} відбиває пенальті!`,
+    penmiss: () => `${name} не реалізує пенальті`,
+    bigsave: () => `Сейв: ${shortName(game.players[event.keeperId])}`,
+    yellow: () => name,
+    red: () => `${name}${event.second ? ' (друга жовта)' : ''}`,
+    injury: () => `${name} травмувався`,
+    sub: () => `${name} ↔ ${shortName(game.players[event.outId])}`,
+  };
+  return `${icons[event.type]} ${event.minute}' ${texts[event.type]()}`;
+}
+
+export function renderLive() {
+  const { game } = getSession();
+  const date = nextMatchDate(game);
+  const fixture = date ? userFixtureOn(game, date) : null;
+  if (!fixture) {
+    replaceRoute('/match');
+    return renderMatchHub();
+  }
+  if (!live || live.fixtureId !== fixture.id) {
+    advanceTo(game, date);
+    live = { fixtureId: fixture.id, state: createMatch(game, fixture, matchSeed(game, fixture)), speed: 1, paused: true, panel: 'events', timer: null, selected: null };
+  }
+  live.root = h('div', { class: 'live' });
+  paint(game);
+  return live.root;
+}
+
+function userSide(state, game) {
+  return state.home.clubId === game.userClubId ? state.home : state.away;
+}
+
+function paint(game) {
+  const { state } = live;
+  live.root.replaceChildren(
+    scoreboard(game, state),
+    controls(game),
+    h('div', { class: 'chip-row' }, [['events', 'Події'], ['stats', 'Статистика'], ['team', 'Склад і тактика']].map(([id, label]) => h('button', {
+      class: live.panel === id ? 'chip selected' : 'chip',
+      onClick: () => { live.panel = id; if (id === 'team') pause(); paint(game); },
+    }, label))),
+    ...[live.panel === 'events' ? eventsPanel(game, state) : live.panel === 'stats' ? statsPanel(state) : teamPanel(game, state)].flat(),
+  );
+}
+
+function scoreboard(game, state) {
+  const home = game.clubs[state.home.clubId];
+  const away = game.clubs[state.away.clubId];
+  const status = state.finished ? 'Кінець' : state.minute === 45 && live.paused ? 'Перерва' : `${state.minute}'`;
+  return h('section', { class: 'card scoreboard' },
+    h('p', { class: 'muted small center' }, compName(game, state.fixture.comp)),
+    h('div', { class: 'score-row' },
+      h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
+      h('div', { class: 'score-main' }, h('strong', {}, `${state.home.goals}:${state.away.goals}`), h('span', { class: 'minute' }, status)),
+      h('div', { class: 'score-team' }, clubBadge(away, 44), h('span', {}, away.name)),
+    ),
+  );
+}
+
+function controls(game) {
+  return h('div', { class: 'live-controls' },
+    h('button', { class: 'btn btn-primary', onClick: () => (live.paused ? play(game) : pause()) }, live.paused ? '▶ Грати' : '⏸ Пауза'),
+    h('button', { class: 'btn', onClick: () => { live.speed = live.speed === 4 ? 1 : live.speed * 2; if (!live.paused) restartTimer(game); paint(game); } }, `${live.speed}×`),
+    h('button', { class: 'btn', onClick: () => toEnd(game) }, 'До кінця'),
+  );
+}
+
+function eventsPanel(game, state) {
+  const events = [...state.events].reverse();
+  if (!events.length) return h('p', { class: 'muted center' }, state.minute ? 'Поки без пригод' : 'Натисни «Грати»');
+  return h('section', { class: 'card card-flush feed' }, events.map((event) => h('div', { class: `feed-row feed-${event.side}` }, eventText(game, event))));
+}
+
+export function statsRows(home, away) {
+  const rows = [
+    ['Володіння, %', home.possessionPct, away.possessionPct],
+    ['Удари', home.shots, away.shots],
+    ['У площину', home.onTarget, away.onTarget],
+    ['xG', home.xg.toFixed(2), away.xg.toFixed(2)],
+    ['Жовті', home.yellow, away.yellow],
+    ['Червоні', home.red, away.red],
+  ];
+  return h('section', { class: 'card' }, rows.map(([label, a, b]) => {
+    const total = Number(a) + Number(b) || 1;
+    return h('div', { class: 'stat-line' },
+      h('div', { class: 'stat-values' }, h('strong', {}, a), h('span', { class: 'muted small' }, label), h('strong', {}, b)),
+      h('div', { class: 'stat-bar' }, h('span', { style: { '--share': `${(Number(a) / total) * 100}%` } })));
+  }));
+}
+
+function statsPanel(state) {
+  const share = state.minute ? state.home.stats.possession / state.minute : 0.5;
+  return statsRows(
+    { ...state.home.stats, possessionPct: Math.round(share * 100) },
+    { ...state.away.stats, possessionPct: 100 - Math.round(share * 100) },
+  );
+}
+
+function teamPanel(game, state) {
+  const side = userSide(state, game);
+  return [
+    h('section', { class: 'card' },
+      h('h2', {}, 'Тактика'),
+      h('p', { class: 'muted small' }, 'Налаштування'),
+      h('div', { class: 'chip-row' }, MENTALITY.map(([value, label]) => tacticChip(game, state, side, 'mentality', value, label))),
+      h('p', { class: 'muted small' }, 'Пресинг'),
+      h('div', { class: 'chip-row' }, PRESSING.map(([value, label]) => tacticChip(game, state, side, 'pressing', value, label))),
+    ),
+    h('section', { class: 'card card-flush' },
+      h('h2', { class: 'card-title' }, `На полі · замін: ${side.subsLeft}`),
+      side.pitch.map((entry) => pitchRow(game, state, side, entry)),
+    ),
+    live.selected ? benchList(game, state, side) : h('p', { class: 'muted small center' }, 'Торкнись гравця на полі, щоб замінити'),
+  ];
+}
+
+function tacticChip(game, state, side, key, value, label) {
+  return h('button', {
+    class: side.tactics[key] === value ? 'chip selected' : 'chip',
+    onClick: () => { changeTactics(state, game, side, { [key]: value }); paint(game); },
+  }, label);
+}
+
+function pitchRow(game, state, side, entry) {
+  const player = game.players[entry.id];
+  const condition = Math.round(conditionAt(side, entry, state.minute));
+  const s = side.ps[entry.id];
+  const marks = `${'⚽'.repeat(s.goals)}${s.yellow ? '🟨' : ''}`;
+  return h('button', {
+    class: live.selected === entry.id ? 'player-row selected' : 'player-row',
+    onClick: () => { live.selected = live.selected === entry.id ? null : entry.id; paint(game); },
+  },
+  h('span', { class: 'pos-badge' }, POSITION_SHORT[entry.pos]),
+  h('span', { class: 'player-main' }, h('strong', {}, `${player.name} ${marks}`), h('span', { class: 'muted small' }, `Сили: ${condition}%`)),
+  h('span', { class: `cond-dot ${condition >= 75 ? 'r-top' : condition >= 60 ? 'r-mid' : 'r-low'}` }));
+}
+
+function benchList(game, state, side) {
+  if (side.subsLeft === 0) return h('p', { class: 'muted center' }, 'Заміни закінчились');
+  return h('section', { class: 'card card-flush' },
+    h('h2', { class: 'card-title' }, 'Хто виходить'),
+    side.bench.map((id) => {
+      const player = game.players[id];
+      return h('button', {
+        class: 'player-row',
+        onClick: () => { substitute(state, game, side, live.selected, id); live.selected = null; paint(game); },
+      }, h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]), h('span', { class: 'player-main' }, h('strong', {}, player.name)));
+    }));
+}
+
+function play(game) {
+  live.paused = false;
+  restartTimer(game);
+  paint(game);
+}
+
+function pause() {
+  live.paused = true;
+  clearInterval(live.timer);
+  live.timer = null;
+  if (live.root && live.root.isConnected) paint(getSession().game);
+}
+
+function restartTimer(game) {
+  clearInterval(live.timer);
+  live.timer = setInterval(() => tick(game), TICK_MS / live.speed);
+}
+
+function tick(game) {
+  if (!live || !live.root.isConnected) {
+    if (live) { clearInterval(live.timer); live.timer = null; live.paused = true; }
+    return;
+  }
+  stepMinute(live.state, game);
+  if (live.state.finished) return complete(game);
+  if (live.state.minute === 45) return pause();
+  paint(game);
+}
+
+function toEnd(game) {
+  clearInterval(live.timer);
+  live.state.autoUser = true;
+  while (!live.state.finished) stepMinute(live.state, game);
+  complete(game);
+}
+
+async function complete(game) {
+  clearInterval(live.timer);
+  const { state } = live;
+  live = null;
+  try {
+    game.lastMatch = finishMatch(game, state);
+    playOtherMatches(game, state.fixture.date);
+    await persist();
+    navigate('/summary');
+  } catch (error) {
+    notifyError(error);
+  }
+}
+
+export function renderSummary() {
+  const { game } = getSession();
+  const summary = game.lastMatch;
+  if (!summary) return renderMatchHub();
+  const goals = summary.events.filter((event) => event.type === 'goal' || event.type === 'red' || event.type === 'pensave');
+  const home = game.clubs[summary.home];
+  const away = game.clubs[summary.away];
+  return [
+    h('section', { class: 'card scoreboard' },
+      h('p', { class: 'muted small center' }, compName(game, summary.comp)),
+      h('div', { class: 'score-row' },
+        h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
+        h('div', { class: 'score-main' }, h('strong', {}, `${summary.score[0]}:${summary.score[1]}`), h('span', { class: 'minute' }, 'Кінець')),
+        h('div', { class: 'score-team' }, clubBadge(away, 44), h('span', {}, away.name)),
+      ),
+      goals.length ? h('div', { class: 'feed' }, goals.map((event) => h('div', { class: `feed-row feed-${event.side}` }, eventText(game, event)))) : null,
+    ),
+    statsRows(
+      { ...summary.stats.home, possessionPct: summary.stats.home.possession },
+      { ...summary.stats.away, possessionPct: summary.stats.away.possession },
+    ),
+    ratingsCard(game, summary, summary.home === game.userClubId ? 'home' : 'away', 'Оцінки: твоя команда'),
+    ratingsCard(game, summary, summary.home === game.userClubId ? 'away' : 'home', 'Оцінки: суперник'),
+    h('button', { class: 'btn btn-primary btn-block', onClick: () => navigate('/results') }, 'Результати туру'),
+  ];
+}
+
+function ratingsCard(game, summary, side, title) {
+  const players = Object.values(summary.players).filter((p) => p.side === side).sort((a, b) => b.rating - a.rating);
+  return h('section', { class: 'card card-flush' },
+    h('h2', { class: 'card-title' }, title),
+    players.map((p) => h('button', { class: 'player-row', onClick: () => navigate(`/player/${p.id}`) },
+      h('span', { class: 'pos-badge' }, POSITION_SHORT[p.pos]),
+      h('span', { class: 'player-main' },
+        h('strong', {}, `${game.players[p.id].name}${p.id === summary.motm ? ' ⭐' : ''}`),
+        h('span', { class: 'muted small' }, `${p.minutes}' · вдалих дій ${p.success}%${p.goals ? ` · голи ${p.goals}` : ''}${p.assists ? ` · асисти ${p.assists}` : ''}`)),
+      h('span', { class: `rating ${matchRatingBand(p.rating)}` }, p.rating.toFixed(1)))));
+}

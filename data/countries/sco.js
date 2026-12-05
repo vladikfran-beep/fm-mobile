@@ -12,7 +12,7 @@ export const country = {
 
 export const leagues = [
   {
-    id: 'sco1', name: 'Прем\'єршип', tier: 1,
+    id: 'sco1', name: 'Прем\'єршип', tier: 1, cycles: 3,
     clubs: [
       ['ABE', 'Абердин', '#C8102E', '#FFFFFF', 'Піттодрі', 68],
       ['CEL', 'Селтік', '#018749', '#FFFFFF', 'Селтік Парк', 77],

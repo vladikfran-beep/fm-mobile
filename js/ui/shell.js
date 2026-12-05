@@ -5,6 +5,7 @@ import { clubBadge, applyClubAccent } from './theme.js';
 import { getSession, persist } from '../state.js';
 import { navigate } from '../router.js';
 import { formatSeason } from '../format.js';
+import { formatDate } from '../season/dates.js';
 
 const TABS = [
   { id: 'club', label: 'Клуб' },
@@ -30,7 +31,7 @@ function topBar(game, club) {
     clubBadge(club, 36),
     h('div', { class: 'topbar-title' },
       h('strong', {}, club.name),
-      h('span', {}, `${game.manager.name} · ${formatSeason(game.season.startYear)}`),
+      h('span', {}, `${formatDate(game.date, true)} · ${formatSeason(game.season.startYear)}`),
     ),
     h('button', { class: 'icon-btn', 'aria-label': 'Головне меню', onClick: exitToMenu }, icon('menu')),
   );

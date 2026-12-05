@@ -2,6 +2,7 @@
 import { saveSlot, loadSlot, getLastSlot } from './save.js';
 import { buildWorld } from './world/build.js';
 import { MODES } from './manager.js';
+import { initCareerState } from './season/init.js';
 
 const START_YEAR = 2025;
 
@@ -23,7 +24,7 @@ export function clearSession() {
 export function createGame(setup) {
   const careerId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const world = buildWorld(careerId, START_YEAR);
-  return {
+  const game = {
     careerId,
     createdAt: Date.now(),
     mode: setup.mode,
@@ -37,6 +38,8 @@ export function createGame(setup) {
     userClubId: setup.clubId,
     ...world,
   };
+  initCareerState(game);
+  return game;
 }
 
 export function userClub(game) {

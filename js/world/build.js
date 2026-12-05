@@ -15,6 +15,7 @@ export function buildWorld(seed, startYear) {
       country: league.country,
       name: league.name,
       tier: league.tier,
+      cycles: league.cycles || 2,
       clubIds: league.clubs.map((club) => club.id),
     };
     for (const club of league.clubs) {

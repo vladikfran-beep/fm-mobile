@@ -13,8 +13,10 @@ export function clubBadge(club, size = 40) {
   }, club.short);
 }
 
+// White-shirted clubs (Real, Spurs, Dynamo) use their second colour instead.
 export function applyClubAccent(colors) {
-  setAccent(readableAccent(colors[0]));
+  const [primary, secondary] = colors;
+  setAccent(readableAccent(luminance(primary) > 0.8 ? secondary : primary));
 }
 
 export function resetAccent() {

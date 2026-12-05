@@ -62,6 +62,14 @@ export function ratingBand(value) {
   return 'r-low';
 }
 
+// Match rating (3–10) band.
+export function matchRatingBand(rating) {
+  if (rating >= 7.5) return 'r-top';
+  if (rating >= 6.8) return 'r-good';
+  if (rating >= 6.0) return 'r-mid';
+  return 'r-low';
+}
+
 // 1–99 rating to half-stars 1..10 (0.5★–5★): 50 ≈ 0.5★, 85 ≈ 5★.
 export function ratingToHalfStars(rating) {
   return Math.min(10, Math.max(1, Math.round((rating - 45) / 4)));
