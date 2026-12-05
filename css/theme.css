@@ -91,6 +91,43 @@ h2 { font-weight: 700; letter-spacing: 0; }
 .badge.crest { background: none; border: 0; border-radius: 0; overflow: visible; }
 .crest-text { font-family: var(--display); font-weight: 700; letter-spacing: 0.02em; }
 
+/* На матч: pitch on the left and everything else on the right (PC); the
+   choice of player slides up from the bottom (phone). Hold and drag to move. */
+.lineup-hint { margin: 0 0 4px; }
+.slot { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slot[data-drag], .pick-list .player-row[data-drag] { cursor: grab; }
+.slot.empty { opacity: 0.7; border-style: dashed; }
+.slot-flag {
+  position: absolute; top: -7px; right: -7px; width: 17px; height: 17px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: #ef8a5a; color: #0e1116; font-size: 11px; font-weight: 800;
+}
+.slot-flag.tired { background: #f2b84b; font-size: 9px; }
+.drag-ghost { position: fixed !important; left: 0 !important; top: 0 !important; bottom: auto !important; z-index: 100; pointer-events: none; opacity: 0.94; width: auto; max-width: 260px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); cursor: grabbing; }
+.drag-source { opacity: 0.35; }
+.drop-over { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(71, 209, 127, 0.45) !important; }
+.player-row.current { box-shadow: inset 3px 0 0 var(--accent); }
+.fit-drop { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.warn-line { margin: 6px 0 0; color: #ef8a5a; }
+.pick-head { display: flex; align-items: center; justify-content: space-between; padding-right: 8px; }
+.bench-card h2 { margin-bottom: 10px; }
+.bench-card .bench { margin-bottom: 0; }
+@media (max-width: 899px) {
+  .pick-panel {
+    position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 20; max-width: 480px;
+    margin: 0 auto; max-height: 46vh; display: flex; flex-direction: column; border-radius: 16px 16px 0 0;
+    background: var(--surface); box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5); animation: sheet-in 0.22s ease-out;
+  }
+  .pick-panel .pick-list { overflow-y: auto; overscroll-behavior: contain; }
+  @keyframes sheet-in { from { transform: translateY(30px); opacity: 0; } }
+}
+@media (min-width: 900px) {
+  .lineup-layout { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .lineup-main { position: sticky; top: 84px; }
+  .lineup-layout .pitch { aspect-ratio: 4 / 5; max-width: none; margin: 4px 0 12px; }
+  .lineup-side .bench { grid-template-columns: repeat(5, 1fr); }
+  .lineup-side .pick-list { max-height: 52vh; overflow-y: auto; }
+}
+
 /* Оренди: one row per loan, with who pays the wage. */
 .loan-row { display: flex; align-items: center; gap: 8px; padding-right: 12px; border-top: 1px solid var(--line-soft); }
 .loan-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 16px; background: none; border: 0; color: inherit; text-align: left; font: inherit; min-height: 64px; }

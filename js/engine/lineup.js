@@ -3,8 +3,6 @@ import { FORMATIONS, playerFit } from './formations.js';
 import { weightedRating } from '../players.js';
 
 export const BENCH_SIZE = 9;
-// Fill the hardest-to-cover slots first.
-const SLOT_ORDER = ['GK', 'CB', 'RB', 'LB', 'DM', 'ST', 'RW', 'LW', 'AM', 'CM'];
 
 export function isAvailable(player) {
   return !player.injury && !(player.susp > 0);
@@ -21,22 +19,58 @@ function selectionScore(player, slotPos, bonus) {
   return slotRating(player, slotPos) * freshness * (1 + (player.form || 0) * 0.004) * (bonus ? bonus(player) : 1);
 }
 
-// Fills empty (null) slots of `xi` with the best available players.
-function fillSlots(xi, slots, pool, used, bonus = null) {
-  const order = slots
-    .map((pos, index) => ({ pos, index }))
-    .filter(({ index }) => !xi[index])
-    .sort((a, b) => SLOT_ORDER.indexOf(a.pos) - SLOT_ORDER.indexOf(b.pos));
-  for (const { pos, index } of order) {
-    let best = null;
-    let bestScore = -1;
-    for (const player of pool) {
-      if (used.has(player.id)) continue;
-      const score = selectionScore(player, pos, bonus);
-      if (score > bestScore) { best = player; bestScore = score; }
-    }
-    if (best) { xi[index] = best.id; used.add(best.id); }
+// Hungarian algorithm: the cheapest way to give each row its own column
+// (rows <= columns). Returns the column of every row.
+function assign(cost) {
+  const n = cost.length;
+  const m = cost[0].length;
+  const u = new Array(n + 1).fill(0);
+  const v = new Array(m + 1).fill(0);
+  const p = new Array(m + 1).fill(0);
+  const way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i += 1) {
+    p[0] = i;
+    let j0 = 0;
+    const minv = new Array(m + 1).fill(Infinity);
+    const used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true;
+      const i0 = p[j0];
+      let delta = Infinity;
+      let j1 = 0;
+      for (let j = 1; j <= m; j += 1) {
+        if (used[j]) continue;
+        const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= m; j += 1) {
+        if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
   }
+  const result = new Array(n).fill(-1);
+  for (let j = 1; j <= m; j += 1) if (p[j]) result[p[j] - 1] = j - 1;
+  return result;
+}
+
+// Fills empty (null) slots of `xi` so that the XI as a whole is strongest:
+// every player is weighed at the position he would actually play, so a star
+// is not pushed into a slot where his rating drops while a natural sits out.
+function fillSlots(xi, slots, pool, used, bonus = null) {
+  const open = slots.map((pos, index) => ({ pos, index })).filter(({ index }) => !xi[index]);
+  const free = pool.filter((player) => !used.has(player.id));
+  if (!open.length || !free.length) return;
+  const width = Math.max(open.length, free.length);
+  // Missing players are columns that cost nothing: such a slot stays empty.
+  const cost = open.map(({ pos }) => Array.from({ length: width }, (_, j) => (j < free.length ? -selectionScore(free[j], pos, bonus) : 0)));
+  assign(cost).forEach((column, row) => {
+    if (column < 0 || column >= free.length) return;
+    xi[open[row].index] = free[column].id;
+    used.add(free[column].id);
+  });
 }
 
 function pickBench(rest, keep = []) {

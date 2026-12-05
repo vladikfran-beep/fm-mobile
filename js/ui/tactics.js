@@ -2,16 +2,14 @@
 import { h, notifyError, setChildren } from './dom.js';
 import { getSession, persist, userClub, clubPlayers } from '../state.js';
 import { navigate } from '../router.js';
-import { FORMATION_IDS, slotCoordinates, playerFit } from '../engine/formations.js';
-import { repairLineup, autoLineup, isAvailable, slotRating, BENCH_SIZE, bestFormation } from '../engine/lineup.js';
-import { POSITION_SHORT, overall, ratingBand } from '../players.js';
+import { FORMATION_IDS } from '../engine/formations.js';
+import { autoLineup, bestFormation } from '../engine/lineup.js';
 import { TRAINING_FOCUS, INTENSITY, trainingSettings } from '../training.js';
 import { stars } from './stars.js';
 import { staffStars } from '../staff.js';
-import { shortName } from './common.js';
-import { captainOf, leadershipText, freeKickSkill } from '../engine/setPieces.js';
 import { renderSquad, renderSquadStats, renderContracts } from './squad.js';
 import { renderLoans } from './loans.js';
+import { renderLineup } from './lineup.js';
 
 const SECTIONS = [['', 'Гравці'], ['stats', 'Статистика'], ['contracts', 'Контракти'], ['loans', 'Оренди'], ['lineup', 'На матч'], ['tactics', 'Тактика'], ['training', 'Тренування']];
 
@@ -33,121 +31,6 @@ export function renderSquadTab(section = '') {
     }, label))),
     content(),
   ];
-}
-
-function renderLineup() {
-  const { game } = getSession();
-  const club = userClub(game);
-  const players = clubPlayers(game, club.id);
-  club.lineup = repairLineup(club.lineup, club.tactics.formation, players);
-  const ui = { selected: null };
-  const root = h('div', {});
-  const paint = () => setChildren(root, ...lineupView(game, club, players, ui, paint).flat(Infinity).filter(Boolean));
-  paint();
-  return root;
-}
-
-const YOUTH_CHANCE = ['Лише за рейтингом', 'У кубках', 'Кубки й ліга'];
-
-// How often the assistant gives minutes to players aged 21 and under.
-function youthChance(club, paint) {
-  const level = club.youthChance ?? 0;
-  return h('div', {},
-    h('p', { class: 'muted small slider-label' }, `Шанс молоді (до 21 р.): ${YOUTH_CHANCE[level]}`),
-    h('div', { class: 'scale scale-3' }, YOUTH_CHANCE.map((name, index) => h('button', {
-      class: level === index ? 'scale-step selected' : 'scale-step', 'aria-label': `Шанс молоді: ${name}`,
-      onClick: () => { club.youthChance = index; save(); paint(); },
-    }, index + 1))),
-    h('p', { class: 'muted small' }, club.autoPick ? 'Молоді з ігровим часом ростуть швидше.' : 'Працює, коли склад обирає асистент.'));
-}
-
-function lineupView(game, club, players, ui, paint) {
-  const slots = slotCoordinates(club.tactics.formation);
-  const select = (kind, index) => { ui.selected = ui.selected && ui.selected.kind === kind && ui.selected.index === index ? null : { kind, index }; paint(); };
-  const toggleAuto = () => { club.autoPick = !club.autoPick; if (club.autoPick) club.lineup = autoLineup(players, club.tactics.formation); save(); paint(); };
-  return [
-    h('button', { class: club.autoPick ? 'btn btn-block btn-primary' : 'btn btn-block', 'aria-pressed': String(Boolean(club.autoPick)), onClick: toggleAuto },
-      club.autoPick ? 'Асистент обирає склад на матч: увімк.' : 'Асистент обирає склад на матч: вимк.'),
-    h('p', { class: 'muted small' }, club.autoPick
-      ? 'Перед кожним матчем асистент ставить найсвіжіших і найкращих. Зміниш склад вручну — режим вимкнеться.'
-      : `Схема ${club.tactics.formation}. Торкнись позиції, щоб поставити іншого гравця.`),
-    youthChance(club, paint),
-    h('div', { class: 'pitch' }, slots.map((slot, index) => slotButton(game, club.lineup.xi[index], slot.pos, {
-      style: { left: `${slot.x}%`, bottom: `${slot.y}%` },
-      selected: ui.selected?.kind === 'xi' && ui.selected.index === index,
-      onClick: () => select('xi', index),
-    }))),
-    h('h2', { class: 'section-title' }, 'Запасні'),
-    h('div', { class: 'bench' }, Array.from({ length: BENCH_SIZE }, (_, index) => slotButton(game, club.lineup.bench[index], null, {
-      selected: ui.selected?.kind === 'bench' && ui.selected.index === index,
-      onClick: () => select('bench', index),
-    }))),
-    ui.selected ? candidateList(game, club, players, ui, paint, slots) : null,
-    h('button', { class: 'btn btn-block', onClick: () => { club.lineup = autoLineup(players, club.tactics.formation); ui.selected = null; save(); paint(); } }, 'Підібрати автоматично'),
-    leadersCard(game, club, players, paint),
-  ];
-}
-
-// Captain and set-piece takers ("Авто" = the best available).
-function leadersCard(game, club, players, paint) {
-  const xi = club.lineup?.xi || [];
-  const captain = captainOf(game, club, [...xi]);
-  const choose = (label, value, onChange, list) => h('label', { class: 'field' }, h('span', { class: 'muted small' }, label),
-    h('select', { class: 'select', 'aria-label': label, onChange: (event) => { onChange(event.target.value || null); save(); paint(); } },
-      h('option', { value: '' }, 'Авто'),
-      list.map((p) => h('option', { value: p.id, selected: p.id === value }, `${p.name} (${POSITION_SHORT[p.pos]})`))));
-  const outfield = [...players].filter((p) => p.pos !== 'GK').sort((a, b) => overall(b) - overall(a));
-  const setPieces = club.setPieces || {};
-  const setKey = (key) => (id) => { club.setPieces = { ...setPieces, [key]: id }; };
-  return h('section', { class: 'card' },
-    h('h2', {}, 'Капітан і стандарти'),
-    choose('Капітан', club.captain, (id) => { club.captain = id; }, [...players].sort((a, b) => overall(b) - overall(a))),
-    captain ? h('p', { class: 'muted small' }, `Зараз з пов\'язкою: ${game.players[captain].name} · лідерство ${leadershipText(game, captain)}. Досвідчений капітан додає команді до +1%.`) : null,
-    choose('Пенальті', setPieces.pen, setKey('pen'), [...outfield].sort((a, b) => b.attrs[1] - a.attrs[1])),
-    choose('Штрафні', setPieces.fk, setKey('fk'), [...outfield].sort((a, b) => freeKickSkill(b.attrs) - freeKickSkill(a.attrs))),
-    h('p', { class: 'muted small' }, 'Якщо обраного гравця немає на полі, б\'є найкращий з тих, хто грає.'));
-}
-
-function slotButton(game, playerId, pos, { style, selected, onClick }) {
-  const player = playerId ? game.players[playerId] : null;
-  const rating = player ? Math.round(pos ? slotRating(player, pos) : overall(player)) : '';
-  const warn = player && player.pos !== pos && pos && playerFit(player, pos) < 0.98;
-  return h('button', { class: `slot${pos ? ' on-pitch' : ''}${selected ? ' selected' : ''}`, style, onClick },
-    h('span', { class: 'slot-pos' }, pos ? POSITION_SHORT[pos] : player ? POSITION_SHORT[player.pos] : '—'),
-    h('span', { class: 'slot-name' }, player ? shortName(player) : 'Порожньо'),
-    player ? h('span', { class: `slot-rating ${warn ? 'r-low' : ratingBand(rating)}` }, rating) : null,
-  );
-}
-
-function candidateList(game, club, players, ui, paint, slots) {
-  const pos = ui.selected.kind === 'xi' ? slots[ui.selected.index].pos : null;
-  const sorted = [...players].sort((a, b) => (pos ? slotRating(b, pos) - slotRating(a, pos) : overall(b) - overall(a)));
-  return h('section', { class: 'card card-flush' },
-    h('h2', { class: 'card-title' }, pos ? `Хто грає: ${POSITION_SHORT[pos]}` : 'Хто на лаві'),
-    sorted.map((player) => {
-      const where = club.lineup.xi.includes(player.id) ? 'в основі' : club.lineup.bench.includes(player.id) ? 'на лаві' : '';
-      const status = player.injury ? `🚑 ${player.injury.days} дн.` : player.susp > 0 ? '🟥 дискв.' : `Сили ${Math.round(player.condition ?? 100)}%`;
-      const rating = Math.round(pos ? slotRating(player, pos) : overall(player));
-      return h('button', {
-        class: 'player-row', disabled: !isAvailable(player),
-        onClick: () => { assign(club.lineup, ui.selected, player.id); club.autoPick = false; ui.selected = null; save(); paint(); },
-      },
-      h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
-      h('span', { class: 'player-main' }, h('strong', {}, player.name), h('span', { class: 'muted small' }, [status, where].filter(Boolean).join(' · '))),
-      h('span', { class: `rating ${ratingBand(rating)}` }, rating));
-    }));
-}
-
-// Puts a player into the selected slot; whoever was there takes his old place.
-function assign(lineup, target, playerId) {
-  const list = target.kind === 'xi' ? lineup.xi : lineup.bench;
-  const displaced = list[target.index] || null;
-  const fromXi = lineup.xi.indexOf(playerId);
-  const fromBench = lineup.bench.indexOf(playerId);
-  list[target.index] = playerId;
-  if (fromXi >= 0 && !(target.kind === 'xi' && fromXi === target.index)) lineup.xi[fromXi] = displaced;
-  else if (fromBench >= 0 && !(target.kind === 'bench' && fromBench === target.index)) lineup.bench[fromBench] = displaced;
-  lineup.bench = lineup.bench.filter(Boolean);
 }
 
 // The assistant's advice: the formation in which the best players fit.
