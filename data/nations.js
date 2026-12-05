@@ -155,6 +155,7 @@ export const NATIONS = {
   BDI: nation('Бурунді', 'bi'), UGA: nation('Уганда', 'ug'), TAN: nation('Танзанія', 'tz'),
   KSA: nation('Саудівська Аравія', 'sa'), QAT: nation('Катар', 'qa'), IRQ: nation('Ірак', 'iq'),
   SYR: nation('Сирія', 'sy'), PHI: nation('Філіппіни', 'ph'), INA: nation('Індонезія', 'id'),
+  CGO: nation('Конго', 'cg'), RWA: nation('Руанда', 'rw'),
   CHN: nation('Китай', 'cn'), BOL: nation('Болівія', 'bo'), HAI: nation('Гаїті', 'ht'),
   RUS: nation('Росія', 'ru'), JOR: nation('Йорданія', 'jo'), GLP: nation('Гваделупа', 'gp'), MTQ: nation('Мартиніка', 'mq'), GUF: nation('Французька Гвіана', 'gf'),
 };
@@ -166,7 +167,7 @@ export const NAME_POOL_FALLBACK = {
   BLR: 'UKR', LTU: 'POL', AND: 'ESP', MLT: 'ITA', GIB: 'ENG', EST: 'SWE', NIR: 'IRL', GEO: 'GRE', LUX: 'FRA',
   MNE: 'SRB', SMR: 'ITA',
   ECU: 'COL', PAN: 'COL', CAN: 'USA', BFA: 'SEN', GUI: 'SEN', COD: 'CMR', ANG: 'POR', ZAM: 'GHA', RSA: 'NGA', EGY: 'MAR', KSA: 'MAR',
-  PAR: 'ESP', CHI: 'ESP', VEN: 'ESP', PER: 'ESP', MEX: 'ESP', CIV: 'SEN', TUN: 'MAR', AUS: 'ENG', MOZ: 'POR', EQG: 'ESP', MTN: 'MAR', BDI: 'CMR',
+  CGO: 'CMR', RWA: 'CMR', PAR: 'ESP', CHI: 'ESP', VEN: 'ESP', PER: 'ESP', MEX: 'ESP', CIV: 'SEN', TUN: 'MAR', AUS: 'ENG', MOZ: 'POR', EQG: 'ESP', MTN: 'MAR', BDI: 'CMR',
 };
 
 // "gb-eng" style codes become subdivision flags (England, Scotland, Wales).
