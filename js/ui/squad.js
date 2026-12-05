@@ -6,6 +6,7 @@ import { navigate } from '../router.js';
 import { POSITIONS, POSITION_GROUPS, overall, ageOf, ratingBand, ratingToHalfStars } from '../players.js';
 import { nationFlag } from '../../data/nations.js';
 import { formatMoney } from '../economy.js';
+import { plural } from '../format.js';
 import { valueOf } from '../transfers.js';
 import { growthText } from './playerGrowth.js';
 
@@ -50,12 +51,15 @@ export function renderSquad() {
   if (view.sort !== 'position') {
     const score = SORTS[view.sort][1];
     const sorted = [...players].sort((a, b) => score(b, year, game) - score(a, year, game));
-    return [squadSummary(game, year), controls, h('section', { class: 'card card-flush' }, sorted.map((p) => playerRow(game, p, year)))];
+    return [squadSummary(game, year), controls, h('section', { class: 'card card-flush' },
+      h('h2', { class: 'card-title' }, `У списку: ${sorted.length} ${plural(sorted.length, ['гравець', 'гравці', 'гравців'])}`),
+      sorted.map((p, index) => playerRow(game, p, year, index + 1)))];
   }
+  const counter = { n: 0 };
   return [
     squadSummary(game, year), controls,
-    POSITION_GROUPS.map((group) => playerGroup(game, group.label, players.filter((p) => !p.youth && group.positions.includes(p.pos)), year)),
-    playerGroup(game, 'Молодь (академія)', players.filter((p) => p.youth), year),
+    POSITION_GROUPS.map((group) => playerGroup(game, group.label, players.filter((p) => !p.youth && group.positions.includes(p.pos)), year, counter)),
+    playerGroup(game, 'Молодь (академія)', players.filter((p) => p.youth), year, counter),
     h('button', { class: 'btn btn-block', onClick: () => navigate('/academy') }, '🎓 Академія і день набору'),
   ];
 }
@@ -69,11 +73,13 @@ function sortPlayers(game, players, year) {
 // PC: the whole squad in one wide table, FM-style.
 function squadTable(game, players, year) {
   const avgRating = (s) => (s.apps ? (s.ratingSum / s.apps).toFixed(2).replace('.', ',') : '—');
-  const head = ['Поз.', 'Гравець', 'Вік', 'Рейт.', 'Пот.', 'Форма', 'Сили', 'М', 'Г', 'А', 'Оц.', 'Вартість', 'Зарплата', 'До'];
+  const head = ['№', 'Поз.', 'Гравець', 'Вік', 'Рейт.', 'Пот.', 'Форма', 'Сили', 'М', 'Г', 'А', 'Оц.', 'Вартість', 'Зарплата', 'До'];
   return h('section', { class: 'card card-flush' },
+    h('h2', { class: 'card-title' }, `У списку: ${players.length} ${plural(players.length, ['гравець', 'гравці', 'гравців'])}`),
     h('table', { class: 'table squad-table' },
-      h('thead', {}, h('tr', {}, head.map((label, i) => h('th', { class: i === 1 ? 'col-club' : '' }, label)))),
-      h('tbody', {}, players.map((p) => h('tr', { class: 'clickable', onClick: () => navigate(`/player/${p.id}`) },
+      h('thead', {}, h('tr', {}, head.map((label, i) => h('th', { class: i === 2 ? 'col-club' : i === 0 ? 'col-num' : '' }, label)))),
+      h('tbody', {}, players.map((p, index) => h('tr', { class: 'clickable', onClick: () => navigate(`/player/${p.id}`) },
+        h('td', { class: 'col-num muted' }, index + 1),
         h('td', {}, posBadge(p)),
         h('td', { class: 'col-club' }, h('span', { class: 'club-cell' }, `${nationFlag(p.nat)} `, h('strong', {}, p.name), growthText(p) ? ' ' : '', growthText(p),
           statusText(p) ? h('span', { class: 'muted small' }, ` ${statusText(p)}`) : null)),
@@ -89,21 +95,26 @@ function squadTable(game, players, year) {
 }
 
 function squadSummary(game, year) {
-  const players = clubPlayers(game, game.userClubId).filter((p) => !p.youth);
+  const everyone = clubPlayers(game, game.userClubId);
+  const players = everyone.filter((p) => !p.youth);
   const average = Math.round(players.reduce((sum, p) => sum + overall(p), 0) / Math.max(1, players.length));
   const averageAge = players.reduce((sum, p) => sum + ageOf(p, year), 0) / Math.max(1, players.length);
+  const youth = everyone.length - players.length;
   return h('section', { class: 'card stat-row' },
-    stat(players.length, 'гравців'), stat(average, 'сер. рейтинг'), stat(averageAge.toFixed(1).replace('.', ','), 'сер. вік'));
+    stat(everyone.length, youth ? `гравців · ${youth} в академії` : 'гравців'),
+    stat(average, 'сер. рейтинг'), stat(averageAge.toFixed(1).replace('.', ','), 'сер. вік'));
 }
 
 function stat(value, label) {
   return h('div', { class: 'stat' }, h('strong', {}, value), h('span', { class: 'muted small' }, label));
 }
 
-function playerGroup(game, label, players, year) {
+// `counter.n` numbers the rows straight through all the groups.
+function playerGroup(game, label, players, year, counter) {
   if (!players.length) return null;
   const sorted = [...players].sort((a, b) => POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos) || overall(b) - overall(a));
-  return h('section', { class: 'card card-flush' }, h('h2', { class: 'card-title' }, label), sorted.map((p) => playerRow(game, p, year)));
+  return h('section', { class: 'card card-flush' }, h('h2', { class: 'card-title' }, `${label} · ${players.length}`),
+    sorted.map((p) => playerRow(game, p, year, counter.n += 1)));
 }
 
 function sortDetail(game, player, year) {
@@ -113,10 +124,11 @@ function sortDetail(game, player, year) {
   return '';
 }
 
-function playerRow(game, player, year) {
+function playerRow(game, player, year, number = null) {
   const rating = overall(player);
   const detail = sortDetail(game, player, year);
   return h('button', { class: 'player-row', onClick: () => navigate(`/player/${player.id}`) },
+    number ? h('span', { class: 'row-num' }, number) : null,
     posBadge(player),
     h('span', { class: 'player-main' },
       h('strong', {}, player.name),
