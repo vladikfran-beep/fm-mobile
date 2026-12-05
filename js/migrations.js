@@ -9,6 +9,7 @@ import { addFreeAgents, initAddedClub } from './season/init.js';
 import { setupSeasonCompetitions } from './cups/index.js';
 import { initAssociations } from './cups/europe.js';
 import { addMessage } from './inbox.js';
+import { brandName } from '../data/brands.js';
 import { squadAverage, overall } from './players.js';
 import { createRng } from './rng.js';
 import { ground } from './stadium.js';
@@ -171,4 +172,10 @@ export const MIGRATIONS = {
   // v18: UEFA club coefficients (counted from now on; the 20 % association
   // floor gives every club a value right away).
   17: (game) => game,
+  // v19: leagues and cups carry their official (title-sponsor) names.
+  18: (game) => {
+    for (const league of Object.values(game.leagues)) league.name = brandName(league.id, league.name);
+    for (const comp of Object.values(game.competitions || {})) comp.name = brandName(comp.id, comp.name);
+    return game;
+  },
 };

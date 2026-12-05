@@ -10,7 +10,7 @@ import { formatSeason } from '../format.js';
 import { navigate } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
 import { formatDateWithDay } from '../season/dates.js';
-import { compName, formPills, roundLabel } from './common.js';
+import { compLine, compShort, formPills, roundLabel } from './common.js';
 import { formatMoney } from '../economy.js';
 import { unreadCount } from '../inbox.js';
 import { clubCompetitions, competitionStatus } from '../cups/index.js';
@@ -88,7 +88,8 @@ function nextMatchCard(game) {
     h('div', { class: 'next-line' },
       h('div', { class: 'list-text' },
         h('strong', {}, opponent ? `${fixture.home === club.id ? 'Вдома' : 'Виїзд'}: ${opponent.name}` : 'Твій клуб відпочиває'),
-        h('span', { class: 'muted small' }, fixture ? `${compName(game, fixture.comp)} · ${roundLabel(fixture)} · ${formatDateWithDay(fixture.date)}` : (date ? formatDateWithDay(date) : '')),
+        fixture ? compLine(game, fixture.comp, `${compShort(game, fixture.comp)} · ${roundLabel(fixture)} · ${formatDateWithDay(fixture.date)}`)
+          : h('span', { class: 'muted small' }, date ? formatDateWithDay(date) : ''),
       ),
       formPills(club.recent),
     ),

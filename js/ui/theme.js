@@ -1,6 +1,7 @@
 // Club colours as the accent. Dark club colours are lightened so they stay
 // readable on the dark background.
 import { h } from './dom.js';
+import { brandOf } from '../../data/brands.js';
 
 const DEFAULT_ACCENT = '#47d17f';
 const MIN_ACCENT_LUMINANCE = 0.14;
@@ -11,6 +12,19 @@ export function clubBadge(club, size = 40) {
     class: 'badge',
     style: { '--size': `${size}px`, '--c1': background, '--c2': text },
   }, club.short);
+}
+
+// Competition emblem: an original monogram shield in the competition's own
+// colours (not the real logo). Nothing for competitions without a brand.
+export function compEmblem(compId, size = 40) {
+  const brand = brandOf(compId);
+  if (!brand) return null;
+  const [background, text] = brand.colors;
+  return h('span', {
+    class: `comp-emblem len-${Math.min([...brand.abbr].length, 4)}`,
+    style: { '--size': `${size}px`, '--c1': background, '--c2': text },
+    'aria-hidden': 'true',
+  }, h('b', {}, brand.abbr));
 }
 
 // White-shirted clubs (Real, Spurs, Dynamo) use their second colour instead.

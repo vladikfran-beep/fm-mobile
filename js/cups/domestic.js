@@ -3,6 +3,7 @@ import { scheduleRound, randomPairs, finishRound, roundName } from './knockout.j
 import { addDays, weekday } from '../season/dates.js';
 import { clubRevenue, niceAmount } from '../economy.js';
 import { addMessage } from '../inbox.js';
+import { brandName } from '../../data/brands.js';
 
 const CUP_NAMES = {
   ENG: 'Кубок Англії', ESP: 'Кубок Короля', ITA: 'Кубок Італії', GER: 'Кубок Німеччини', FRA: 'Кубок Франції',
@@ -59,9 +60,9 @@ export function setupDomesticCups(game, rng) {
   for (const code of Object.keys(CUP_NAMES)) {
     const clubs = countryClubs(game, code);
     const prize = niceAmount(clubRevenue(game.clubs[clubs[0]]) * 0.008);
-    createCup(game, rng, { id: `cup_${code}`, name: CUP_NAMES[code], country: code, clubs, dates: knockoutSchedule(clubs.length, CUP_ANCHORS, year, 2), prize });
+    createCup(game, rng, { id: `cup_${code}`, name: brandName(`cup_${code}`, CUP_NAMES[code]), country: code, clubs, dates: knockoutSchedule(clubs.length, CUP_ANCHORS, year, 2), prize });
     if (LEAGUE_CUPS[code]) {
-      createCup(game, rng, { id: `lcup_${code}`, name: LEAGUE_CUPS[code], country: code, clubs, dates: knockoutSchedule(clubs.length, LEAGUE_CUP_ANCHORS, year, 3), prize: prize / 2 });
+      createCup(game, rng, { id: `lcup_${code}`, name: brandName(`lcup_${code}`, LEAGUE_CUPS[code]), country: code, clubs, dates: knockoutSchedule(clubs.length, LEAGUE_CUP_ANCHORS, year, 3), prize: prize / 2 });
     }
   }
   setupSuperCups(game, rng);
@@ -73,7 +74,7 @@ function setupSuperCups(game, rng) {
   for (const [code, size] of Object.entries(SUPER_CUPS)) {
     const clubs = (last.superCups?.[code] || superCupClubs(last, code, size)).filter((id) => id && game.clubs[id]);
     if (clubs.length < 2) continue;
-    const comp = { id: `super_${code}`, name: SUPER_NAMES[code], kind: 'cup', country: code, rounds: [], byes: [], winner: null, prize: 0 };
+    const comp = { id: `super_${code}`, name: brandName(`super_${code}`, SUPER_NAMES[code]), kind: 'cup', country: code, rounds: [], byes: [], winner: null, prize: 0 };
     game.competitions[comp.id] = comp;
     if (clubs.length === 4) {
       const semi = seasonDate(year, SUPER_SEMIS[code] || '12-18', 3);

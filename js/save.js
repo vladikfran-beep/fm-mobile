@@ -5,7 +5,7 @@
 // that shape must bump SCHEMA_VERSION and add a step to MIGRATIONS.
 // DB_VERSION describes the IndexedDB stores themselves and changes rarely.
 //
-// Game schema v18:
+// Game schema v19 (league and cup names are the official ones, data/brands.js):
 // {
 //   careerId: string, createdAt: number,
 //   mode: 'free' | 'scratch',
@@ -64,7 +64,7 @@
 
 import { MIGRATIONS } from './migrations.js';
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 export const SLOT_COUNT = 3;
 
 const APP_ID = 'fm-mobile';

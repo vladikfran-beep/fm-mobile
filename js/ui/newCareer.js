@@ -1,7 +1,8 @@
 // New career wizard: profile → manager stars → country → division → club.
 import { h, notifyError, setChildren } from './dom.js';
 import { icon } from './icons.js';
-import { clubBadge } from './theme.js';
+import { clubBadge, compEmblem } from './theme.js';
+import { brandName } from '../../data/brands.js';
 import { stars, starStepper } from './stars.js';
 import { COUNTRIES, COUNTRY_BY_ID, LEAGUE_BY_ID } from '../../data/index.js';
 import {
@@ -172,9 +173,9 @@ function stepLeague(state, go) {
       const available = availableClubs(state, [id]).length;
       const total = league.clubs.length;
       return listButton({
-        lead: h('span', { class: 'tier' }, league.tier),
-        title: league.name,
-        sub: state.mode === 'free' ? `${total} ${plural(total, ['клуб', 'клуби', 'клубів'])}` : `Доступно ${available} з ${total}`,
+        lead: compEmblem(id, 34) || h('span', { class: 'tier' }, league.tier),
+        title: brandName(id, league.name),
+        sub: `${league.tier}-й дивізіон · ${state.mode === 'free' ? `${total} ${plural(total, ['клуб', 'клуби', 'клубів'])}` : `доступно ${available} з ${total}`}`,
         disabled: available === 0,
         onClick: () => { state.leagueId = id; state.clubId = null; go(4); },
       });
@@ -189,7 +190,7 @@ function stepClub(state, go) {
   const startButton = h('button', { class: 'btn btn-primary btn-block', disabled: !state.clubId }, startLabel(state));
   startButton.addEventListener('click', () => startCareer(state, startButton));
   return [
-    stepHeader(state, league.name, go),
+    stepHeader(state, brandName(league.id, league.name), go),
     h('p', { class: 'muted small' }, 'Зірки показують загальний рівень клубу.'),
     h('div', { class: 'list' }, clubs.map((club) => {
       const allowed = canManage(state.mode, reputation, club.level);

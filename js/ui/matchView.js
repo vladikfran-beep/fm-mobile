@@ -1,7 +1,7 @@
 // Live match screen and the post-match report.
 import { h, notifyError, setChildren } from './dom.js';
 import { clubBadge } from './theme.js';
-import { shortName, compName, roundLabel, pensText, firstLegText } from './common.js';
+import { shortName, compName, compLine, roundLabel, pensText, firstLegText } from './common.js';
 import { getSession, persist } from '../state.js';
 import { navigate, replaceRoute } from '../router.js';
 import { nextMatchDate, userFixtureOn } from '../season/season.js';
@@ -97,7 +97,7 @@ function scoreboard(game, state) {
   const away = game.clubs[state.away.clubId];
   const status = state.finished ? 'Кінець' : state.minute === 45 && live.paused ? 'Перерва' : `${state.minute}'`;
   return h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
-    h('p', { class: 'muted small center' }, `${compName(game, state.fixture.comp)} · ${roundLabel(state.fixture)}`),
+    h('p', { class: 'center' }, compLine(game, state.fixture.comp, `${compName(game, state.fixture.comp, false)} · ${roundLabel(state.fixture)}`)),
     firstLegText(game, state.fixture) ? h('p', { class: 'muted small center' }, firstLegText(game, state.fixture)) : null,
     h('div', { class: 'score-row' },
       h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
@@ -283,7 +283,7 @@ export function renderSummary() {
   const away = game.clubs[summary.away];
   return [
     h('section', { class: 'card scoreboard', style: { '--home': home.colors[0], '--away': away.colors[0] } },
-      h('p', { class: 'muted small center' }, compName(game, summary.comp)),
+      h('p', { class: 'center' }, compLine(game, summary.comp, compName(game, summary.comp, false))),
       h('div', { class: 'score-row' },
         h('div', { class: 'score-team' }, clubBadge(home, 44), h('span', {}, home.name)),
         h('div', { class: 'score-main' }, h('strong', {}, `${summary.score[0]}:${summary.score[1]}`),

@@ -1,7 +1,7 @@
 // The user's club fixtures for the season, grouped by month.
 import { h } from './dom.js';
 import { clubBadge } from './theme.js';
-import { compName, resultFor, roundLabel, pensText } from './common.js';
+import { compLine, compShort, resultFor, roundLabel, pensText } from './common.js';
 import { getSession } from '../state.js';
 import { clubFixtures } from '../season/season.js';
 import { formatDateWithDay } from '../season/dates.js';
@@ -40,7 +40,7 @@ function calendarRow(game, fixture, clubId) {
       clubBadge(opponent, 26),
       h('span', { class: 'list-text' },
         h('strong', {}, opponent.name),
-        h('span', { class: 'muted small' }, [fixture.neutral ? 'Нейтр.' : home ? 'Вдома' : 'Виїзд', compName(game, fixture.comp),
+        compLine(game, fixture.comp, [fixture.neutral ? 'Нейтр.' : home ? 'Вдома' : 'Виїзд', compShort(game, fixture.comp),
           typeof fixture.round === 'number' ? '' : roundLabel(fixture), pensText(fixture, !home)].filter(Boolean).join(' · ')))),
     result ? h('span', { class: `pill pill-${result} pill-score` }, score) : h('span', { class: 'muted small' }, '—'),
   );

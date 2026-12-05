@@ -8,18 +8,19 @@ import { COUNTRIES } from '../../data/index.js';
 import { zonesFor } from '../season/zones.js';
 import { competitionView } from './competitions.js';
 import { leagueHistoryCard } from './history.js';
-import { formPills } from './common.js';
+import { formPills, compBanner } from './common.js';
 
 export function renderTable(leagueParam) {
   const { game } = getSession();
   if (leagueParam === 'uefa' || game.competitions?.[leagueParam]) {
-    return [leagueSelect(game, leagueParam), competitionView(game, leagueParam)];
+    return [leagueSelect(game, leagueParam), compBanner(game, leagueParam), competitionView(game, leagueParam)];
   }
   const leagueId = game.leagues[leagueParam] ? leagueParam : game.clubs[game.userClubId].leagueId;
   const rows = standings(game, leagueId);
   const zones = zonesFor(game, leagueId);
   return [
     leagueSelect(game, leagueId),
+    compBanner(game, leagueId),
     h('section', { class: 'card card-flush' },
       h('table', { class: 'table' },
         h('thead', {}, h('tr', {},

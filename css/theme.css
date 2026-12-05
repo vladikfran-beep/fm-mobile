@@ -87,6 +87,45 @@ h2 { font-weight: 700; letter-spacing: 0; }
 .tab { position: relative; }
 .tab.active::before { content: ''; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
 
+/* Competitions: an original monogram shield in each competition's colours,
+   a band in those colours on league and cup pages. */
+.comp-emblem {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--size); height: calc(var(--size) * 1.14);
+  background: var(--c2);
+  clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 100%, 0 66%);
+}
+.comp-emblem::before {
+  content: ''; position: absolute; inset: max(1.5px, calc(var(--size) * 0.06));
+  background: var(--c1); clip-path: inherit;
+}
+.comp-emblem b {
+  position: relative; color: var(--c2); margin-bottom: calc(var(--size) * 0.2);
+  font-family: var(--display); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  font-size: calc(var(--size) * 0.36);
+}
+.comp-emblem.len-3 b { font-size: calc(var(--size) * 0.27); }
+.comp-emblem.len-4 b { font-size: calc(var(--size) * 0.21); }
+.comp-line { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.comp-line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+p.center > .comp-line { justify-content: center; }
+
+.comp-banner {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px;
+  background: var(--c1); color: var(--c2); border: 0; padding: 16px 18px;
+}
+.comp-banner::after {
+  content: ''; position: absolute; top: 0; bottom: 0; right: -28px; width: 132px; opacity: 0.16;
+  background: repeating-linear-gradient(-55deg, var(--c2) 0 9px, transparent 9px 18px);
+  pointer-events: none;
+}
+.comp-banner .comp-emblem { background: var(--c1); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.comp-banner .comp-emblem::before { background: var(--c2); }
+.comp-banner .comp-emblem b { color: var(--c1); }
+.comp-banner-text { position: relative; z-index: 1; min-width: 0; }
+.comp-banner h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.2; color: inherit; overflow-wrap: anywhere; }
+.comp-banner p { margin: 0; opacity: 0.82; color: inherit; }
+
 @media (min-width: 900px) {
   .tabbar { background: transparent; }
   .tab.active::before { top: 10px; bottom: 10px; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
@@ -94,6 +133,8 @@ h2 { font-weight: 700; letter-spacing: 0; }
   .wordmark { font-size: 56px; }
   .btn:hover { filter: brightness(1.08); }
   .chip:hover { border-color: var(--muted); }
+  .comp-banner { padding: 20px 24px; }
+  .comp-banner h2 { font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

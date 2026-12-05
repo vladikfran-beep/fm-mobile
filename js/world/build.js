@@ -2,6 +2,7 @@
 import { LEAGUES, COUNTRY_BY_ID } from '../../data/index.js';
 import { SQUADS } from '../../data/squads/index.js';
 import { ASSOCIATIONS } from '../../data/europe.js';
+import { brandName } from '../../data/brands.js';
 import { createRng } from '../rng.js';
 import { generateFirstTeam, generateYouth, playerFromData } from './generate.js';
 
@@ -14,7 +15,7 @@ export function buildWorld(seed, startYear) {
     world.leagues[league.id] = {
       id: league.id,
       country: league.country,
-      name: league.name,
+      name: brandName(league.id, league.name),
       tier: league.tier,
       cycles: league.cycles || 2,
       clubIds: league.clubs.map((club) => club.id),
