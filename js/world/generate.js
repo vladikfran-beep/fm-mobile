@@ -75,7 +75,7 @@ function pickNationality(rng, ctx, youth) {
   return rng.chance(domestic) ? ctx.country.id : rng.weighted(ctx.foreign);
 }
 
-function randomName(rng, nat) {
+export function randomName(rng, nat) {
   const pool = NATIONS[nat];
   return `${rng.pick(pool.first)} ${rng.pick(pool.last)}`;
 }

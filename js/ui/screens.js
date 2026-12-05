@@ -34,6 +34,7 @@ export function renderClub() {
       infoRow('Слот сейву', `#${slot}`),
     ),
     managerCard(game),
+    h('button', { class: 'btn btn-block', onClick: () => navigate('/staff') }, 'Персонал'),
     h('button', { class: 'btn btn-block', onClick: saveNow }, 'Зберегти зараз'),
   ];
 }

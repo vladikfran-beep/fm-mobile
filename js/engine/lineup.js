@@ -2,7 +2,7 @@
 import { FORMATIONS, fitFactor } from './formations.js';
 import { weightedRating } from '../players.js';
 
-const BENCH_SIZE = 9;
+export const BENCH_SIZE = 9;
 // Fill the hardest-to-cover slots first.
 const SLOT_ORDER = ['GK', 'CB', 'RB', 'LB', 'DM', 'ST', 'RW', 'LW', 'AM', 'CM'];
 
@@ -14,21 +14,19 @@ export function slotRating(player, slotPos) {
   return weightedRating(slotPos, player.attrs) * fitFactor(player.pos, slotPos);
 }
 
-// Tired players are less likely to be picked.
+// Tired or out-of-form players are less likely to be picked.
 function selectionScore(player, slotPos) {
   const condition = player.condition ?? 100;
   const freshness = condition >= 85 ? 1 : 0.75 + (condition / 100) * 0.25;
   return slotRating(player, slotPos) * freshness * (1 + (player.form || 0) * 0.004);
 }
 
-export function autoLineup(players, formationId) {
-  const slots = FORMATIONS[formationId];
-  const pool = players.filter(isAvailable);
+// Fills empty (null) slots of `xi` with the best available players.
+function fillSlots(xi, slots, pool, used) {
   const order = slots
     .map((pos, index) => ({ pos, index }))
+    .filter(({ index }) => !xi[index])
     .sort((a, b) => SLOT_ORDER.indexOf(a.pos) - SLOT_ORDER.indexOf(b.pos));
-  const xi = new Array(slots.length).fill(null);
-  const used = new Set();
   for (const { pos, index } of order) {
     let best = null;
     let bestScore = -1;
@@ -39,21 +37,37 @@ export function autoLineup(players, formationId) {
     }
     if (best) { xi[index] = best.id; used.add(best.id); }
   }
+}
+
+function pickBench(rest, keep = []) {
+  const kept = keep.filter((id) => rest.some((player) => player.id === id)).slice(0, BENCH_SIZE);
+  const byRating = rest
+    .filter((player) => !kept.includes(player.id))
+    .sort((a, b) => weightedRating(b.pos, b.attrs) - weightedRating(a.pos, a.attrs));
+  const hasKeeper = kept.some((id) => rest.find((player) => player.id === id)?.pos === 'GK');
+  const keeper = hasKeeper ? null : byRating.find((player) => player.pos === 'GK');
+  const others = byRating.filter((player) => player !== keeper);
+  return [...kept, ...(keeper ? [keeper.id] : []), ...others.map((player) => player.id)].slice(0, BENCH_SIZE);
+}
+
+export function autoLineup(players, formationId) {
+  const slots = FORMATIONS[formationId];
+  const pool = players.filter(isAvailable);
+  const xi = new Array(slots.length).fill(null);
+  const used = new Set();
+  fillSlots(xi, slots, pool, used);
   return { xi, bench: pickBench(pool.filter((player) => !used.has(player.id))) };
 }
 
-function pickBench(rest) {
-  const byRating = [...rest].sort((a, b) => weightedRating(b.pos, b.attrs) - weightedRating(a.pos, a.attrs));
-  const keeper = byRating.find((player) => player.pos === 'GK');
-  const others = byRating.filter((player) => player !== keeper).slice(0, keeper ? BENCH_SIZE - 1 : BENCH_SIZE);
-  return [...(keeper ? [keeper.id] : []), ...others.map((player) => player.id)];
-}
-
-// A saved lineup is usable only if every starter is still available.
-export function validLineup(lineup, formationId, playersById, clubId) {
-  if (!lineup || !lineup.xi || lineup.xi.length !== FORMATIONS[formationId].length) return false;
-  return lineup.xi.every((id) => {
-    const player = playersById[id];
-    return player && player.clubId === clubId && isAvailable(player);
-  });
+// Keeps the user's choices where possible and fills gaps left by injuries,
+// suspensions or transfers.
+export function repairLineup(lineup, formationId, players) {
+  const slots = FORMATIONS[formationId];
+  if (!lineup || !lineup.xi || lineup.xi.length !== slots.length) return autoLineup(players, formationId);
+  const pool = players.filter(isAvailable);
+  const available = new Set(pool.map((player) => player.id));
+  const xi = lineup.xi.map((id) => (available.has(id) ? id : null));
+  const used = new Set(xi.filter(Boolean));
+  fillSlots(xi, slots, pool, used);
+  return { xi, bench: pickBench(pool.filter((player) => !used.has(player.id)), lineup.bench || []) };
 }

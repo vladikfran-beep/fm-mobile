@@ -9,11 +9,13 @@ import { renderMatchHub, renderResults } from './ui/matchHub.js';
 import { renderLive, renderSummary } from './ui/matchView.js';
 import { renderCalendar } from './ui/calendar.js';
 import { renderTable } from './ui/table.js';
-import { renderSquad, renderPlayer } from './ui/squad.js';
+import { renderPlayer } from './ui/squad.js';
+import { renderSquadTab } from './ui/tactics.js';
+import { renderStaff } from './ui/staffView.js';
 
 const GAME_SCREENS = {
   club: renderClub,
-  squad: renderSquad,
+  squad: renderSquadTab,
   match: renderMatchHub,
   calendar: renderCalendar,
   table: renderTable,
@@ -36,6 +38,7 @@ route('/live', () => gameScreen('match', renderLive));
 route('/summary', () => gameScreen('match', renderSummary));
 route('/results', () => gameScreen('match', renderResults));
 route('/player', (playerId) => gameScreen('squad', () => renderPlayer(playerId)));
+route('/staff', (role) => gameScreen('club', () => renderStaff(role)));
 
 window.__appStarted = true;
 requestPersistentStorage();

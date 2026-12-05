@@ -3,6 +3,7 @@
 import { LEAGUE_BY_ID } from '../../data/index.js';
 import { createRng } from '../rng.js';
 import { emptySeason, createLeagueFixtures } from './season.js';
+import { generateStaff } from '../staff.js';
 
 const AI_FORMATIONS = [['4-3-3', 4], ['4-2-3-1', 4], ['4-4-2', 3], ['4-1-4-1', 2], ['3-5-2', 2], ['5-3-2', 1]];
 
@@ -34,8 +35,11 @@ export function initCareerState(game) {
       : defaultTactics(rng);
     club.familiarity = 70;
     club.recent = [];
+    club.played = 0;
     club.lineup = null;
+    club.training = { focus: 'balanced', intensity: 2 };
   }
+  generateStaff(game);
   for (const league of Object.values(game.leagues)) {
     league.cycles = LEAGUE_BY_ID[league.id]?.cycles || 2;
   }
@@ -43,4 +47,5 @@ export function initCareerState(game) {
   game.lastMatch = null;
   game.lastDay = null;
   createLeagueFixtures(game);
+  game.nextWeekly = null;
 }

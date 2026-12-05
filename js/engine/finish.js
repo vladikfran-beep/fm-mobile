@@ -1,6 +1,7 @@
 // End of a match: ratings, form, season stats, fatigue, injuries, cards.
 import { successRate, playerRating, updateForm, decayForm } from './rating.js';
 import { conditionAt } from './strength.js';
+import { staffStars, starEffect } from '../staff.js';
 
 const YELLOWS_FOR_BAN = 5;
 
@@ -30,6 +31,7 @@ function rateSide(game, state, side, opponent, share, summary) {
   const result = side.goals > opponent.goals ? 'W' : side.goals < opponent.goals ? 'L' : 'D';
   const club = game.clubs[side.clubId];
   club.recent = [result, ...(club.recent || [])].slice(0, 5);
+  club.played = (club.played || 0) + 1;
   for (const s of Object.values(side.ps)) {
     const player = game.players[s.id];
     s.minutes = Math.max(1, (s.outMin ?? state.minute) - s.inMin);
@@ -44,6 +46,7 @@ function rateSide(game, state, side, opponent, share, summary) {
 
 function applyToSquad(game, state, side) {
   const club = game.clubs[side.clubId];
+  const medic = 1 - starEffect(staffStars(game, side.clubId, 'medic')) * 0.3;
   for (const id of club.playerIds) {
     const player = game.players[id];
     const s = side.ps[id];
@@ -53,10 +56,11 @@ function applyToSquad(game, state, side) {
       continue;
     }
     recordStats(player, s);
+    player.lastPlayed = state.fixture.date;
     updateForm(player, s.rating);
     const entry = { startCondition: player.condition ?? 100, inMin: s.inMin };
     player.condition = Math.max(20, Math.round(conditionAt(side, entry, s.inMin + s.minutes) - (ageOf(state, player) > 30 ? 3 : 0)));
-    if (s.injured) player.injury = { days: injuryDays(state.rng) };
+    if (s.injured) player.injury = { days: Math.max(2, Math.round(injuryDays(state.rng) * medic)) };
     applyCards(player, s);
   }
 }

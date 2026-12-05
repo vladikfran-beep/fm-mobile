@@ -10,6 +10,7 @@ import {
   overall, ageOf, attributeNames, ratingBand, ratingToHalfStars,
 } from '../players.js';
 import { nationFlag, nationName } from '../../data/nations.js';
+import { staffStars } from '../staff.js';
 
 export function renderSquad() {
   const { game } = getSession();
@@ -59,10 +60,20 @@ function playerRow(player, year) {
     h('span', { class: 'pos-badge' }, POSITION_SHORT[player.pos]),
     h('span', { class: 'player-main' },
       h('strong', {}, player.name),
-      h('span', { class: 'muted small' }, `${nationFlag(player.nat)} ${ageOf(player, year)} р.`),
+      h('span', { class: 'muted small' }, [`${nationFlag(player.nat)} ${ageOf(player, year)} р.`, statusText(player)].filter(Boolean).join(' · ')),
     ),
     h('span', { class: `rating ${ratingBand(rating)}` }, rating),
   );
+}
+
+export function statusText(player) {
+  if (player.injury) return `🚑 ${player.injury.days} дн.`;
+  if (player.susp > 0) return '🟥 дискваліфікація';
+  const parts = [];
+  if ((player.condition ?? 100) < 75) parts.push(`⚡ ${Math.round(player.condition)}%`);
+  if ((player.form || 0) >= 3) parts.push('▲ форма');
+  if ((player.form || 0) <= -3) parts.push('▼ форма');
+  return parts.join(' · ');
 }
 
 export function renderPlayer(playerId) {
@@ -79,10 +90,45 @@ export function renderPlayer(playerId) {
       player.attrs.map((value, index) => attributeBar(names[index], value)),
     ),
     h('section', { class: 'card info-list' },
-      infoRow('Потенціал', stars(ratingToHalfStars(player.pot))),
+      infoRow(player.clubId === game.userClubId ? 'Потенціал' : 'Потенціал (оцінка скаута)', stars(potentialEstimate(game, player))),
+      infoRow('Форма', formText(player.form || 0)),
+      infoRow('Сили', `${Math.round(player.condition ?? 100)}%`),
+      infoRow('Мораль', moraleText(player.morale ?? 60)),
+      infoRow('Стан', player.injury ? `Травма, ${player.injury.days} дн.` : player.susp > 0 ? 'Дискваліфікація' : 'Готовий'),
       infoRow('Статус', player.youth ? 'Академія' : 'Перша команда'),
     ),
+    seasonStats(player),
   ];
+}
+
+function formText(form) {
+  const label = form >= 6 ? 'Чудова' : form >= 2 ? 'Добра' : form > -2 ? 'Звичайна' : form > -6 ? 'Погана' : 'Жахлива';
+  return `${label} (${form > 0 ? '+' : ''}${form})`;
+}
+
+function moraleText(morale) {
+  return morale >= 80 ? 'Відмінна' : morale >= 60 ? 'Добра' : morale >= 40 ? 'Нормальна' : morale >= 20 ? 'Низька' : 'Дуже низька';
+}
+
+function seasonStats(player) {
+  const s = player.stats;
+  if (!s || !s.apps) return null;
+  return h('section', { class: 'card stat-row stat-row-4' },
+    h('div', { class: 'stat' }, h('strong', {}, s.apps), h('span', { class: 'muted small' }, 'матчів')),
+    h('div', { class: 'stat' }, h('strong', {}, s.goals), h('span', { class: 'muted small' }, 'голів')),
+    h('div', { class: 'stat' }, h('strong', {}, s.assists), h('span', { class: 'muted small' }, 'асистів')),
+    h('div', { class: 'stat' }, h('strong', {}, (s.ratingSum / s.apps).toFixed(2).replace('.', ',')), h('span', { class: 'muted small' }, 'сер. оцінка')),
+  );
+}
+
+// Other clubs' potential is only as accurate as the user's scout.
+function potentialEstimate(game, player) {
+  const real = ratingToHalfStars(player.pot);
+  if (player.clubId === game.userClubId) return real;
+  const error = Math.round((10 - staffStars(game, game.userClubId, 'scout')) / 3);
+  const hash = [...player.id].reduce((sum, char) => sum + char.charCodeAt(0) * 7, 0);
+  const noise = error ? (hash % (2 * error + 1)) - error : 0;
+  return Math.min(10, Math.max(1, real + noise));
 }
 
 function playerHero(player, club, year) {

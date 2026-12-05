@@ -3,6 +3,7 @@
 import { buildWorld } from './world/build.js';
 import { archetypeStars, MODES } from './manager.js';
 import { initCareerState } from './season/init.js';
+import { generateStaff } from './staff.js';
 
 export const MIGRATIONS = {
   // v1 (stage 1): only Premier League clubs, no players.
@@ -28,6 +29,15 @@ export const MIGRATIONS = {
   // v3: player condition/form/stats, club tactics, season fixtures and calendar.
   2: (game) => {
     initCareerState(game);
+    return game;
+  },
+  // v4: coaching staff, training settings, matches-played counter.
+  3: (game) => {
+    for (const club of Object.values(game.clubs)) {
+      club.training = club.training || { focus: 'balanced', intensity: 2 };
+      club.played = club.played || 0;
+    }
+    if (!game.staff) generateStaff(game);
     return game;
   },
 };

@@ -1,7 +1,10 @@
 // Moving the calendar forward: recovery between matches and playing a day.
-import { daysBetween } from './dates.js';
+import { daysBetween, addDays } from './dates.js';
 import { fixturesOn } from './season.js';
 import { simulateMatch } from '../engine/match.js';
+import { createRng } from '../rng.js';
+import { weeklyUpdate, intensityOf } from '../training.js';
+import { staffStars, starEffect } from '../staff.js';
 
 const DAILY_RECOVERY = 7;
 
@@ -13,17 +16,33 @@ export function advanceTo(game, date) {
   const days = daysBetween(game.date, date);
   if (days > 0) passDays(game, days);
   game.date = date;
+  runWeekly(game);
 }
 
 function passDays(game, days) {
   const year = game.season.startYear;
-  for (const player of Object.values(game.players)) {
-    const ageFactor = year - player.born >= 32 ? 0.8 : 1;
-    player.condition = Math.min(100, (player.condition ?? 100) + DAILY_RECOVERY * ageFactor * days);
-    if (player.injury) {
-      player.injury.days -= days;
-      if (player.injury.days <= 0) player.injury = null;
-    }
+  for (const club of Object.values(game.clubs)) {
+    if (!club.playerIds) continue;
+    const rate = DAILY_RECOVERY * (1 + starEffect(staffStars(game, club.id, 'fitness')) * 0.15) + intensityOf(club).recovery;
+    for (const id of club.playerIds) recover(game.players[id], rate, days, year);
+  }
+}
+
+function recover(player, rate, days, year) {
+  const ageFactor = year - player.born >= 32 ? 0.8 : 1;
+  player.condition = Math.min(100, (player.condition ?? 100) + rate * ageFactor * days);
+  if (player.injury) {
+    player.injury.days -= days;
+    if (player.injury.days <= 0) player.injury = null;
+  }
+}
+
+// Training, familiarity and morale once per game week.
+function runWeekly(game) {
+  if (!game.nextWeekly) game.nextWeekly = addDays(game.date, 7);
+  while (game.date >= game.nextWeekly) {
+    weeklyUpdate(game, createRng(`${game.careerId}-week-${game.nextWeekly}`));
+    game.nextWeekly = addDays(game.nextWeekly, 7);
   }
 }
 

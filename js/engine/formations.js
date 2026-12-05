@@ -32,18 +32,24 @@ export function fitFactor(playerPos, slotPos) {
   return RELATED[playerPos].includes(slotPos) ? 0.9 : 0.75;
 }
 
-// Pitch coordinates (x 0–100 left→right, y 0–100 own goal→opponent goal) for drawing.
+// Pitch coordinates (x 0–100 left→right, y 0–100 own goal→opponent goal) for
+// drawing; left-flank positions on the left, right-flank on the right.
+const SIDE = { LB: 0, LW: 0, RB: 2, RW: 2 };
+
 export function slotCoordinates(formationId) {
   const slots = FORMATIONS[formationId];
   const lines = formationId.split('-').map(Number);
-  const coords = [{ x: 50, y: 6 }];
-  let index = 1;
+  const coords = new Array(slots.length);
+  coords[0] = { pos: slots[0], x: 50, y: 7 };
+  let start = 1;
   lines.forEach((count, lineIndex) => {
-    const y = 24 + (lineIndex * 66) / Math.max(1, lines.length - 1);
-    for (let i = 0; i < count; i += 1) {
-      coords.push({ x: count === 1 ? 50 : 12 + (i * 76) / (count - 1), y });
-      index += 1;
-    }
+    const y = 26 + (lineIndex * 62) / Math.max(1, lines.length - 1);
+    const indices = Array.from({ length: count }, (_, i) => start + i)
+      .sort((a, b) => (SIDE[slots[a]] ?? 1) - (SIDE[slots[b]] ?? 1) || a - b);
+    indices.forEach((slotIndex, order) => {
+      coords[slotIndex] = { pos: slots[slotIndex], x: count === 1 ? 50 : 12 + (order * 76) / (count - 1), y };
+    });
+    start += count;
   });
-  return slots.map((pos, i) => ({ pos, ...coords[i] }));
+  return coords;
 }

@@ -3,9 +3,11 @@
 // end at once (every other match of the day).
 import { createRng } from '../rng.js';
 import { FORMATIONS } from './formations.js';
-import { autoLineup, validLineup, isAvailable, slotRating } from './lineup.js';
+import { repairLineup, isAvailable, slotRating } from './lineup.js';
 import { sideUnits, conditionAt } from './strength.js';
 import { finishMatch } from './finish.js';
+import { tacticsQuality, staffStars, starEffect } from '../staff.js';
+import { intensityOf } from '../training.js';
 
 const MAX_SUBS = 5;
 const SHOT_WEIGHT = { GK: 0, CB: 0.7, RB: 0.55, LB: 0.55, DM: 0.6, CM: 1.3, AM: 2.6, RW: 2.6, LW: 2.6, ST: 3.4 };
@@ -30,14 +32,13 @@ function createSide(game, clubId, isHome) {
   const club = game.clubs[clubId];
   const tactics = { ...club.tactics };
   const players = club.playerIds.map((id) => game.players[id]);
-  const lineup = validLineup(club.lineup, tactics.formation, game.players, clubId)
-    ? club.lineup
-    : autoLineup(players, tactics.formation);
+  const lineup = repairLineup(club.lineup, tactics.formation, players);
   const side = {
     clubId, isHome, tactics, user: clubId === game.userClubId,
     slots: [...FORMATIONS[tactics.formation]],
     pitch: [], bench: lineup.bench.filter((id) => game.players[id] && isAvailable(game.players[id])),
     subsLeft: MAX_SUBS, goals: 0, units: null, ps: {},
+    injuryRisk: (1 - starEffect(staffStars(game, clubId, 'fitness')) * 0.2) * intensityOf(club).risk,
     stats: { shots: 0, onTarget: 0, xg: 0, possession: 0, yellow: 0, red: 0 },
   };
   lineup.xi.forEach((id, slot) => { if (id) enterPitch(side, game.players[id], slot, 0); });
@@ -57,8 +58,7 @@ function teamFactor(game, side) {
   const club = game.clubs[side.clubId];
   const familiarity = 0.96 + 0.06 * ((club.familiarity ?? 70) / 100);
   const momentum = (club.recent || []).reduce((sum, r) => sum + (r === 'W' ? 1 : r === 'L' ? -1 : 0), 0);
-  const tacticsStars = side.user ? game.manager.stars.tactics : (club.coachStars ?? 5);
-  return familiarity * (1 + momentum * 0.004) * (1 + (tacticsStars - 5) * 0.004);
+  return familiarity * (1 + momentum * 0.004) * (1 + (tacticsQuality(game, side.clubId) - 5) * 0.004);
 }
 
 export function refreshUnits(state, game) {
@@ -197,9 +197,13 @@ function discipline(state, game) {
 }
 
 function injuries(state, game) {
+  for (const side of [state.home, state.away]) {
+    if (state.rng.chance(0.00225 * side.injuryRisk)) injure(state, game, side);
+  }
+}
+
+function injure(state, game, side) {
   const { rng } = state;
-  if (!rng.chance(0.0045)) return;
-  const side = rng.chance(0.5) ? state.home : state.away;
   const entry = pick(rng, side.pitch, (e) => {
     const player = game.players[e.id];
     const age = state.year - player.born;
