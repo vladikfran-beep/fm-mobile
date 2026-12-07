@@ -5,7 +5,7 @@ import { weightedRating, POSITIONS } from '../players.js';
 export const BENCH_SIZE = 9;
 
 export function isAvailable(player) {
-  return !player.injury && !(player.susp > 0);
+  return Boolean(player) && !player.injury && !(player.susp > 0);
 }
 
 export function slotRating(player, slotPos) {
@@ -124,14 +124,15 @@ export function repairLineup(lineup, formationId, players) {
 // The formation in which the club's best XI (whole squad, ignoring
 // injuries) is strongest.
 export function bestFormation(players, current = null) {
-  const byId = new Map(players.map((p) => [p.id, p]));
+  const valid = players.filter(Boolean);
+  const byId = new Map(valid.map((p) => [p.id, p]));
   let best = current;
   let bestScore = -1;
   const candidates = [...Object.keys(FORMATIONS), ...(current && !FORMATIONS[current] ? [current] : [])];
   for (const formationId of candidates) {
     const slots = formationSlots(formationId);
     const xi = new Array(slots.length).fill(null);
-    fillSlots(xi, slots, players, new Set());
+    fillSlots(xi, slots, valid, new Set());
     const score = xi.reduce((sum, id, i) => sum + (id ? slotRating(byId.get(id), slots[i]) : 0), 0) + (formationId === current ? 2 : 0);
     if (score > bestScore) { best = formationId; bestScore = score; }
   }
