@@ -16,6 +16,29 @@ const POOL_MIN = 26;
 
 export const ntId = (nat) => `NT_${nat}`;
 
+function syncNationalSquad(game, team, pools = null) {
+  if (!game.players) return;
+  const alive = (id) => {
+    const p = game.players[id];
+    return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
+  };
+  if (team.picks) team.picks = team.picks.filter(alive);
+  if (!team.playerIds?.length) return;
+  const prevLen = team.playerIds.length;
+  team.playerIds = team.playerIds.filter(alive);
+  if (team.playerIds.length < prevLen) {
+    team.lineup = null;
+    if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
+  }
+}
+
+export function attachNations(game) {
+  for (const team of Object.values(game.nationalTeams || {})) {
+    Object.defineProperty(game.clubs, team.id, { value: team, enumerable: false, configurable: true, writable: true });
+    syncNationalSquad(game, team);
+  }
+}
+
 export function attachNations(game) {
   for (const team of Object.values(game.nationalTeams || {})) {
     Object.defineProperty(game.clubs, team.id, { value: team, enumerable: false, configurable: true, writable: true });
@@ -71,11 +94,13 @@ export function refreshFillers(game) {
     for (const data of generateFirstTeam(rng, ctx).slice(0, missing)) {
       const id = `p${game.nextPlayerId}`;
       game.nextPlayerId += 1;
-      game.players[id] = { id, ...data, nat: team.nat, clubId: null, contract: null, nationalPool: true };
+     game.players[id] = { id, ...data, nat: team.nat, clubId: null, contract: null, nationalPool: true };
       initPlayer(game.players[id]);
     }
   }
+  for (const team of Object.values(game.nationalTeams)) syncNationalSquad(game, team);
 }
+
 
 export function teamLevel(game, nat) {
   const top = playersOf(game, nat).map(overall).sort((a, b) => b - a).slice(0, 16);
@@ -104,12 +129,13 @@ export function autoSquad(game, nat, pools = null) {
 
 // Before each window: squads are called up (the user's picks stay if fit).
 export function callUp(game, team, windowId, pools = null) {
-  if (team.window === windowId) return false;
+  syncNationalSquad(game, team, pools);
+  if (team.window === windowId && team.playerIds.length) return false;
   team.window = windowId;
   const picks = (team.picks || []).filter((id) => game.players[id] && !game.players[id].injury && game.players[id].nat === team.nat);
   team.playerIds = picks.length >= 16 ? picks : autoSquad(game, team.nat, pools);
   team.lineup = null;
-  if (team.id !== game.userNationId) team.tactics.formation = bestFormation(team.playerIds.map((id) => game.players[id]), team.tactics.formation);
+  if (team.id !== game.userNationId) team.tactics.formation = bestFormation(team.playerIds.map((id) => game.players[id]).filter(Boolean), team.tactics.formation);
   return true;
 }
 
