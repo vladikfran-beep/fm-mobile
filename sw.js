@@ -3,7 +3,7 @@
 // game works without network. A new release (new VERSION) starts a fresh
 // cache and drops the old one, so files of two versions are never mixed.
 // VERSION must equal APP_VERSION in js/version.js.
-const VERSION = '0.30.4';
+const VERSION = '0.30.5';
 const CACHE = `fm-mobile-${VERSION}`;
 
 self.addEventListener('install', () => self.skipWaiting());
