@@ -43,5 +43,28 @@ function calendarRow(game, fixture, clubId) {
         compLine(game, fixture.comp, [fixture.neutral ? 'Нейтр.' : home ? 'Вдома' : 'Виїзд', compShort(game, fixture.comp),
           typeof fixture.round === 'number' ? '' : roundLabel(fixture), pensText(fixture, !home)].filter(Boolean).join(' · ')))),
     result ? h('span', { class: `pill pill-${result} pill-score` }, score) : h('span', { class: 'muted small' }, '—'),
-  );
+);
+}
+
+function compClass(game, fixture) {
+  if (fixture.home === game.userNationId || fixture.away === game.userNationId) return 'comp-nation';
+  if (fixture.comp === game.clubs[game.userClubId]?.leagueId) return 'comp-league';
+  return 'comp-cup';
+}
+
+function dayClasses(game, dayKey, todayKey, fixture) {
+  const classes = ['cal-day'];
+  if (dayKey < todayKey) classes.push('is-past');
+  else if (dayKey === todayKey) classes.push('is-today');
+  else classes.push('is-future');
+
+  if (fixture) classes.push('is-match', compClass(game, fixture));
+  return classes.join(' ');
+}
+
+function fixtureScore(fixture, clubId) {
+  if (!fixture.result) return '';
+  const home = fixture.home === clubId;
+  return home ? `${fixture.result[0]}:${fixture.result[1]}` : `${fixture.result[1]}:${fixture.result[0]}`;
+}
 }
