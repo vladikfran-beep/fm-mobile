@@ -129,14 +129,40 @@ export function autoSquad(game, nat, pools = null) {
 
 // Before each window: squads are called up (the user's picks stay if fit).
 export function callUp(game, team, windowId, pools = null) {
-  syncNationalSquad(game, team, pools);
-  if (team.window === windowId && team.playerIds.length) return false;
-  team.window = windowId;
-  const picks = (team.picks || []).filter((id) => game.players[id] && !game.players[id].injury && game.players[id].nat === team.nat);
-  team.playerIds = picks.length >= 16 ? picks : autoSquad(game, team.nat, pools);
-  team.lineup = null;
-  if (team.id !== game.userNationId) team.tactics.formation = bestFormation(team.playerIds.map((id) => game.players[id]).filter(Boolean), team.tactics.formation);
-  return true;
+// Було
+function syncNationalSquad(game, team, pools = null) {
+  if (!game.players) return;
+  const alive = (id) => {
+    const p = game.players[id];
+    return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
+  };
+  if (team.picks) team.picks = team.picks.filter(alive);
+  if (!team.playerIds?.length) return;
+  const prevLen = team.playerIds.length;
+  team.playerIds = team.playerIds.filter(alive);
+  if (team.playerIds.length < prevLen) {
+    team.lineup = null;
+    if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
+  }
+}
+
+// Стало
+function syncNationalSquad(game, team, pools = null) {
+  if (!game.players) return;
+  const alive = (id) => {
+    const p = game.players[id];
+    return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
+  };
+  if (team.picks) team.picks = team.picks.filter(alive);
+  if (team.playerIds?.length) {
+    team.playerIds = team.playerIds.filter(alive);
+    if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
+  }
+  const inSquad = new Set(team.playerIds || []);
+  const ok = (id) => alive(id) && inSquad.has(id);
+  if (team.lineup && (!team.lineup.xi?.length || !team.lineup.xi.every(ok) || !(team.lineup.bench || []).every(ok))) {
+    team.lineup = null;
+  }
 }
 
 export function eligiblePlayers(game, nat) {
