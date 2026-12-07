@@ -23,12 +23,14 @@ function syncNationalSquad(game, team, pools = null) {
     return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
   };
   if (team.picks) team.picks = team.picks.filter(alive);
-  if (!team.playerIds?.length) return;
-  const prevLen = team.playerIds.length;
-  team.playerIds = team.playerIds.filter(alive);
-  if (team.playerIds.length < prevLen) {
-    team.lineup = null;
+  if (team.playerIds?.length) {
+    team.playerIds = team.playerIds.filter(alive);
     if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
+  }
+  const inSquad = new Set(team.playerIds || []);
+  const ok = (id) => alive(id) && inSquad.has(id);
+  if (team.lineup && (!team.lineup.xi?.length || !team.lineup.xi.every(ok) || !(team.lineup.bench || []).every(ok))) {
+    team.lineup = null;
   }
 }
 
@@ -36,12 +38,6 @@ export function attachNations(game) {
   for (const team of Object.values(game.nationalTeams || {})) {
     Object.defineProperty(game.clubs, team.id, { value: team, enumerable: false, configurable: true, writable: true });
     syncNationalSquad(game, team);
-  }
-}
-
-export function attachNations(game) {
-  for (const team of Object.values(game.nationalTeams || {})) {
-    Object.defineProperty(game.clubs, team.id, { value: team, enumerable: false, configurable: true, writable: true });
   }
 }
 
@@ -94,13 +90,12 @@ export function refreshFillers(game) {
     for (const data of generateFirstTeam(rng, ctx).slice(0, missing)) {
       const id = `p${game.nextPlayerId}`;
       game.nextPlayerId += 1;
-     game.players[id] = { id, ...data, nat: team.nat, clubId: null, contract: null, nationalPool: true };
+      game.players[id] = { id, ...data, nat: team.nat, clubId: null, contract: null, nationalPool: true };
       initPlayer(game.players[id]);
     }
   }
   for (const team of Object.values(game.nationalTeams)) syncNationalSquad(game, team);
 }
-
 
 export function teamLevel(game, nat) {
   const top = playersOf(game, nat).map(overall).sort((a, b) => b - a).slice(0, 16);
@@ -120,7 +115,7 @@ export function nationPools(game) {
 // Assistant's call-up: 23 players balanced by position, fit ones first.
 export function autoSquad(game, nat, pools = null) {
   const ranked = pools ? pools[nat] || [] : playersOf(game, nat).map((p) => [p, overall(p)]).sort((a, b) => b[1] - a[1]);
-  const pool = ranked.map(([p]) => p).filter((p) => !p.injury);
+  const pool = ranked.map(([p]) => p).filter((p) => p && !p.injury);
   const picked = [];
   for (const [group, count] of Object.entries(SQUAD)) picked.push(...pool.filter((p) => GROUP_OF[p.pos] === group).slice(0, count));
   for (const p of pool) if (picked.length < 23 && !picked.includes(p)) picked.push(p);
@@ -129,40 +124,14 @@ export function autoSquad(game, nat, pools = null) {
 
 // Before each window: squads are called up (the user's picks stay if fit).
 export function callUp(game, team, windowId, pools = null) {
-// Було
-function syncNationalSquad(game, team, pools = null) {
-  if (!game.players) return;
-  const alive = (id) => {
-    const p = game.players[id];
-    return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
-  };
-  if (team.picks) team.picks = team.picks.filter(alive);
-  if (!team.playerIds?.length) return;
-  const prevLen = team.playerIds.length;
-  team.playerIds = team.playerIds.filter(alive);
-  if (team.playerIds.length < prevLen) {
-    team.lineup = null;
-    if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
-  }
-}
-
-// Стало
-function syncNationalSquad(game, team, pools = null) {
-  if (!game.players) return;
-  const alive = (id) => {
-    const p = game.players[id];
-    return Boolean(p && p.nat === team.nat && (p.clubId || p.nationalPool));
-  };
-  if (team.picks) team.picks = team.picks.filter(alive);
-  if (team.playerIds?.length) {
-    team.playerIds = team.playerIds.filter(alive);
-    if (team.playerIds.length < 16) team.playerIds = autoSquad(game, team.nat, pools);
-  }
-  const inSquad = new Set(team.playerIds || []);
-  const ok = (id) => alive(id) && inSquad.has(id);
-  if (team.lineup && (!team.lineup.xi?.length || !team.lineup.xi.every(ok) || !(team.lineup.bench || []).every(ok))) {
-    team.lineup = null;
-  }
+  syncNationalSquad(game, team, pools);
+  if (team.window === windowId && team.playerIds.length) return false;
+  team.window = windowId;
+  const picks = (team.picks || []).filter((id) => game.players[id] && !game.players[id].injury && game.players[id].nat === team.nat);
+  team.playerIds = picks.length >= 16 ? picks : autoSquad(game, team.nat, pools);
+  team.lineup = null;
+  if (team.id !== game.userNationId) team.tactics.formation = bestFormation(team.playerIds.map((id) => game.players[id]).filter(Boolean), team.tactics.formation);
+  return true;
 }
 
 export function eligiblePlayers(game, nat) {
